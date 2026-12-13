@@ -7,6 +7,10 @@ on:
       - 'slides/**'
       - 'motion/**'
       - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'slides/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +23,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: slides
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: slides/package-lock.json
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: OUT=$RUNNER_TEMP/check PY=python scripts/check-all.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slide-check
+          path: ${{ runner.temp }}/check/*.txt
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,6 +74,7 @@ jobs:
           path: slides/dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

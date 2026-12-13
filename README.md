@@ -4,9 +4,16 @@
 
 | Lecture | 簡報 | 章節 | 線上版 | 講稿 |
 | --- | --- | --- | --- | --- |
+| 0 | Historical Perspective | 第 1 章 | https://seanyeh77.github.io/os-slides/overview/ | [NOTES-overview.md](NOTES-overview.md) |
+| 1 | Introduction | 第 1 章 | https://seanyeh77.github.io/os-slides/intro/ | [NOTES-intro.md](NOTES-intro.md) |
+| 2 | OS Structure | 第 2 章 | https://seanyeh77.github.io/os-slides/structure/ | [NOTES-structure.md](NOTES-structure.md) |
+| 3 | Process Concept | 第 3 章 | https://seanyeh77.github.io/os-slides/process/ | [NOTES-process.md](NOTES-process.md) |
+| 4 | Multithreaded Programming | 第 4 章 | https://seanyeh77.github.io/os-slides/threads/ | [NOTES-threads.md](NOTES-threads.md) |
 | 5 | Process Scheduling | 第 6 章 | https://seanyeh77.github.io/os-slides/sched/ | [NOTES-sched.md](NOTES-sched.md) |
 | 6 | Process Synchronization | 第 5 章 | https://seanyeh77.github.io/os-slides/sync/ | [NOTES-sync.md](NOTES-sync.md) |
 | 7 | Deadlocks | 第 7 章 | https://seanyeh77.github.io/os-slides/deadlock/ | [NOTES-deadlock.md](NOTES-deadlock.md) |
+| 8 | Memory Management | 第 8 章 | https://seanyeh77.github.io/os-slides/memory/ | [NOTES-memory.md](NOTES-memory.md) |
+| 9 | Virtual Memory Management | 第 9 章 | https://seanyeh77.github.io/os-slides/vm/ | [NOTES-vm.md](NOTES-vm.md) |
 | 10 | File System Interface | 第 11 章 | https://seanyeh77.github.io/os-slides/fs-interface/ | [NOTES-fs-interface.md](NOTES-fs-interface.md) |
 | 11 | File System Implementation | 第 12 章 | https://seanyeh77.github.io/os-slides/fs-implementation/ | [NOTES-fs-implementation.md](NOTES-fs-implementation.md) |
 | 12 | Mass Storage System | 第 10 章 | https://seanyeh77.github.io/os-slides/mass-storage/ | [NOTES-mass-storage.md](NOTES-mass-storage.md) |
@@ -22,6 +29,7 @@ cd slides
 npm install
 npx slidev fs-interface.md --open   # 預覽單一份簡報，按 p 開講者模式
 npm run build                       # 所有簡報與入口頁輸出到 slides/dist
+scripts/check-all.sh                # 以 teaching-materials-style 的 checker 檢查每份簡報
 ```
 
 | 檔案 | 內容 |
@@ -37,4 +45,4 @@ npm run build                       # 所有簡報與入口頁輸出到 slides/d
 
 ## 部署
 
-push 到 `main` 後，GitHub Actions 依 `slides/site/slides.json` 建置每份簡報，發佈到 GitHub Pages。
+push 到 `main` 後，GitHub Actions 依 `slides/site/slides.json` 建置每份簡報，發佈到 GitHub Pages。Pull request 與 push 都會執行 `check` job，用 `slides/scripts/check-all.sh` 檢查每份簡報，有問題時顯示紅色的 check。

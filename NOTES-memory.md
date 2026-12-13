@@ -1,0 +1,193 @@
+# Memory Management 講稿
+
+每張投影片列出 note 欄各步驟的重點，再接講稿。對應課本為 Operating System Concepts 第 9 版第 8 章。
+
+## 第 1 張　Memory Management
+
+講稿：這份簡報的主題是程式如何載入、配置與轉換記憶體位址。
+
+## 第 2 張　學習目標
+
+講稿：三個目標依序對應後面的章節，最後的重點整理會再回到這三點。
+
+## 第 3 張　Address Binding（章節頁）
+
+講稿：這一章依序介紹三個 Binding 時間點、MMU 與 Logical Address、Loading 與 Linking。
+
+## 第 4 張　Address Binding
+
+講稿：把程式中的 symbolic address 轉成實際位址。Symbolic address 是用名字代表的位址，例如變數 data 或函式 print。例子：變數 data 在編譯後變成 0x1018，或載入到 0x2000 後變成 0x2018，取決於 binding 發生的時間。
+
+## 第 5 張　三個 Binding 時間點
+
+講稿：逐列說明：Compile time、Load time、Execution time。
+
+## 第 6 張　MMU
+
+講稿：Memory-management unit，把 logical address 對應到 physical address 的硬體。最簡單的做法是 relocation register：user process 產生的每個位址，送到記憶體前都加上 relocation register 的值。例子：Relocation register 為 14000，CPU 產生 logical address 346，送到記憶體的 physical address 是 14346。
+
+## 第 7 張　Logical 與 Physical Address
+
+講稿：逐列比較。產生者方面，Logical address 為 CPU，又稱 virtual address，Physical address 為記憶體模組實際看到的位址。Compile time 與 load time binding：兩者相同。Execution time binding：兩者不同，user program 只看得到 logical address。
+
+## 第 8 張　Dynamic Loading 與 Dynamic Linking
+
+講稿：逐列比較。做法方面，Dynamic loading 為 Routine 被呼叫時才載入記憶體，Dynamic linking 為 Library 的 linking 延後到執行時，透過 stub 載入。記憶體中的 library 方面，Dynamic loading 為每個程式各自一份，Dynamic linking 為所有程式共用一份。需要 OS 支援方面，Dynamic loading 為不需要，程式透過 dlopen() 等 API 自己做，Dynamic linking 為需要，例如 Windows 的 DLL。
+
+## 第 9 張　執行時才載入 Math Library
+
+Note：
+- 步驟 1：dlopen() 開啟 library 並準備使用。
+- 步驟 2：dlsym() 查出 cos 的位址，再透過 function pointer 呼叫。
+
+講稿：程式碼依高亮的順序說明，每一步的重點寫在右側的 note 欄。
+
+## 第 10 張　Q1．Relocation register 為 14000、logical address 為 346，physical address 是多少？
+
+講稿：先請大家舉手作答，再揭曉。答案是「14346」。MMU 把每個 logical address 加上 relocation register：14000 + 346 = 14346。User program 只會看到 346。
+
+## 第 11 張　Swapping 與 Contiguous Allocation（章節頁）
+
+講稿：這一章依序介紹 Swapping、First-fit、Best-fit 與 Worst-fit、Fragmentation。
+
+## 第 12 張　Swapping
+
+講稿：把 process 換出到 backing store，之後再搬回記憶體繼續執行，由 medium-term scheduler 使用。Backing store 是磁碟上一塊獨立於 file system 的空間。例子：Roll out、roll in：把 priority 低的 process 換出去，讓 priority 高的 process 進來。
+
+## 第 13 張　Swapping 的限制
+
+Note：
+- 步驟 2：另一個解法是 I/O 一律透過 OS buffer 進行。
+
+講稿：逐項點開：搬回的位置，Compile time 與 load time binding 必須搬回原本的位址，execution time binding 可以換位置。Pending I/O，正在等 I/O 的 process 不能換出，I/O 完成時資料會寫進它原本的記憶體，那塊可能已分給別人。Swap 時間，主要是 transfer time，與換出的記憶體大小成正比。
+
+## 第 14 張　兩種 Contiguous Allocation
+
+講稿：逐列比較。做法方面，Fixed partition 為記憶體切成固定大小的 partition，每個 process 放一個，Variable-size partition 為 Process 到達時分配一個夠大的 hole，釋放後與相鄰的 hole 合併。Fragmentation 方面，Fixed partition 為 Internal，Variable-size partition 為 External。
+
+## 第 15 張　從 Hole 中分配記憶體
+
+講稿：逐項點開說明：First-fit，分配第一個夠大的 hole，找到就停，速度最快。Best-fit，分配夠大的 hole 中最小的一個，剩下的空間最小，必須搜尋整個 list。Worst-fit，分配最大的 hole，讓剩下的空間還能再用，也必須搜尋整個 list。
+
+## 第 16 張　三種策略的配置結果
+
+講稿：逐列說明：212、417、112、426。Hole 由低位址到高位址為 100、500、200、300、600 KB，表中的數字單位都是 KB。只有 best-fit 能滿足所有請求。
+
+## 第 17 張　兩種 Fragmentation
+
+講稿：逐列比較。意義方面，External fragmentation 為空閒記憶體總量足夠，但不連續，Internal fragmentation 為分配出去卻沒有用到的記憶體。發生在方面，External fragmentation 為 Variable-size partition，Internal fragmentation 為 Fixed partition。
+
+## 第 18 張　Compaction 只能用在 Execution Time Binding
+
+講稿：這張的結論是：Compaction 只能用在 Execution Time Binding。把空閒記憶體搬到一起之後，process 的位址必須重新對應。
+
+## 第 19 張　Paging（章節頁）
+
+講稿：這一章依序介紹 Page 與 Frame、Address Translation、TLB 與 EMAT、Protection 與 Shared Pages。
+
+## 第 20 張　Page 與 Frame
+
+Note：
+- 步驟 3：Process 的實體位址可以不連續，沒有 external fragmentation，internal fragmentation 只發生在最後一個 page。
+
+講稿：逐項點開：Frame，實體記憶體切成固定大小的 block。Page，Logical address space 切成同樣大小的 block，n 個 page 的程式找 n 個空的 frame 載入。Page table，每個 process 一份，記錄每個 page 放在哪個 frame。
+
+## 第 21 張　Paging 的位址轉換
+
+講稿：步驟 1，CPU 產生的 logical address 切成兩部分：page number p 與 page offset d。步驟 2，p 當作 page table 的 index，查出這個 page 放在 frame f。步驟 3，f 取代 p，與原本的 d 組成 physical address。步驟 4，Physical address 指向實體記憶體中 frame f 裡的第 d 個 byte。結論：Page number 換成 frame number，offset 不變。
+
+## 第 22 張　計算 Physical Address
+
+講稿：逐項點開：條件，Page size 1 KB，page 2 放在 frame 5，logical address 的 page number 為 2、offset 為 20。公式依序出現。
+
+## 第 23 張　32 bit Logical 與 36 bit Physical Address
+
+講稿：逐列說明：Page offset、Page number、程式最大記憶體、實體記憶體、Frame number。
+
+## 第 24 張　TLB
+
+講稿：Translation look-aside buffer，page table 的 cache，用 associative memory 實作，所有 entry 同時比對 page number。Page table 放在記憶體中時，每次存取要讀 2 次記憶體，TLB hit 時只要 1 次。例子：TLB 由所有 process 共用，context switch 後要 flush，或在 entry 加上 address-space identifier 區分 process。
+
+## 第 25 張　Effective Memory-Access Time
+
+講稿：逐列說明：70、98、不用 TLB。TLB 搜尋 20 ns、記憶體存取 100 ns。TLB miss 時多讀一次記憶體中的 page table。
+
+## 第 26 張　Valid-Invalid Bit
+
+講稿：Page table 每個 entry 附帶的 protection bit。Valid 表示這個 page 在 process 的 logical address space 內，invalid 表示不在，存取時 trap。另外可以有 read、write、execute 權限。例子：Process 只用到 0 到 10468，page size 2 KB 時 page 0 到 5 為 valid。Page 5 涵蓋到 12287，其中 10469 以後雖然 valid，卻不是 process 真正使用的範圍。
+
+## 第 27 張　Shared Page
+
+講稿：多個 process 的 page table 把各自的 page 對應到同一個 frame，實體記憶體中只需要一份。共用的程式碼必須是 reentrant code，也就是執行過程中不會被修改。例子：三個 process 都執行同一個 text editor，三份 page table 都把 editor 的程式碼對應到 frame 3、4、6，各自的資料則放在不同的 frame。
+
+## 第 28 張　Q2．TLB 搜尋 20 ns、記憶體存取 100 ns、hit ratio 80%，EMAT 是多少？
+
+講稿：先請大家舉手作答，再揭曉。答案是「140 ns」。0.8 × (20 + 100) + 0.2 × (20 + 100 + 100) = 96 + 44 = 140 ns。
+
+## 第 29 張　Page Table Structure（章節頁）
+
+講稿：這一章依序介紹 Hierarchical Paging、Hashed Page Table、Inverted Page Table。
+
+## 第 30 張　一份 Page Table 可能需要 4 MB 的連續記憶體
+
+講稿：這張的結論是：一份 Page Table 可能需要 4 MB 的連續記憶體。4 GB 的 logical address space、page size 4 KB 時有 2²⁰ 個 entry，每個 4 B。
+
+## 第 31 張　Two-level Paging
+
+講稿：逐列說明：p1、p2、d。32 bit 位址。1024 個 entry × 4 B = 4 KB，每張表剛好放進一個 page，沒用到的區域不必建立 inner page table。一次存取要讀 3 次記憶體。
+
+## 第 32 張　64 bit 位址的兩種切法
+
+講稿：逐列說明：42 + 10 + 12、12 + 10 + 10 + 10 + 10 + 12。每個 entry 4 B。層數越多每張表越小，但一次存取要讀的次數越多，所以 64 bit 系統不適合只用 hierarchical paging。
+
+## 第 33 張　Hashed Page Table
+
+講稿：把 virtual page number 經過 hash function 放進 hash table，同一個 bucket 的 element 串成 linked list，每個 element 記錄 page number、frame number 與 next pointer。常用於大於 32 bit 的位址空間。例子：Hash function 為 p 除以 5 的餘數，page 14、59、54 都放在 bucket 4，查 page 54 時要依序比對 14、59 才找到。
+
+## 第 34 張　Inverted Page Table
+
+講稿：整個系統只有一份表，每個實體 frame 一個 entry，記錄（PID, page number）。查詢時用（PID, p）搜尋整張表，找到的 entry 位置 i 就是 frame number。例子：省下所有 process 的 page table 空間，代價是每次存取都要搜尋，而且一個 frame 只能記錄一組，難以共用 page。
+
+## 第 35 張　三種結構的比較
+
+講稿：逐列說明：Hierarchical、Hashed、Inverted。
+
+## 第 36 張　Segmentation（章節頁）
+
+講稿：這一章依序介紹 Segment Table、Paging 與 Segmentation、Segmentation with Paging。
+
+## 第 37 張　Segmentation
+
+講稿：配合使用者對記憶體看法的管理方式。程式是一組 segment，每個 segment 是一個邏輯單位，logical address 寫成（segment number, offset）。例子：Main program、function、stack、symbol table、array 各是一個 segment。
+
+## 第 38 張　Segmentation 的位址轉換
+
+Note：
+- 步驟 1：STBR 存放 segment table 的位址，STLR 存放 segment 的數量。
+- 步驟 3：Segment 2 的 base 4300、limit 400：offset 53 得到 4353，offset 500 則 trap。
+
+講稿：逐項點開：查表，用 segment number 查 segment table，得到這個 segment 的 base 與 limit。檢查，Offset 必須小於 limit，否則 trap，視為 addressing error。相加，Physical address = base + offset。
+
+## 第 39 張　Paging 與 Segmentation
+
+講稿：逐列比較。長度方面，Paging 為固定，Segmentation 為不固定。Fragmentation 方面，Paging 為 Internal，Segmentation 為 External。Table entry 方面，Paging 為 Page number 對應 frame number，Segmentation 為 Segment number 對應 base 與 limit。觀點方面，Paging 為實體記憶體，Segmentation 為使用者程式。
+
+## 第 40 張　Segmentation with Paging
+
+講稿：逐項點開說明：CPU，CPU 產生 logical address，交給 segmentation unit。Segmentation Unit，查 segment table，產生 linear address。Paging Unit，把 linear address 切成 page number 與 offset，查 page table。Physical Address，得到 main memory 的 physical address。兩個 unit 合起來就是 MMU。
+
+## 第 41 張　轉換 Logical Address 0x448
+
+講稿：逐列說明：1、2、3、4。實體記憶體 512 B、page size 32 B、程式最多 8 個 segment，segment table 與 page table 的內容來自原講義的例題。
+
+## 第 42 張　Q3．Segment 2 的 base 為 4300、limit 為 400，logical address（2, 500）會得到什麼？
+
+講稿：先請大家舉手作答，再揭曉。答案是「Trap」。Offset 500 不小於 limit 400，超出 segment 的範圍，硬體 trap 到作業系統。Offset 53 才合法，得到 4300 + 53 = 4353。
+
+## 第 43 張　重點整理
+
+講稿：每一格對應一個重點，可以請大家對照回想前面的內容。
+
+## 第 44 張　Memory Management（結尾）
+
+講稿：下一份簡報是 Virtual Memory Management。

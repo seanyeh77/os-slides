@@ -1,0 +1,157 @@
+# OS Structure 講稿
+
+每張投影片列出 note 欄各步驟的重點，再接講稿。對應課本為 Operating System Concepts 第 9 版第 2 章。
+
+## 第 1 張　OS Structure
+
+講稿：這份簡報的主題是作業系統的服務、介面與內部架構。
+
+## 第 2 張　學習目標
+
+講稿：三個目標依序對應後面的章節，最後的重點整理會再回到這三點。
+
+## 第 3 張　OS Services（章節頁）
+
+講稿：這一章依序介紹兩類服務、User Interface 與 Communication。
+
+## 第 4 張　作業系統提供的服務
+
+講稿：逐列比較。服務方面，幫助使用者為 User interface、program execution、I/O operations、file-system manipulation、communication、error detection，維持系統效率為 Resource allocation、accounting、protection and security。
+
+## 第 5 張　Protection 與 Security
+
+講稿：逐列比較。防範的對象方面，Protection 為系統內部的 process 互相干擾，Security 為外部的攻擊與非法存取。做法方面，Protection 為讓 process 彼此隔離，Security 為驗證使用者身分。
+
+## 第 6 張　兩種 User Interface
+
+講稿：逐列比較。全名方面，CLI 為 Command line interface，GUI 為 Graphic user interface。操作方式方面，CLI 為 Shell 讀取使用者輸入的指令並執行，例如 bash，GUI 為用滑鼠、鍵盤與螢幕操作，以 icon 代表檔案與程式。
+
+## 第 7 張　兩種 Communication Model
+
+講稿：逐列比較。做法方面，Message passing 為透過 kernel 傳遞訊息，Shared memory 為兩個 process 共用同一塊記憶體。Kernel 介入方面，Message passing 為每次 send 與 receive 都是 system call，Shared memory 為建立後直接讀寫，不需要 kernel。
+
+## 第 8 張　Application-OS Interface（章節頁）
+
+講稿：這一章依序介紹 System Call、API 與 Library、傳遞參數。
+
+## 第 9 張　System Call
+
+講稿：作業系統提供給執行中程式的介面。程式透過 trap 明確地向 kernel 請求服務，通常以組合語言指令的形式提供。例子：把檔案複製到另一個檔案，需要 open、read、write、close 等一連串 system call。
+
+## 第 10 張　一次 System Call 的路徑
+
+講稿：步驟 1，使用者程式呼叫 C library 的 printf()。步驟 2，Library 把 write 的編號放進 register，執行 trap，硬體切到 kernel mode。步驟 3，Kernel 依編號查 system call table，執行 write routine。步驟 4，執行完成後切回 user mode，回到 library 與程式的下一個指令。結論：程式呼叫的是 library，library 需要 OS 服務時才 trap 進入 kernel。
+
+## 第 11 張　System Call 的五類
+
+講稿：逐列說明：Process control、File management、Device management、Information maintenance、Communications。
+
+## 第 12 張　API
+
+講稿：Application program interface。使用者大多是對 API 寫程式，而不是直接呼叫 system call，API 通常由程式語言的 library 實作，例如 C library。例子：Win32 API 用於 Windows，POSIX API 用於 UNIX、Linux 與 macOS，Java API 用於 JVM。
+
+## 第 13 張　一個 API 對應幾個 System Call
+
+講稿：逐列說明：abs()、printf()、malloc()。
+
+## 第 14 張　同一個 Interface 的三種實作
+
+Note：
+- 開始時：使用者程式只依賴 interface，換成哪一種實作都不必修改。
+- 步驟 1：實作 1：用迴圈乘 y 次 2。
+- 步驟 2：實作 2：左移 y 個 bit。
+- 步驟 3：實作 3：交給硬體指令。
+
+講稿：程式碼依高亮的順序說明，每一步的重點寫在右側的 note 欄。
+
+## 第 15 張　使用 API 的理由
+
+講稿：逐項點開說明：Simplicity，API 層級較高，buffering、錯誤碼等細節由 library 處理。Portability，同一份程式可以在支援該 API 的不同系統上編譯。Efficiency，不是每個功能都要進入 kernel，可以省下 mode 切換的成本。
+
+## 第 16 張　System Call 傳遞參數的三種方式
+
+講稿：逐列說明：Register、Table in memory、Stack。Linux 採用前兩種的組合：參數不超過 register 數量時放在 register，超過時改用 table。
+
+## 第 17 張　Q1．呼叫 abs() 會用到幾個 system call？
+
+講稿：先請大家舉手作答，再揭曉。答案是「0 個」。abs() 只做計算，不需要作業系統的服務，library 直接算出結果，不必進入 kernel。這也是 API 比直接呼叫 system call 有效率的原因之一。
+
+## 第 18 張　OS Structure（章節頁）
+
+講稿：這一章依序介紹 Simple 與 Layered、Microkernel、Modular 與 Hybrid。
+
+## 第 19 張　設計作業系統的兩種目標
+
+講稿：逐列比較。要求方面，User goals 為容易使用與學習，可靠、安全、快速，System goals 為容易設計、實作與維護，可靠、沒有錯誤、有效率。
+
+## 第 20 張　Simple Structure
+
+講稿：只有一到兩層程式碼，沒有清楚的分層與保護。例子：MS-DOS 與早期 UNIX，缺點是不安全、難以擴充。
+
+## 第 21 張　Layered Structure
+
+講稿：第 N 層只能使用第 0 到 N − 1 層提供的服務，下層不依賴上層。例子：從第 0 層往上逐層驗證：第 N − 1 層正常而第 N 層出錯時，錯誤一定在第 N 層，所以容易 debug。代價是要求必須逐層傳遞，效率較低，也很難決定每一層放什麼。
+
+## 第 22 張　Microkernel
+
+講稿：把盡量多的功能從 kernel 搬到 user space，kernel 只保留最基本的功能。User space 的服務之間透過 message passing 溝通。例子：File system 與 device driver 各自是獨立的 process，其中一個崩潰不會拖垮 kernel。
+
+## 第 23 張　讀一個檔案要進出 Kernel 幾次
+
+講稿：逐列說明：Monolithic、Microkernel。Microkernel 多出來的切換，就是它效能較差的原因。
+
+## 第 24 張　Modular Structure
+
+講稿：核心元件各自獨立，透過定義好的介面溝通，需要時才載入 kernel，不必重新編譯或重新開機。大部分現代作業系統都實作 kernel module。例子：Linux 的 .ko 檔：插入新的網路卡時再載入它的 driver module。
+
+## 第 25 張　三種架構的比較
+
+講稿：逐列說明：Layered、Microkernel、Modular。
+
+## 第 26 張　Hybrid Structure
+
+講稿：實際的作業系統多半結合多種架構。例子：macOS：Mach microkernel 負責 memory management、IPC 與 thread scheduling，BSD 部分提供 CLI、POSIX API、file system 與 networking，I/O Kit 處理 device driver，並支援動態載入的 module。
+
+## 第 27 張　Q2．Microkernel 比 monolithic 慢的主要原因是什麼？
+
+講稿：先請大家舉手作答，再揭曉。答案是「服務之間的 message 要多次進出 kernel」。Microkernel 的服務在 user space，彼此透過 message passing 溝通，每個要求都要經 kernel 轉送，讀一個檔案要進出 kernel 4 次，monolithic 只要 2 次。只能呼叫下層是 layered 的限制。
+
+## 第 28 張　Virtual Machine（章節頁）
+
+講稿：這一章依序介紹虛擬機的用途、三種虛擬化做法、JVM 與 Simulation。
+
+## 第 29 張　Virtual Machine
+
+講稿：把 layered 的做法推到極致：把硬體與 kernel 一起當成硬體，提供與底層硬體完全相同的介面，每個使用者都拿到一份虛擬的電腦。例子：一台實體伺服器上同時執行 Linux 與 Windows 兩個 guest OS。Host 是實際跑在硬體上的系統，guest 是跑在虛擬機裡的作業系統。
+
+## 第 30 張　Critical Instruction
+
+講稿：在 user mode 與 kernel mode 執行結果不同、在 user mode 執行時卻不會 trap 的指令。Guest OS 實際跑在 user mode，這類指令無法被攔截，是虛擬機難以實作的原因。例子：Guest kernel 以為自己在 kernel mode，執行一個修改 mode 的指令，硬體卻沒有 trap，hypervisor 也就不知道要模擬它。
+
+## 第 31 張　Virtual Machine 的用途
+
+講稿：逐項點開說明：隔離與保護，VM 之間彼此隔離，完整保護系統資源。相容性，在同一台機器上執行不同的作業系統與舊程式。研究與開發，測試新的作業系統不會影響正常運作的系統。Cloud Computing，一台機器分給多個使用者，提高資源使用率。
+
+## 第 32 張　三種虛擬化做法
+
+講稿：逐列說明：Guest OS 要修改、虛擬化的對象、位置、例子。
+
+## 第 33 張　Java Virtual Machine
+
+講稿：Java 程式編譯成與平台無關的 bytecode，由 JVM 執行。JVM 包含 class loader、class verifier 與 runtime interpreter。例子：Just-in-time compiler 把常執行的 bytecode 編譯成原生機器碼，提高效能。
+
+## 第 34 張　Simulation
+
+講稿：Host 與 guest 的架構不同時，用 emulator 把舊系統的每個指令轉成目前的指令集，讓為舊系統編譯的程式繼續執行，代價是通常慢 10 倍。例子：NachOS 以 user-level process 的形式跑在 Linux 上，模擬 MIPS 硬體，使用者程式要用 cross-compiler 編譯成 MIPS binary。
+
+## 第 35 張　Q3．Guest OS 必須修改才能執行，屬於哪一種做法？
+
+講稿：先請大家舉手作答，再揭曉。答案是「Para-virtualization」。Para-virtualization 提供的介面和原本的硬體類似但不完全相同，例如 Xen，guest OS 要修改，換來較高的效能。Full virtualization 的 guest 不必修改，container 則沒有獨立的 guest kernel。
+
+## 第 36 張　重點整理
+
+講稿：每一格對應一個重點，可以請大家對照回想前面的內容。
+
+## 第 37 張　OS Structure（結尾）
+
+講稿：下一份簡報是 Process Concept。

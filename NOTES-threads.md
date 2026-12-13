@@ -1,0 +1,144 @@
+# Multithreaded Programming 講稿
+
+每張投影片列出 note 欄各步驟的重點，再接講稿。對應課本為 Operating System Concepts 第 9 版第 4 章。
+
+## 第 1 張　Multithreaded Programming
+
+講稿：這份簡報的主題是 Thread 的好處、對應方式與使用時的問題。
+
+## 第 2 張　學習目標
+
+講稿：三個目標依序對應後面的章節，最後的重點整理會再回到這三點。
+
+## 第 3 張　Thread Introduction（章節頁）
+
+講稿：這一章依序介紹 Thread 的組成、Multithreading 的好處、Multicore Programming。
+
+## 第 4 張　Thread 的組成
+
+講稿：逐列比較。程式與資料方面，同一個 process 的 thread 共用為 Code section、data section，每個 thread 獨有為 Stack。其他方面，同一個 process 的 thread 共用為開啟的檔案、signal 等 OS resource，每個 thread 獨有為 Thread ID、program counter、register set。
+
+## 第 5 張　為什麼需要 Thread
+
+講稿：逐項點開說明：Web Browser，一個 thread 顯示內容，另一個 thread 從網路接收資料。Web Server，每個 request 一個 thread，比每個 request 一個 process 快，因為程式碼與資源是共用的。RPC Server，每個 RPC request 進來時建立或喚醒一個 thread 處理。
+
+## 第 6 張　Multithreading 的四個好處
+
+講稿：逐列說明：Responsiveness、Resource sharing、Multiprocessor、Economy。
+
+## 第 7 張　建立 Process 與 Thread 的時間
+
+講稿：逐列說明：AMD 2.4 GHz Opteron、IBM 1.5 GHz POWER4、Intel 2.4 GHz Xeon、Intel 1.4 GHz Itanium2。建立同樣數量的 process 與 thread 所需的時間，資料來自原講義。
+
+## 第 8 張　Thread 切換不必切換 Address Space
+
+講稿：這張的結論是：Thread 切換不必切換 Address Space。同一個 process 的 thread 共用 page table，只要換 register set 與 stack，TLB 也不必清空。
+
+## 第 9 張　Multicore Programming 的挑戰
+
+講稿：逐列說明：Dividing activities、Balance、Data splitting、Data dependency、Testing and debugging。
+
+## 第 10 張　Concurrency 與 Parallelism
+
+講稿：逐列比較。意義方面，Concurrency 為多個工作在同一段時間內都有進展，Parallelism 為多個工作在同一時刻真的同時執行。需要的核心方面，Concurrency 為單核心交錯執行即可，Parallelism 為多個核心。
+
+## 第 11 張　Multithreading Models（章節頁）
+
+講稿：這一章依序介紹 User-level 與 Kernel-level Thread、三種對應方式。
+
+## 第 12 張　User-level 與 Kernel-level Thread
+
+講稿：逐列比較。管理者方面，User-level thread 為 Process 內的 thread library，Kernel-level thread 為 Kernel。Kernel 看到的方面，User-level thread 為整個 process 只有一筆，Kernel-level thread 為每個 thread 各一筆，可以分到不同核心。一個 thread block 方面，User-level thread 為 Kernel 是 single-threaded 時整個 process block，Kernel-level thread 為 Kernel 可以排程其他 thread。例子方面，User-level thread 為 POSIX Pthreads、Java threads 的 library，Kernel-level thread 為 Linux、Windows、Solaris。
+
+## 第 13 張　Kernel Thread
+
+講稿：屬於 kernel 本身的 thread，沒有 user space 的程式碼，只在 kernel mode 執行背景工作。和 kernel-level thread 不同：後者屬於 user process，只是由 kernel 排程。例子：Linux 的 kswapd 負責把 page 換出到磁碟。課本的 multithreading model 圖中，kernel thread 指的是 kernel 能排程的單位。
+
+## 第 14 張　三種 Multithreading Model
+
+講稿：步驟 1，Many-to-one：三個 user thread 共用一個 kernel thread，一個 block 全部停下，也無法平行執行。步驟 2，One-to-one：每個 user thread 對應一個 kernel thread，可以平行執行，代價是每次都要建 kernel thread。步驟 3，Many-to-many：三個 user thread 多工對應到兩個 kernel thread，可以平行，user thread 數量也不受限制。結論：三種 model 的差別在於 user thread 對應到幾個 kernel 能排程的單位。
+
+## 第 15 張　三種 Model 的比較
+
+講稿：逐列說明：一個 thread block、在多核心上平行、建立 thread 的成本、User thread 數量、例子。
+
+## 第 16 張　Q1．一個 thread 呼叫 blocking system call，整個 process 都停下，是哪一種 model？
+
+講稿：先請大家舉手作答，再揭曉。答案是「Many-to-one」。Many-to-one 只有一個 kernel thread，它被 block 後其他 user thread 也沒有 kernel thread 可用。One-to-one 與 many-to-many 都還有其他 kernel thread 可以執行。
+
+## 第 17 張　Thread Libraries（章節頁）
+
+講稿：這一章依序介紹 Pthreads、Join 與 Detach、Java、Linux 與 Windows。
+
+## 第 18 張　Pthreads
+
+講稿：POSIX 標準定義的 thread 介面的實作，讓程式可以在 Unix-like 系統之間移植。早期各硬體廠商各自實作 thread，POSIX 統一了介面。例子：用 gcc hello.c -o hello -pthread 編譯，連結 pthread library。
+
+## 第 19 張　pthread_create 的四個參數
+
+講稿：逐列說明：thread、attr、routine、arg。
+
+## 第 20 張　建立 5 個 Thread
+
+Note：
+- 步驟 1：每個 thread 印出自己的編號，輸出順序由 scheduler 決定，每次可能不同。
+- 步驟 2：每個 thread 拿到自己的 ids[tid]。若直接傳 &tid，thread 讀取時 tid 可能已被迴圈改掉。
+- 步驟 3：main() 若直接 return，整個 process 結束，還沒執行的 thread 也被結束。
+
+講稿：程式碼依高亮的順序說明，每一步的重點寫在右側的 note 欄。
+
+## 第 21 張　Join 與 Detach
+
+講稿：逐列比較。作用方面，pthread_join 為卡住直到指定的 thread 結束，並取得它的回傳值，pthread_detach 為把 thread 設為 detached，之後不能再被 join。資源回收方面，pthread_join 為 Join 之後回收，pthread_detach 為 Thread 結束時系統直接回收。
+
+## 第 22 張　Join 所有 Thread 就是一個 Barrier
+
+講稿：這張的結論是：Join 所有 Thread 就是一個 Barrier。依序對每個 thread 呼叫 pthread_join，全部完成後才繼續往下執行。
+
+## 第 23 張　Linux 不區分 Process 與 Thread
+
+講稿：逐列比較。做法方面，fork() 為建立新的 process，複製 parent 的資料，clone() 為建立新的 process，用 link 指向 parent 的資料。共用程度方面，fork() 為不共用，clone() 為由 flag 指定共用哪些資源，全部共用就是 thread。
+
+## 第 24 張　Java 與 Windows 的 Thread
+
+講稿：逐列說明：Java、Windows XP。
+
+## 第 25 張　Threading Issues（章節頁）
+
+講稿：這一章依序介紹 fork 與 exec、Cancellation 與 Signal、Thread Pool 與 Scheduler Activation。
+
+## 第 26 張　一個 Thread 呼叫 fork()
+
+講稿：逐項點開：問題，P0 有 T1、T2 兩個 thread，T2 呼叫 fork()，新的 process 要複製 T1 與 T2，還是只複製 T2？ 兩種版本，有些 UNIX 系統提供兩種 fork()：複製所有 thread，或只複製呼叫的 thread。接著 exec，exec() 會取代整個 process，fork 後馬上 exec 時只要複製呼叫的 thread。
+
+## 第 27 張　Thread Cancellation
+
+講稿：逐列比較。做法方面，Asynchronous cancellation 為立即終止 target thread，Deferred cancellation 為 Target thread 定期在 cancellation point 檢查自己是否該結束。風險方面，Asynchronous cancellation 為可能在更新共用資料到一半時被終止，資源也未必回收，Deferred cancellation 為能安全地結束自己，是預設的方式。
+
+## 第 28 張　Signal 要送給哪個 Thread
+
+講稿：逐項點開說明：送給對應的 Thread，適合 synchronous signal，例如某個 thread 非法存取記憶體。送給每個 Thread，例如按下 Ctrl-C 送出的 SIGINT。送給某些 Thread，只送給沒有遮蔽這個 signal 的 thread。指定一個 Thread，由一個 thread 接收 process 的所有 signal。
+
+## 第 29 張　Thread Pool
+
+講稿：Process 啟動時先建立一組 thread 放在 pool 中等待，request 進來時從 pool 拿一個 thread 處理，完成後放回 pool。用現有的 thread 比新建快，也能限制 thread 的總數。例子：Web server 的 pool 有 8 個 thread，同時湧入 1,000 個 request 時，最多只用 8 個 thread，其他 request 在 queue 中等待。
+
+## 第 30 張　Thread-Specific Data
+
+講稿：同一個 process 的 thread 共用資料，有時每個 thread 卻需要自己的一份。使用 thread pool 等無法控制 thread 建立過程的情況特別需要。例子：Transaction-processing system 中，每筆 transaction 的編號由處理它的 thread 自己保存。
+
+## 第 31 張　Scheduler Activation
+
+講稿：Many-to-many model 需要 kernel 與 thread library 溝通，維持分配給應用程式的 kernel thread 數量。Kernel 透過 upcall 通知 thread library，例如某個 thread 即將 block。例子：一般的 system call 是 user 向下呼叫 kernel，upcall 則是 kernel 向上呼叫 thread library 中的 handler。
+
+## 第 32 張　Q2．哪一種 cancellation 可能在 thread 更新共用資料到一半時把它終止？
+
+講稿：先請大家舉手作答，再揭曉。答案是「Asynchronous cancellation」。Asynchronous cancellation 立即終止 target thread，不管它正在做什麼。Deferred cancellation 讓 thread 在 cancellation point 自己檢查，能安全地結束。
+
+## 第 33 張　重點整理
+
+講稿：每一格對應一個重點，可以請大家對照回想前面的內容。
+
+## 第 34 張　Multithreaded Programming（結尾）
+
+講稿：下一份簡報是 Process Scheduling。
