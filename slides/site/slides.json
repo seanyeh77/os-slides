@@ -1,4 +1,5 @@
 [
+  { "title": "Historical Perspective", "path": "overview/" },
   { "title": "Process Scheduling", "path": "sched/" },
   { "title": "Process Synchronization", "path": "sync/" },
   { "title": "Deadlocks", "path": "deadlock/" },
