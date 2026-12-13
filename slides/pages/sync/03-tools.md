@@ -1,0 +1,364 @@
+---
+layout: section
+number: 3
+chapter: Ch 3 · Synchronization Tools
+---
+
+# Synchronization Tools
+
+- **3.1** Pthread Mutex 與 Condition Variable
+- **3.2** Synchronization Hardware
+- **3.3** Semaphores
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 3
+---
+
+# Pthread Mutex
+
+```c {all|2-3|4-6|7}
+#include <pthread.h>
+pthread_mutex_t mutex;
+pthread_mutex_init(&mutex, NULL);   /* NULL: default attribute */
+pthread_mutex_lock(&mutex);         /* enter critical section */
+/* critical section */
+pthread_mutex_unlock(&mutex);       /* leave critical section */
+pthread_mutex_destroy(&mutex);
+```
+
+::note::
+
+<Note :notes="['', '宣告並初始化 mutex。', 'lock 與 unlock 包住 CS。', '用完後銷毀。']" />
+
+---
+layout: definition
+chapter: Ch 3 · Synchronization Tools
+term: Condition Variable
+kind: CV
+---
+
+代表某個條件：thread 可以等待它發生 (wait)，或通知等待中的 thread 它已發生 (signal 叫醒一個、broadcast 叫醒全部)。
+
+::example::
+
+一個 thread 要在 x 等於 0 時行動，另一個 thread 負責遞減 x，前者在 CV 上 wait，後者把 x 減到 0 時 signal。
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 5
+---
+
+# CV 的操作都在 Mutex 鎖住時進行
+
+<RevealTable
+  :head="['步驟', '等待的 thread', '發出 signal 的 thread']"
+  :rows="[
+    ['1', 'Lock mutex', ''],
+    ['2', '<code>wait()</code>：sleep 並釋放 lock', 'Lock mutex'],
+    ['3', '被叫醒，但 lock 在對方手上', '<code>signal()</code>'],
+    ['4', '重新取得 lock，繼續執行', 'Release lock'],
+    ['5', 'Release lock', ''],
+  ]"
+/>
+
+::note::
+
+<Note :notes="['', '', 'wait 會在 sleep 的同時釋放 lock，否則對方拿不到 lock。', '', '', '檢查條件與進入 sleep 之間不能插入 signal，否則 signal 會遺失，所以 CV 操作必須在 mutex 內。']" />
+
+---
+layout: focus
+chapter: Ch 3 · Synchronization Tools
+clicks: 2
+items:
+  - label: 原因
+    title: 修改可能被中斷
+    text: CS problem 的根源是修改 shared variable 的過程可能被 interrupt。
+  - label: 不可行
+    title: Disable Interrupt
+    text: Multiprocessor 上其他 CPU 仍在執行，而且 clock interrupt 也無法發生，時鐘與 scheduling 都受影響。
+  - label: 硬體解法
+    title: Atomic Instruction
+    text: 硬體提供以不可分割的單位執行的指令，例如 TestAndSet 與 Swap。
+---
+
+# Hardware Support
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 3
+---
+
+# TestAndSet
+
+```c {all|1-5|8|10}
+bool TestAndSet(bool &lock) {     /* executed atomically */
+    bool value = lock;
+    lock = TRUE;
+    return value;
+}
+/* shared: bool lock = FALSE */
+do {
+    while (TestAndSet(lock)) ;    /* obtain lock */
+        critical section;
+    lock = FALSE;                 /* release lock */
+        remainder section;
+} while (1);
+```
+
+::note::
+
+<Note :notes="['', '回傳 lock 原本的值，並把 lock 設為 TRUE，整個動作不可分割。', '拿到 FALSE 表示原本沒人用，自己成功上鎖。', '離開時把 lock 設回 FALSE。']" />
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 2
+---
+
+# Swap
+
+```c {all|3-5|7}
+/* shared: bool lock = FALSE; each process has a local key */
+do {
+    key = TRUE;
+    while (key == TRUE)
+        Swap(lock, key);          /* executed atomically */
+        critical section;
+    lock = FALSE;
+        remainder section;
+} while (1);
+```
+
+::note::
+
+<Note :notes="['', 'lock 為 FALSE 時，交換後 key 變 FALSE、lock 變 TRUE，跳出迴圈。', '離開時把 lock 設回 FALSE。']" />
+
+---
+layout: compare
+chapter: Ch 3 · Synchronization Tools
+corner: Requirement
+left: TestAndSet
+right: Swap
+reveal: true
+clicks: 3
+rows:
+  - [Mutual Exclusion, 成立]
+  - [Progress, 成立]
+  - [Bounded Waiting, 不成立：lock 釋放時誰搶到是隨機的]
+---
+
+# Hardware 解法的分析
+
+---
+layout: definition
+chapter: Ch 3 · Synchronization Tools
+term: Semaphore
+kind: TERM
+---
+
+記錄某種資源還有幾個可用的整數，只能透過兩個 atomic 操作存取：`wait` 與 `signal`。只有 1 個時稱為 binary semaphore (mutex lock)，多於 1 個稱為 counting semaphore。
+
+::example::
+
+3 台印表機用 counting semaphore，初始值 3：每借一台 wait 一次，歸還時 signal 一次。
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 2
+---
+
+# Spinlock 實作
+
+```c {all|1-4|6-8}
+wait(S) {
+    while (S <= 0) ;    /* busy waiting */
+    S--;
+}
+
+signal(S) {
+    S++;
+}
+```
+
+::note::
+
+<Note :notes="['', 'S 小於等於 0 時在迴圈中空轉，一直佔用 CPU，稱為 busy waiting。', 'signal 把可用數量加 1。']" />
+
+---
+layout: reference
+chapter: Ch 3 · Synchronization Tools
+---
+
+# POSIX Semaphore
+
+| Routine | 功能 |
+| --- | --- |
+| `sem_init(sem, pshared, value)` | 初始化，value 是初始值 |
+| `sem_wait(sem)` | wait |
+| `sem_post(sem)` | signal |
+| `sem_getvalue(sem, valptr)` | 取得目前的值 |
+| `sem_destroy(sem)` | 銷毀 |
+
+Semaphore 屬於 POSIX 標準，但不屬於 Pthread，沒有 thread 也能使用。
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 2
+---
+
+# 以 Semaphore 解 n 個 Process 的 CS
+
+```c {all|3|5}
+/* shared: semaphore mutex = 1 */
+do {
+    wait(mutex);       /* pthread_mutex_lock(&mutex) */
+        critical section;
+    signal(mutex);     /* pthread_mutex_unlock(&mutex) */
+        remainder section;
+} while (1);
+```
+
+::note::
+
+<Note :notes="['', '初始值 1：第一個 process 把它減為 0 進入，其他人等待。', 'Progress 成立，bounded waiting 則取決於 wait 的實作，例如 queue 是否 FIFO。']" />
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 2
+---
+
+# Non-busy Waiting 實作
+
+```c {all|1-4|5-8}
+void wait(semaphore S) {
+    S.value--;                                   /* subtract first */
+    if (S.value < 0) { add this process to S.L; sleep(P); }
+}
+void signal(semaphore S) {
+    S.value++;
+    if (S.value <= 0) { remove a process P from S.L; wakeup(P); }
+}
+```
+
+::note::
+
+<Note :notes="['Semaphore 是 value 加上一個 process queue L。', '先減 1，減完小於 0 表示資源不夠，加入 queue 並 sleep，不佔用 CPU。', '先加 1；加完仍小於等於 0 表示有人在等，叫醒一個。value 為負時，絕對值就是等待的 process 數。']" />
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 5
+---
+
+# S.value 初始為 1，FIFO Queue
+
+<MotionCanvas src="motion/index.html" scene="semaphore" :steps="5" />
+
+::note::
+
+<Note :notes="['wait：value 減 1，小於 0 就 block。signal：value 加 1，小於等於 0 就叫醒一個。', 'P0 wait：value 為 0，進入 CS。', 'P1 wait：value 為 -1，P1 進入 S.L 並 block。', 'P2 wait：value 為 -2，絕對值 2 是等待中的 process 數。', 'P0 signal：value 為 -1，叫醒 S.L 的第一個 P1。', 'P1 signal：value 為 0，叫醒 P2。']" />
+---
+layout: focus
+chapter: Ch 3 · Synchronization Tools
+clicks: 2
+items:
+  - label: Single-processor
+    title: Disable Interrupt
+    text: 執行 wait 與 signal 期間關閉 interrupt。
+  - label: Multi-processor
+    title: Hardware 或 Software 解法
+    text: 用 TestAndSet、Swap，或 Peterson、Bakery 保護 wait 與 signal 本身，在 sleep 或 wakeup 之前先離開。
+  - label: 代價
+    title: 極短的 Busy Waiting
+    text: Entry section 仍會 busy waiting，但只限於 wait 與 signal 的約 10 個指令。
+---
+
+# 如何讓 wait 與 signal 成為 Atomic
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 2
+---
+
+# 以 Semaphore 控制執行順序
+
+```c {all|3|4}
+/* shared: semaphore sync = 0; S2 must run after S1 */
+/* P1 */              /* P2 */
+S1;                   wait(sync);
+signal(sync);         S2;
+```
+
+::note::
+
+<Note :notes="['', '初始值 0：P2 先執行到 wait 也會等待。', 'P1 做完 S1 才 signal，P2 才能執行 S2。']" />
+
+---
+layout: figure
+chapter: Ch 3 · Synchronization Tools
+takeaway: 每條邊一個初始為 0 的 semaphore，例如 P6 執行 wait(f) 與 wait(d)。
+---
+
+# Precedence Graph
+
+<DgPrec />
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 3
+---
+
+# Precedence Graph 的程式
+
+```c {all|1|6|7}
+P1: S1; signal(a); signal(b);
+P2: wait(a); S2; signal(c);
+P3: wait(b); S3; signal(d);
+P4: wait(c); S4; signal(e); signal(f);
+P5: wait(e); S5; signal(g);
+P6: wait(f); wait(d); S6; signal(h);
+P7: wait(g); wait(h); S7;
+```
+
+::note::
+
+<Note :notes="['所有 semaphore 初始為 0。', 'P1 沒有前驅，做完 S1 通知兩個後繼。', 'P6 有兩個前驅 P4 與 P3。', 'P7 等 P5 與 P6 都完成。']" />
+
+---
+layout: compare
+chapter: Ch 3 · Synchronization Tools
+corner: 項目
+left: Deadlock
+right: Starvation
+reveal: true
+clicks: 2
+rows:
+  - [意義, 兩個以上 process 無限期等待對方釋放資源, 某個 process 無限期等不到資源，其他 process 仍在前進]
+  - [例子, P0 wait(S) 再 wait(Q)，P1 wait(Q) 再 wait(S), Semaphore 的 queue 使用 LIFO]
+---
+
+# Deadlock 與 Starvation
+
+---
+layout: quiz
+chapter: Ch 3 · Synchronization Tools
+question: Q4．Non-busy waiting semaphore 的 S.value 為 −3，代表什麼？
+clicks: 1
+answer: 1
+options:
+  - 還有 3 個資源可用
+  - 有 3 個 process 在 queue 中等待
+  - Semaphore 已損壞
+  - 有 3 個 process 在 CS 中
+---
+
+wait 先減 1 再判斷，所以每多一個等待的 process，value 就再減 1，因此負值的絕對值就是 queue 中的 process 數。

@@ -4,6 +4,9 @@
 
 | Lecture | 簡報 | 章節 | 線上版 | 講稿 |
 | --- | --- | --- | --- | --- |
+| 5 | Process Scheduling | 第 6 章 | https://seanyeh77.github.io/os-slides/sched/ | [SCRIPT-sched.md](SCRIPT-sched.md) |
+| 6 | Process Synchronization | 第 5 章 | https://seanyeh77.github.io/os-slides/sync/ | [SCRIPT-sync.md](SCRIPT-sync.md) |
+| 7 | Deadlocks | 第 7 章 | https://seanyeh77.github.io/os-slides/deadlock/ | [SCRIPT-deadlock.md](SCRIPT-deadlock.md) |
 | 10 | File System Interface | 第 11 章 | https://seanyeh77.github.io/os-slides/fs-interface/ | [SCRIPT-fs-interface.md](SCRIPT-fs-interface.md) |
 | 11 | File System Implementation | 第 12 章 | https://seanyeh77.github.io/os-slides/fs-implementation/ | [SCRIPT-fs-implementation.md](SCRIPT-fs-implementation.md) |
 | 12 | Mass Storage System | 第 10 章 | https://seanyeh77.github.io/os-slides/mass-storage/ | [SCRIPT-mass-storage.md](SCRIPT-mass-storage.md) |
@@ -26,7 +29,7 @@ npm run build                       # 所有簡報與入口頁輸出到 slides/d
 | `slides/<deck>.md` | 每份簡報的設定與封面，依序引入 `slides/pages/<deck>/` |
 | `slides/site/` | 入口頁 `index.html` 與首頁索引用的 `slides.json`，build 時複製到 `dist/` 根目錄 |
 | `slides/layouts/` | Textbook 版型：cover、textbook、section、quiz、compare、focus、figure、reference、bento、end |
-| `slides/components/` | `Note`、`Tile`、`RevealTable`、分步圖 `Dg` 與外框 `Stepper`、播放動畫的 `MotionCanvas` |
+| `slides/components/` | `Note`、`Tile`、`RevealTable`、分步圖 `Dg` 與外框 `Stepper`、Lecture 5 到 7 用的 `Gantt`、`DgStates`、`DgLanes`、`DgPrec`、`DgRag`、`TerminalTyping`，以及播放動畫的 `MotionCanvas` |
 | `slides/styles/` | 版型樣式與 ui-design-system 的 teaching preset |
 | `motion/` | Motion Canvas 動畫，見 [motion/README.md](motion/README.md) |
 

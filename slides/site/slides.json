@@ -1,4 +1,7 @@
 [
+  { "title": "Process Scheduling", "path": "sched/" },
+  { "title": "Process Synchronization", "path": "sync/" },
+  { "title": "Deadlocks", "path": "deadlock/" },
   { "title": "File System Interface", "path": "fs-interface/" },
   { "title": "File System Implementation", "path": "fs-implementation/" },
   { "title": "Mass Storage System", "path": "mass-storage/" },

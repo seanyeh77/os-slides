@@ -1,0 +1,442 @@
+# Process Scheduling 講稿
+
+每張投影片列出 NOTE 欄的逐步重點，以及講者要說的內容。
+
+## 第 1 張：Process Scheduling
+
+講稿：
+
+- 作業系統如何決定下一個使用 CPU 的 process
+
+## 第 2 張：學習目標
+
+講稿：
+
+- 說明 CPU scheduling 的時機，以及 preemptive 與 non-preemptive 的差異；以 Gantt chart 計算 FCFS、SJF、Priority、RR 的 waiting time 與 turnaround time；說明 multilevel queue、multi-processor 與 real-time scheduling 的做法
+
+## 第 3 張：Basic Concepts
+
+講稿：
+
+- 1.1 CPU Burst 與 I/O Burst；1.2 Scheduling 的時機；1.3 Scheduling Criteria
+
+## 第 4 張：Process 等待時，把 CPU 交給另一個 process
+
+講稿：
+
+- Multiprogramming 讓多個 process 同時放在記憶體中，CPU 隨時都有工作可做。
+
+## 第 5 張：CPU Burst (TERM)
+
+講稿：
+
+- CPU Burst：Process 連續使用 CPU 計算的一段時間。相對地，等待 I/O 完成的一段時間稱為 I/O burst。
+- 例子：讀一個檔案再統計字數：統計字數是 CPU burst，等待磁碟讀出資料是 I/O burst。
+
+## 第 6 張：CPU-I/O Burst Cycle
+
+講稿：
+
+- 步驟 1：Process 先使用 CPU 計算一段時間。
+- 步驟 2：接著發出 I/O request，在 I/O 完成之前不需要 CPU。
+- 步驟 3：I/O 完成後又回到 CPU 繼續計算。
+- 步驟 4：重複這個循環，直到 process 結束。
+- 結論：Process 的執行是 CPU burst 與 I/O burst 交替的循環。
+
+## 第 7 張：兩種 Process
+
+講稿：
+
+- CPU burst：I/O-bound 數量多、每次很短；CPU-bound 數量少、每次很長
+- 大部分時間：I/O-bound 等待 I/O；CPU-bound 計算
+- 例子：I/O-bound 文字編輯器、網頁伺服器；CPU-bound 影像轉檔、科學計算
+
+## 第 8 張：CPU Scheduler (TERM)
+
+講稿：
+
+- CPU Scheduler：從 ready queue 中挑選一個 process，把 CPU 分配給它，又稱 short-term scheduler。
+- 例子：Ready queue 中有 P1、P2、P3 在等 CPU，scheduler 決定接下來由誰執行。
+
+## 第 9 張：Scheduling 的四個時機
+
+講稿：
+
+- 步驟 1：Process 在五個 state 之間移動，scheduler 負責 Ready 到 Running 的選擇。
+- 步驟 2：時機 1：Running 轉為 Waiting，例如發出 I/O request。
+- 步驟 3：時機 2：Running 轉為 Ready，例如發生 interrupt，或用完系統每次分給它的 CPU 時間。
+- 步驟 4：時機 3：Waiting 轉為 Ready，例如 I/O 完成。
+- 步驟 5：時機 4：Process 結束。
+
+## 第 10 張：Non-preemptive 與 Preemptive
+
+講稿：
+
+- 何時換 process：Non-preemptive 只在 process 進入 waiting 或結束時；Preemptive 進入 waiting、結束、發生 interrupt 或 I/O 完成時都可以換
+- CPU 被拿走：Non-preemptive 不會，process 自己結束或進入 waiting；Preemptive 可以在 burst 中途被拿走
+- 例子：Non-preemptive Windows 3.x；Preemptive Windows 95 之後、Mac OS X
+
+## 第 11 張：Preemptive Scheduling 的問題
+
+講稿：
+
+- Shared Data 不一致：Process 修改 shared data 到一半被搶走，另一個 process 讀到改了一半的資料，因此需要 process synchronization。
+- Kernel 的設計：Kernel 修改 I/O queue 等資料結構到一半被搶走，新的 process 又要使用同一個結構。UNIX 等 system call 完成或 I/O block 後才切換。
+
+## 第 12 張：Dispatcher (TERM)
+
+講稿：
+
+- Dispatcher：把 CPU 交給 scheduler 選中的 process：先做 context switch，把舊 process 的 register 等執行狀態存起來、載入新 process 的狀態，再跳到該程式應繼續執行的位置。
+- 例子：Dispatch latency 是停掉一個 process、啟動另一個 process 所花的時間，包含選擇 process、重新開啟 interrupt 與 context switch 的時間。
+
+## 第 13 張：Scheduling Criteria
+
+講稿：
+
+- | 指標 | 定義 | 目標 |；| --- | --- | --- |；| CPU utilization | CPU 忙碌的比例，實際系統約 40 % 到 90 % | 越高越好 |；| Throughput | 每單位時間完成的 process 數 | 越高越好 |；| Turnaround time | 從送出到完成的時間 | 越短越好 |；| Waiting time | 在 ready queue 中等待的總時間 | 越短越好 |；| Response time | 從送出到第一次回應的時間 | 越短越好 |
+
+## 第 14 張：三種時間的計算方式
+
+NOTE 欄：
+
+- 第 0 次點擊：空白
+- 第 1 次點擊：Process 從到達到完成經過的時間。
+- 第 2 次點擊：扣掉真正在用 CPU 的時間，剩下的就是在 ready queue 等待的時間。
+- 第 3 次點擊：只看第一次拿到 CPU 之前等了多久。
+
+講稿：
+
+- 逐列說明：時間，計算方式；Turnaround time，completion time − arrival time；Waiting time，turnaround time − burst time；Response time，第一次拿到 CPU 的時間 − arrival time；Process 從到達到完成經過的時間。，扣掉真正在用 CPU 的時間，剩下的就是在 ready queue 等待的時間。，只看第一次拿到 CPU 之前等了多久。
+
+## 第 15 張：Q1．哪一個時機只有 preemptive scheduler 才會換 process？
+
+講稿：
+
+- 先讓大家選，再按下一步公布答案：C。Waiting 的 process 的 I/O 完成時，目前 running 的 process 仍可以繼續執行，只有 preemptive scheduler 會在這時讓剛回到 ready 的 process 搶走 CPU。
+
+## 第 16 張：Scheduling Algorithms
+
+講稿：
+
+- 2.1 FCFS 與 SJF；2.2 Priority 與 Round-Robin；2.3 Multilevel Queue
+
+## 第 17 張：Gantt Chart (TERM)
+
+講稿：
+
+- Gantt Chart：以橫軸為時間，標出每一段時間由哪個 process 使用 CPU 的圖。計算 scheduling 題目時，先畫 Gantt chart 再算時間。
+- 例子：P1 在 0 到 24 ms 使用 CPU、P2 在 24 到 27 ms 使用 CPU，就畫成兩個相鄰的方塊。
+
+## 第 18 張：FCFS (First-Come, First-Served)
+
+講稿：
+
+- FCFS：依照到達順序執行，先到的先用 CPU，用到 burst 結束才換下一個，屬於 non-preemptive。
+- 例子：就像只有一個收銀台的排隊，前面的人結完帳才輪到下一位。
+
+## 第 19 張：畫 Gantt Chart 的步驟
+
+講稿：
+
+- Step 1：從時間 0 開始，列出當下已到達的 process。
+- Step 2：依演算法選一個，例如 FCFS 選最早到達的，SJF 選 burst 最短的。
+- Step 3：non-preemptive 跑到 burst 用完；preemptive 在新 process 到達時重新比較，可能切開。
+- Step 4：在結束的時間點回到 Step 1，直到全部完成。
+
+## 第 20 張：範例：FCFS，到達時間不同
+
+講稿：
+
+- P1 在 0 ms 到達、burst 5 ms；P2 在 1 ms 到達、burst 3 ms；P3 在 2 ms 到達、burst 2 ms。
+- 時間 0 只有 P1，執行到 5 ms；5 ms 時 P2 與 P3 都到了，FCFS 選先到的 P2，到 8 ms；最後 P3 到 10 ms。
+- Waiting time = 完成時間 − arrival − burst：P1 5 − 0 − 5 = 0、P2 8 − 1 − 3 = 4、P3 10 − 2 − 2 = 6 ms，平均 3.33 ms。
+
+## 第 21 張：FCFS：到達順序 P1、P2、P3
+
+講稿：
+
+- 步驟 1：Burst time：P1 24 ms、P2 3 ms、P3 3 ms，三者都在時間 0 依序到達。
+- 步驟 2：P1 先到，使用 CPU 到 24 ms，waiting time 0 ms。
+- 步驟 3：P2 等到 24 ms 才開始，waiting time 24 ms。
+- 步驟 4：P3 等到 27 ms 才開始，waiting time 27 ms。
+- 結論：平均 waiting time = (0 + 24 + 27) / 3 = 17 ms
+
+## 第 22 張：FCFS：到達順序 P2、P3、P1
+
+講稿：
+
+- 步驟 1：同樣三個 process，只把 P1 換到最後到達。
+- 步驟 2：P2 先執行，waiting time 0 ms。
+- 步驟 3：P3 接著執行，waiting time 3 ms。
+- 步驟 4：P1 最後執行，waiting time 6 ms。
+- 結論：平均 waiting time = (6 + 0 + 3) / 3 = 3 ms
+
+## 第 23 張：Convoy effect：短的 process 排在長的後面
+
+講稿：
+
+- Burst 為 24 ms、3 ms、3 ms 的三個 process：長的先到時 FCFS 平均 waiting time 17 ms，長的最後到時只有 3 ms。
+
+## 第 24 張：SJF (Shortest-Job-First)
+
+講稿：
+
+- SJF：每次選下一個 CPU burst 最短的 process 執行。SJF 的平均 waiting time 是所有演算法中最小的。
+- 例子：Non-preemptive SJF 執行到 burst 結束才換人，preemptive SJF 在新 process 的 burst 比目前 process 剩下的時間還短時立刻搶走 CPU，又稱 SRTF (shortest-remaining-time-first)。
+
+## 第 25 張：範例資料
+
+講稿：
+
+- | Process | Arrival Time (ms) | Burst Time (ms) |；| --- | --- | --- |；| P1 | 0 | 7 |；| P2 | 2 | 4 |；| P3 | 4 | 1 |；| P4 | 5 | 4 |；接下來的 non-preemptive 與 preemptive SJF 都使用這組資料。
+
+## 第 26 張：Non-preemptive SJF
+
+講稿：
+
+- 步驟 1：P1 0 / 7、P2 2 / 4、P3 4 / 1、P4 5 / 4 (arrival / burst，ms)。
+- 步驟 2：t = 0 只有 P1，P1 執行到結束，7 ms。
+- 步驟 3：t = 7 ready queue 有 P2 4、P3 1、P4 4，選最短的 P3。
+- 步驟 4：t = 8 P2 與 P4 都是 4，先到的 P2 先執行。
+- 步驟 5：t = 12 最後執行 P4，到 16 ms 完成。
+
+## 第 27 張：Non-preemptive SJF 的 Waiting Time
+
+講稿：
+
+- 逐列說明：Process，Completion − Arrival − Burst (ms)，Waiting (ms)；P1，7 − 0 − 7，0；P2，12 − 2 − 4，6；P3，8 − 4 − 1，3；P4，16 − 5 − 4，7
+
+## 第 28 張：Preemptive SJF
+
+講稿：
+
+- 步驟 1：有新 process 到達或目前的 process 結束時，比較剩餘時間，選最短的執行。
+- 步驟 2：t = 0 只有 P1 到達，P1 開始執行。
+- 步驟 3：t = 2 P2 到達，P2 的 4 比 P1 剩下的 5 短，P2 搶走 CPU。
+- 步驟 4：t = 4 P3 到達，P3 的 1 最短，P3 搶走 CPU。
+- 步驟 5：t = 5 P3 完成，P4 同時到達，P2 剩下的 2 最短。
+- 步驟 6：t = 7 P2 完成，P4 的 4 比 P1 的 5 短。
+- 步驟 7：t = 11 P4 完成，只剩 P1，執行剩下的 5 ms。
+
+## 第 29 張：Preemptive SJF 的 Waiting Time
+
+講稿：
+
+- 逐列說明：Process，Completion − Arrival − Burst (ms)，Waiting (ms)；P1，16 − 0 − 7，9；P2，7 − 2 − 4，1；P3，5 − 4 − 1，0；P4，11 − 5 − 4，2
+
+## 第 30 張：Q2．Preemptive SJF 只在哪些時間點重新選擇 process？
+
+講稿：
+
+- 先讓大家選，再按下一步公布答案：B。剩餘時間只會在這兩種時間點改變比較結果，所以只需在這些時間點重新比較，把每個時間點的 ready queue 寫下來就不會漏。
+
+## 第 31 張：預測下一個 CPU Burst
+
+NOTE 欄：
+
+- 第 0 次點擊：SJF 無法事先知道下一個 burst 有多長，只能用過去量到的長度預測。
+- 第 1 次點擊：空白
+- 第 2 次點擊：α 介於 0 到 1，通常取 1/2，越舊的 burst 權重越小。
+
+講稿：
+
+- 逐列說明：符號，意義；tn，第 n 個 burst 實際量到的長度；τn，先前對第 n 個 burst 的預測，代表過去的歷史；SJF 無法事先知道下一個 burst 有多長，只能用過去量到的長度預測。，α 介於 0 到 1，通常取 1/2，越舊的 burst 權重越小。
+
+## 第 32 張：Exponential Average：α = 1/2、τ0 = 10 ms
+
+講稿：
+
+- 逐列說明：n，實際 tn (ms)，預測 τn (ms)，計算；0，6，10，初始值；1，4，8，0.5 × 6 + 0.5 × 10；2，6，6，0.5 × 4 + 0.5 × 8；3，4，6，0.5 × 6 + 0.5 × 6；4，13，5，0.5 × 4 + 0.5 × 6；5，13，9，0.5 × 13 + 0.5 × 5；6，13，11，0.5 × 13 + 0.5 × 9
+
+## 第 33 張：Priority Scheduling
+
+講稿：
+
+- Priority Scheduling：每個 process 有一個 priority number，CPU 分給 priority 最高的 process，可以是 preemptive 或 non-preemptive。SJF 就是以預測 burst 長度當 priority。
+- Starvation：低 priority 的 process 可能永遠輪不到。1973 年 IBM 7094 關機時，發現一個 1967 年送出的 process 從未執行。
+- Aging：隨著等待時間增加，逐漸提高 process 的 priority，例如每 15 分鐘加 1。
+
+## 第 34 張：Round-Robin (RR)
+
+講稿：
+
+- Round-Robin：每個 process 一次最多使用一個 time quantum (通常 10 到 100 ms)，用完就被搶走，排到 ready queue 的尾端。
+- 例子：像輪流發言：每人最多講 1 分鐘，沒講完就排回隊伍後面。
+
+## 第 35 張：Round-Robin：Time Quantum 20 ms
+
+NOTE 欄：
+
+- 第 0 次點擊：四個 process 都在 0 ms 到達，卡片上的數字是剩餘的 burst (ms)。
+- 第 1 次點擊：第一輪每人最多 20 ms，P2 只需 17 ms，提早結束。
+- 第 2 次點擊：第二輪 P1、P3 再各用 20 ms，P4 剩 4 ms 用完結束。
+- 第 3 次點擊：P1 剩 13 ms，在 134 ms 結束。
+- 第 4 次點擊：P3 再跑一個 quantum 到 154 ms，再用剩下的 8 ms，162 ms 全部完成。Waiting time：P1 81、P2 20、P3 94、P4 97 ms，平均 73 ms。
+
+講稿：
+
+- 依投影片內容說明。
+
+## 第 36 張：Time Quantum 的大小
+
+講稿：
+
+- 行為：很大 每個 process 一次就做完，等同 FCFS；很小 頻繁切換，每個 process 都很快得到回應
+- 代價：很大 短的 process 要等長的做完；很小 切換 process 的次數變多，存取與載入狀態的 overhead 增加
+
+## 第 37 張：Multilevel Queue (TERM)
+
+講稿：
+
+- Multilevel Queue：把 ready queue 分成多個獨立的 queue，例如 foreground (interactive)與 background (batch)，每個 queue 有自己的 scheduling algorithm。
+- 例子：Queue 之間用 fixed priority (高的空了才輪到低的，可能 starvation)，或按比例分 CPU 時間，例如 80 % 與 20 %。
+
+## 第 38 張：Multilevel Feedback Queue
+
+NOTE 欄：
+
+- 第 0 次點擊：新的 job 一律進入 Q0。
+- 第 1 次點擊：短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。
+- 第 2 次點擊：用不完 quantum 的 CPU-bound process 逐漸往下沉。
+- 第 3 次點擊：Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。
+
+講稿：
+
+- 逐列說明：Queue，Algorithm，沒做完時；Q0，FCFS，quantum 8 ms，降到 Q1；Q1，FCFS，quantum 16 ms，降到 Q2；Q2，FCFS，留在 Q2；新的 job 一律進入 Q0。，短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。，用不完 quantum 的 CPU-bound process 逐漸往下沉。，Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。
+
+## 第 39 張：定義 Multilevel Feedback Queue 的參數
+
+講稿：
+
+- | 參數 | 範例 |；| --- | --- |；| Queue 的數量 | 3 個 |；| 每個 queue 的 algorithm | Q0、Q1 為 RR，Q2 為 FCFS |；| 何時升級 | 等太久時提高一層 (aging) |；| 何時降級 | 用完 quantum 仍沒做完 |
+
+## 第 40 張：Evaluation Methods
+
+講稿：
+
+- | 方法 | 做法 | 特性 |；| --- | --- | --- |；| Deterministic modeling | 以固定的 workload 計算每個演算法的表現 | 結果無法推廣 |；| Queueing model | 數學分析 | 需要假設分布 |；| Simulation | 以亂數或 trace 產生 workload | 成本較高 |；| Implementation | 實際實作在系統中 | 唯一完全準確的方式 |
+
+## 第 41 張：Q3．RR 的 time quantum 設得非常大時，行為等同哪個演算法？
+
+講稿：
+
+- 先讓大家選，再按下一步公布答案：A。Quantum 比任何 burst 都長時，每個 process 一次就能做完，順序就是 ready queue 的到達順序。
+
+## 第 42 張：Special Scheduling Issues
+
+講稿：
+
+- 3.1 Multi-Processor Scheduling；3.2 Multi-core Processor Scheduling；3.3 Real-Time Scheduling；3.4 Operating System Examples
+
+## 第 43 張：Multi-Processor Scheduling
+
+講稿：
+
+- Scheduling：Asymmetric 由一個 master processor 負責；Symmetric (SMP) 每個 processor 自己做 scheduling
+- Ready queue：Asymmetric Master 分配工作給其他 processor；Symmetric (SMP) 共用一個 queue，或每個 processor 各有私有 queue
+- 同步：Asymmetric 只有 master 存取 kernel 資料，不需在 processor 間同步；Symmetric (SMP) 多個 processor 都會修改 ready queue，需要 lock 等同步機制
+
+## 第 44 張：Multi-Processor 的考量
+
+講稿：
+
+- Processor Affinity：Process 最近用過的資料在目前 processor 的 cache 中，換到別的 processor 要重新填 cache。Soft affinity 盡量不搬，hard affinity 一定不搬。
+- NUMA：CPU 與記憶體做在同一塊 board 上時，存取別塊 board 的記憶體較慢，所以把 process 的記憶體配置在它的 CPU 所在的 board。
+- Load Balancing：Push migration 把 process 從過載的 processor 推出去；pull migration 由空閒的 processor 拉進來。搬動 process 會抵消 affinity 的好處。
+
+## 第 45 張：Memory Stall (TERM)
+
+講稿：
+
+- Memory Stall：CPU 要的資料不在 cache 中 (cache miss)，必須到記憶體讀取，資料回來之前，這個 thread 無法執行下一個指令，core 只能空等。
+- 例子：一段程式每計算 2 個 cycle 就要讀一次記憶體，每次等 4 個 cycle：14 個 cycle 中只有 6 個 cycle 真的在計算。
+
+## 第 46 張：以 Hardware Thread 填補 Memory Stall
+
+講稿：
+
+- 步驟 1：只有一個 thread：每次 stall 的 4 個 cycle 中 core 沒有事做。
+- 步驟 2：Core 保存兩份 register 等執行狀態，稱為兩個 hardware thread：Thread 0 等記憶體時，core 立刻改執行 Thread 1，例如 Intel Hyper-threading。
+- 結論：一個 core 配兩個 hardware thread，14 個 cycle 中計算的時間從 6 個增加到 10 個。
+
+## 第 47 張：Multithread 一個 Core 的兩種方式
+
+講稿：
+
+- 步驟 1：Coarse-grained：T0 遇到 memory stall 才換 T1。Pipeline 中還有 T0 執行到一半的指令，要先全部清空 (flush) 再填入 T1 的指令，這 2 個 cycle 沒有產出。
+- 步驟 2：Fine-grained：硬體每個 cycle 輪流發出 T0 與 T1 的指令，兩個 thread 的狀態同時保存在硬體中，切換不需要 flush。
+- 結論：Coarse-grained 每次切換都要 flush pipeline；fine-grained 每個 cycle 輪流，切換沒有額外成本。
+
+## 第 48 張：Real-Time：重點是趕上 Deadline，不是速度
+
+講稿：
+
+- 錯過 deadline：Soft real-time 不希望發生，但不會立即造成嚴重後果；Hard real-time 造成根本性的失敗
+- 例子：Soft real-time Multimedia streaming；Hard real-time 核電廠控制器
+
+## 第 49 張：Rate-Monotonic (RM)
+
+講稿：
+
+- Rate-Monotonic：Fixed-priority：period 越短，priority 越高，task 的 priority 固定不變。
+- 例子：T1 = (4, 1)、T2 = (5, 2)、T3 = (20, 5)，格式為 (period, execution)：period 是每隔多久釋放一個新的 job，execution 是每個 job 需要的 CPU 時間，deadline 是下一個 period 開始的時間。T1 每 4 ms 要 1 ms 的 CPU；period 4 小於 5 小於 20，所以 priority T1 最高、T3 最低。
+
+## 第 50 張：Rate-Monotonic 的排程
+
+講稿：
+
+- 步驟 1：0 ms 三個 task 同時釋放：依 priority 執行 T1、T2，剩下的時間給 T3。
+- 步驟 2：4 ms 與 5 ms T1、T2 再次釋放，立刻搶走 CPU，T3 只能用空檔。
+- 步驟 3：8 ms T1 釋放並執行。9 ms 時 T2 的上一個 job 已做完、下一個要到 10 ms 才釋放，只剩 T3 可執行。
+- 步驟 4：12 ms T1 釋放並執行，13 到 15 ms T3 做完最後 2 ms。
+- 步驟 5：15 ms 之後只剩 T1、T2 的新 job，18 到 20 ms CPU 閒置。
+- 結論：T3 在 15 ms 做完 5 ms，趕上 deadline 20 ms。
+
+## 第 51 張：Earliest-Deadline-First (EDF)
+
+講稿：
+
+- Earliest-Deadline-First：Dynamic-priority：目前 job 的 deadline 越早，priority 越高，因此同一個 task 的 priority 會隨 deadline 改變。
+- 例子：T1 = (2, 0.9)、T2 = (5, 2.3)，格式為 (period, execution)：period 是每隔多久釋放一個新的 job，execution 是每個 job 需要的 CPU 時間，deadline 是下一個 period 開始的時間。例如 T1 在 0 ms 釋放的 job 必須在 2 ms 前做完 0.9 ms。
+
+## 第 52 張：Earliest-Deadline-First 的排程
+
+講稿：
+
+- 步驟 1：T1 deadline 2 較早先執行，T2 接著執行到 T1 下一次釋放。
+- 步驟 2：4 ms T1 的 deadline 是 6，T2 的 deadline 是 5，T2 先做完，T1 延後到 4.1 ms。
+- 步驟 3：5 ms T2 的第二個 job 釋放，deadline 10，T1 的 deadline 較早時仍先執行。
+- 步驟 4：9.1 ms T2 做完第二個 job 的 2.3 ms，之後 CPU 閒置。
+- 結論：T2 的片段依序為 1.1、1.2、1.0、1.1、0.2 ms。
+
+## 第 53 張：Q4．EDF 與 Rate-Monotonic 的主要差別是什麼？
+
+講稿：
+
+- 先讓大家選，再按下一步公布答案：C。RM 依 period 給固定的 priority；EDF 每次依目前 job 的 deadline 重新決定，所以同一個 task 有時高、有時低。
+
+## 第 54 張：Operating System Examples
+
+講稿：
+
+- | 系統 | 做法 | Priority 與 time quantum |；| --- | --- | --- |；| Solaris | Priority-based multilevel feedback queue，六種 class | Priority 越高，time slice 越小 |；| Windows XP | Multilevel feedback queue，priority 0 到 31，同層 RR | Real-time class 以外 priority 會動態改變 |；| Linux | Preemptive priority，只有 user mode 可被搶 | 數字越小越高，priority 越高則 quantum 越長 |
+
+## 第 55 張：Linux Scheduler 的兩個 Priority 範圍
+
+講稿：
+
+- Priority 範圍：Real-time task 0 到 99；其他 task 100 到 140
+- Priority 類型：Real-time task Static；其他 task 依 interactivity 動態調整
+
+## 第 56 張：重點整理
+
+講稿：
+
+- Non-preemptive 只在 process 進入 waiting 或結束時換；preemptive 在 interrupt 或 I/O 完成時也能換。；Completion − arrival − burst。；平均 waiting time 最小，preemptive 版又稱 SRTF。；Priority scheduling 用 aging 避免 starvation。；太大等於 FCFS，太小 overhead 高。
+
+## 第 57 張：Process Scheduling
+
+講稿：
+
+- CPU burst、scheduler 與四個 scheduling 時機；FCFS、SJF、Priority、RR、Multilevel Feedback Queue；Multi-processor、multi-core 與 real-time scheduling

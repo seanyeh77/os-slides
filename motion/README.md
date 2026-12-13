@@ -1,16 +1,22 @@
 # Motion Canvas 動畫
 
-Mass Storage System 的 disk scheduling 動畫：磁頭在 cylinder 0 到 199 之間移動，依演算法的順序服務 request，右上角累計總移動量。
+簡報中會動的機制圖，依簡報分組：
 
-| 場景 | 演算法 | 步數 |
-|---|---|---|
-| `fcfs` | FCFS | 8 |
-| `sstf` | SSTF | 8 |
-| `scan` | SCAN | 9 |
-| `cscan` | C-SCAN | 10 |
-| `clook` | C-LOOK | 8 |
+| 場景 | 簡報 | 內容 | 步數 |
+|---|---|---|---|
+| `rr` | Process Scheduling | Round-Robin，quantum 20 ms，四個 process 輪流並畫出 Gantt chart | 4 |
+| `race` | Process Synchronization | `counter++` 與 `counter--` 交錯造成 race condition | 6 |
+| `semaphore` | Process Synchronization | Blocking semaphore 的 wait、signal 與 waiting queue | 5 |
+| `ragAvoid` | Deadlocks | Resource-allocation graph algorithm：形成 cycle 時拒絕分配 | 4 |
+| `safeState` | Deadlocks | 12 台 tape drive 的 safe sequence 與 unsafe 反例 | 5 |
+| `banker` | Deadlocks | Banker's algorithm 的 safety algorithm | 6 |
+| `fcfs` | Mass Storage System | Disk scheduling：FCFS | 8 |
+| `sstf` | Mass Storage System | Disk scheduling：SSTF | 8 |
+| `scan` | Mass Storage System | Disk scheduling：SCAN | 9 |
+| `cscan` | Mass Storage System | Disk scheduling：C-SCAN | 10 |
+| `clook` | Mass Storage System | Disk scheduling：C-LOOK | 8 |
 
-五個場景共用 `src/scenes/disk.tsx`，每個場景只列出磁頭依序前往的 cylinder。
+Disk scheduling 的五個場景共用 `src/scenes/disk.tsx`，每個場景只列出磁頭依序前往的 cylinder；Lecture 5 到 7 的場景共用 `src/components/os.tsx`。
 
 ```bash
 npm install
