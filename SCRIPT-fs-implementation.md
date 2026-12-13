@@ -1,0 +1,159 @@
+# File System Implementation 講稿
+
+每張投影片列出 note 欄各步驟的重點，再接講稿。對應課本為 Operating System Concepts 第 9 版第 12 章。
+
+## 第 1 張　File System Implementation
+
+講稿：File System Interface 說明了使用者看到的檔案與 directory，這份簡報說明它們在磁碟上如何存放與管理。
+
+## 第 2 張　學習目標
+
+講稿：三個目標分別對應三章。第二個目標包含 inode 可表示的檔案大小計算，是常見的計算題。
+
+## 第 3 張　File-System Structure（章節頁）
+
+講稿：先看 file system 的分層，再看開檔與讀檔時用到的資料結構。
+
+## 第 4 張　Block 與 Sector
+
+Note：
+- 步驟 1：例如 block 為 4 KB 時，一個 block 由 8 個 512 bytes 的 sector 組成。
+- 步驟 3：前一份簡報 File System Interface 談的是第一個介面，這份談第二個。
+
+講稿：Block 是 file system 讀寫的單位，sector 是磁碟的單位。
+
+## 第 5 張　Layered File System
+
+講稿：逐層說明。箭頭旁的文字是上一層交給下一層的東西：檔名、logical block number、physical block number、一般的 block 指令，最後是硬體命令。分層的好處是同一套 I/O control 與 basic file system 可以給多種 file system 共用。
+
+## 第 6 張　On-Disk 結構
+
+講稿：四種結構的範圍由大到小：partition、file system、檔案。UFS 與 NTFS 的名稱只是對照，重點在每種結構記錄的內容。
+
+## 第 7 張　In-Memory 結構
+
+講稿：這四種結構在 mount 或開檔時建立，目的是避免每次都讀磁碟。後兩種就是前一份簡報的兩層 open-file table。
+
+## 第 8 張　open() 與 read() 的流程
+
+講稿：步驟 1 到 4 是 open，步驟 5 是 read。重點是 open 只做一次搜尋，之後 read 直接透過 fd 找到 FCB，不再碰 directory。
+
+## 第 9 張　建立檔案的步驟
+
+講稿：三個步驟依序出現。Directory 在記憶體中修改，關檔後才寫回磁碟。
+
+## 第 10 張　VFS（定義）
+
+講稿：VFS 讓不同 file system 對上層看起來一樣，程式不必知道檔案在哪一種 file system。
+
+## 第 11 張　VFS 的架構
+
+講稿：最上層是一組系統呼叫，VFS 依 partition 轉給 ext4、FAT32 或 NFS client，最後到不同的裝置或網路。
+
+## 第 12 張　Linux VFS 的四種物件
+
+講稿：Inode object 與 file object 的差別，對應 FCB 與 open-file table entry 的差別。
+
+## 第 13 張　Directory 的實作方式
+
+講稿：Linear list 簡單但慢，hash table 搜尋快，代價是 collision 與固定大小。
+
+## 第 14 張　Q1．UNIX 的 inode 屬於哪一種 on-disk 結構？
+
+講稿：答案是 file control block。容易和 superblock 混淆，superblock 是 partition control block。
+
+## 第 15 張　Allocation Methods（章節頁）
+
+講稿：Allocation method 決定一個檔案的 block 放在磁碟的哪裡，共有三種。
+
+## 第 16 張　Contiguous Allocation
+
+講稿：步驟 1 說明 directory 只記起點與長度。步驟 2 與 3 是它的兩個問題：檔案無法變大，以及 external fragmentation。
+
+## 第 17 張　Contiguous Allocation 的優缺點
+
+講稿：兩個問題各有對應的解法：compaction 與 extent。
+
+## 第 18 張　Extent（定義）
+
+講稿：Extent 是 contiguous allocation 的改良，檔案由幾段連續空間組成。
+
+## 第 19 張　Linked Allocation
+
+講稿：步驟 1 依序走過 9、16、1、10、25。步驟 2 是反例：中間一個 block 損壞，後面全部找不到。
+
+## 第 20 張　Linked Allocation 的問題
+
+講稿：0.78% 來自 4 除以 512。以 cluster 為單位可以降低比例，代價是 internal fragmentation。
+
+## 第 21 張　FAT：把所有指標集中在一張表
+
+講稿：每一步查一格 FAT，右邊依序出現讀到的 block。重點是查表不必讀 data block，FAT 又可以放在記憶體，所以 random access 變快。
+
+## 第 22 張　Q2．FAT 主要改善了 linked allocation 的哪一個問題？
+
+講稿：答案是 B。
+
+## 第 23 張　Indexed Allocation
+
+講稿：Index block 像一個陣列，讀第 n 個 block 只要查第 n 格。-1 代表還沒使用的 entry。
+
+## 第 24 張　Indexed Allocation 的優缺點
+
+講稿：缺點集中在 index block 本身：佔空間，而且大小難以決定。下一張是 index block 不夠大時的三種做法。
+
+## 第 25 張　Index Block 不夠大時
+
+講稿：Linked scheme 把 index block 串起來，multilevel 用多層 index，combined scheme 把兩者混合，UNIX inode 就是這種。
+
+## 第 26 張　Combined Scheme：UNIX Inode
+
+講稿：先說明假設：block 4 KB、指標 4 bytes，一個 index block 存 1024 個指標。接著逐步計算：direct 48 KB、single indirect 4 MB、double indirect 4 GB、triple indirect 4 TB。小檔案只用 direct pointer，不必多讀 index block。
+
+## 第 27 張　32 位元的 file pointer 只能表示 4 GB
+
+講稿：Inode 可以表示的大小不等於實際能用的大小，file pointer 的位元數也會限制檔案大小。
+
+## 第 28 張　Q3．依下表的設定，single indirect 能多表示多少資料？
+
+講稿：答案是 256 KB。可以接著請大家算 double indirect，答案是 64 MB。
+
+## 第 29 張　Free-Space Management（章節頁）
+
+講稿：最後看 file system 如何記錄哪些 block 是空的。
+
+## 第 30 張　Bit Vector
+
+講稿：上方數字是 block 編號，格子裡是 bit。課本的慣例是 1 表示空的 block。
+
+## 第 31 張　1 TB 磁碟的 Bitmap 有多大
+
+Note：
+- 步驟 3：約 2.7 億個 block。
+- 步驟 4：Bitmap 必須快取在記憶體中才有好的效能，32 MB 是不小的負擔。
+
+講稿：逐列計算，答案是 32 MB。
+
+## 第 32 張　另外三種方法
+
+講稿：重點在第三欄：每種方法都對應一種 allocation method。
+
+## 第 33 張　Bit Vector 與 Linked List 的比較
+
+講稿：Linked list 不需要額外空間，但要列出所有空 block 時必須逐一走訪。
+
+## 第 34 張　File system 用管理檔案的方式管理空間
+
+講稿：整理前兩張：管理空的 block 與管理檔案的 block 用的是同一套方法。
+
+## 第 35 張　Q4．依下表的設定，bit vector 需要多少空間？
+
+講稿：答案是 16 MB。磁碟大小減半，bitmap 也減半。
+
+## 第 36 張　重點整理
+
+講稿：每一格對應一個重點，inode 與 bit vector 的計算最常考。
+
+## 第 37 張　File System Implementation（結尾）
+
+講稿：下一份 Mass Storage System 往下一層，說明磁碟本身的結構、disk scheduling 與 RAID。
