@@ -34,6 +34,7 @@ layout: definition
 chapter: Ch 3 · Disk Management
 term: ECC
 kind: Error-Correcting Code
+clicks: 1
 ---
 
 依 data area 所有 bytes 計算出來的檢查碼。寫入時一併存入 sector，讀取時重新計算並比對，可以發現資料錯誤，錯誤不多時還能更正。
@@ -146,14 +147,18 @@ rows:
 ---
 layout: reference
 chapter: Ch 3 · Disk Management
+clicks: 5
 ---
 
 # Swap Space 的配置方式
 
-| 系統 | 做法 |
-| --- | --- |
-| 早期 | 整個 process 在記憶體與連續的磁碟區域之間搬移 |
-| Paging 之後 | 只把 page 搬到 swap space |
-| Solaris 1 | Text segment 從 file system 讀入，換出時直接丟棄，只有 stack、heap 等 anonymous memory 放進 swap space |
-| Solaris 2 | 到 page 真的被換出時才配置 swap space，而不是在建立 virtual memory 時 |
-| Linux | 同時支援 file 與 raw partition，多個 process 可以共用同一個 swap slot |
+<RevealTable
+  :head="['系統', '做法']"
+  :rows="[
+    ['早期', '整個 process 在記憶體與連續的磁碟區域之間搬移'],
+    ['Paging 之後', '只把 page 搬到 swap space'],
+    ['Solaris 1', 'Text segment 從 file system 讀入，換出時直接丟棄，只有 stack、heap 等 anonymous memory 放進 swap space'],
+    ['Solaris 2', '到 page 真的被換出時才配置 swap space，而不是在建立 virtual memory 時'],
+    ['Linux', '同時支援 file 與 raw partition，多個 process 可以共用同一個 swap slot'],
+  ]"
+/>

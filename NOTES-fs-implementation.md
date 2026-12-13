@@ -28,9 +28,13 @@ Note：
 
 ## 第 6 張　On-Disk 結構
 
+動畫：四種結構逐一說明。
+
 講稿：四種結構的範圍由大到小：partition、file system、檔案。UFS 與 NTFS 的名稱只是對照，重點在每種結構記錄的內容。
 
 ## 第 7 張　In-Memory 結構
+
+動畫：四種結構逐一說明。
 
 講稿：這四種結構在 mount 或開檔時建立，目的是避免每次都讀磁碟。後兩種就是前一份簡報的兩層 open-file table。
 
@@ -44,13 +48,19 @@ Note：
 
 ## 第 10 張　VFS（定義）
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：VFS 讓不同 file system 對上層看起來一樣，程式不必知道檔案在哪一種 file system。
 
 ## 第 11 張　VFS 的架構
 
+動畫：由上往下逐層畫出：system call、VFS、各個 file system 與裝置。
+
 講稿：最上層是一組系統呼叫，VFS 依 partition 轉給 ext4、FAT32 或 NFS client，最後到不同的裝置或網路。
 
 ## 第 12 張　Linux VFS 的四種物件
+
+動畫：四種物件逐一說明。
 
 講稿：Inode object 與 file object 的差別，對應 FCB 與 open-file table entry 的差別。
 
@@ -72,9 +82,13 @@ Note：
 
 ## 第 17 張　Contiguous Allocation 的優缺點
 
+動畫：先講 directory entry 與優點，再逐一揭曉兩個問題。
+
 講稿：兩個問題各有對應的解法：compaction 與 extent。
 
 ## 第 18 張　Extent（定義）
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Extent 是 contiguous allocation 的改良，檔案由幾段連續空間組成。
 
@@ -83,6 +97,8 @@ Note：
 講稿：步驟 1 依序走過 9、16、1、10、25。步驟 2 是反例：中間一個 block 損壞，後面全部找不到。
 
 ## 第 20 張　Linked Allocation 的問題
+
+動畫：問題逐一說明。
 
 講稿：0.78% 來自 4 除以 512。以 cluster 為單位可以降低比例，代價是 internal fragmentation。
 
@@ -135,6 +151,8 @@ Note：
 講稿：逐列計算，答案是 32 MB。
 
 ## 第 32 張　另外三種方法
+
+動畫：三種方法逐一說明。
 
 講稿：重點在第三欄：每種方法都對應一種 allocation method。
 

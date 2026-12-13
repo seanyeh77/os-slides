@@ -126,16 +126,20 @@ clicks: 6
 ---
 layout: reference
 chapter: Ch 3 · Kernel I/O Subsystem
+clicks: 4
 ---
 
 # I/O 影響系統效能的原因
 
-| 原因 | 說明 |
-| --- | --- |
-| 執行 driver | CPU 要執行 device driver 的程式碼 |
-| Context switch | 頻繁切換會加重 CPU 與 hardware cache 的負擔 |
-| 資料複製 | Controller 與記憶體之間搬移資料會佔用 memory bus |
-| Interrupt | 處理 interrupt 的成本相對高，I/O 時間很短時 busy-waiting 反而更有效率 |
+<RevealTable
+  :head="['原因', '說明']"
+  :rows="[
+    ['執行 driver', 'CPU 要執行 device driver 的程式碼'],
+    ['Context switch', '頻繁切換會加重 CPU 與 hardware cache 的負擔'],
+    ['資料複製', 'Controller 與記憶體之間搬移資料會佔用 memory bus'],
+    ['Interrupt', '處理 interrupt 的成本相對高，I/O 時間很短時 busy-waiting 反而更有效率'],
+  ]"
+/>
 
 ---
 layout: focus

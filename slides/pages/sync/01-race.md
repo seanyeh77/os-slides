@@ -14,6 +14,7 @@ layout: definition
 chapter: Ch 1 · Race Condition
 term: Shared Data
 kind: TERM
+clicks: 1
 ---
 
 多個 process 或 thread 都能讀寫的同一份資料，例如共用記憶體中的變數。
@@ -61,6 +62,7 @@ layout: definition
 chapter: Ch 1 · Race Condition
 term: Race Condition
 kind: TERM
+clicks: 1
 ---
 
 多個 process 同時存取並修改 shared data，最後的結果取決於誰最後完成。
@@ -74,6 +76,7 @@ layout: definition
 chapter: Ch 1 · Race Condition
 term: Critical Section
 kind: CS
+clicks: 1
 ---
 
 每個 process 中存取 shared data 的程式碼。目標：一個 process 在它的 CS 中時，其他 process 不能進入它們的 CS。
@@ -124,15 +127,19 @@ items:
 ---
 layout: reference
 chapter: Ch 1 · Race Condition
+clicks: 3
 ---
 
 # 判斷 Requirement 時找反例
 
-| Requirement | 要找的反例 |
-| --- | --- |
-| Mutual Exclusion | 兩個 process 同時在 CS 中的 interleaving |
-| Progress | 沒有人在 CS，想進入的 process 卻都進不去 |
-| Bounded Waiting | 某個 process 可以一直被別人插隊 |
+<RevealTable
+  :head="['Requirement', '要找的反例']"
+  :rows="[
+    ['Mutual Exclusion', '兩個 process 同時在 CS 中的 interleaving'],
+    ['Progress', '沒有人在 CS，想進入的 process 卻都進不去'],
+    ['Bounded Waiting', '某個 process 可以一直被別人插隊'],
+  ]"
+/>
 
 找不到反例時，再說明為什麼成立。
 

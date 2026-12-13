@@ -24,17 +24,25 @@ Note：
 
 ## 第 5 張　I/O 裝置的分類
 
+動畫：合併為 1 步：四類裝置的例子都只有幾個詞，逐列停頓沒有內容可講。
+
 講稿：四類裝置的特性不同，後面的 device class 會再從程式介面的角度分類。
 
 ## 第 6 張　Port、Bus、Controller
+
+動畫：三個名詞逐一說明並舉例。
 
 講稿：Port 是接頭，bus 是線路加 protocol，controller 是操作它們的電子元件。
 
 ## 第 7 張　典型的 PC Bus 架構
 
+動畫：由 CPU 與記憶體開始，依 bus 的層級逐步畫出各裝置。
+
 講稿：從上往下看：CPU 與記憶體經由 bridge 接到 PCI bus，各種 controller 接在 bus 上，再連到實際的裝置。
 
 ## 第 8 張　I/O Port 的四個 Register
+
+動畫：合併為 2 步：data-in 與 data-out 是一組資料暫存器，status 與 control 是一組控制暫存器。
 
 講稿：每個 register 大小為 1 到 4 bytes。Host 讀 status 判斷裝置狀態，寫 control 下命令。
 
@@ -100,6 +108,8 @@ Note：
 
 ## 第 24 張　I/O 影響系統效能的原因
 
+動畫：四個原因逐一說明。
+
 講稿：四個原因都會消耗 CPU 或 memory bus。
 
 ## 第 25 張　提升 I/O 效能的方法
@@ -116,9 +126,13 @@ Note：
 
 ## 第 28 張　Kernel I/O Structure
 
+動畫：由上往下逐層畫出：kernel I/O subsystem、driver、controller、device。
+
 講稿：每種裝置有自己的 driver 與 controller，kernel I/O subsystem 只和 driver 溝通。
 
 ## 第 29 張　Device Class
+
+動畫：合併為 1 步：六類裝置各只有一行簡短說明，彼此沒有先後，逐列停頓沒有內容可講。
 
 講稿：不同 OS 的裝置分類大致相同。最後一列的 `ioctl()` 是例外的萬用介面。
 
@@ -128,9 +142,13 @@ Note：
 
 ## 第 31 張　select()（定義）
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：`select()` 讓一個程式同時等待多個 socket，不必逐一 polling。
 
 ## 第 32 張　STREAMS 的結構
+
+動畫：由 STREAM head 到 driver end 依資料流向逐步畫出。
 
 講稿：上排 write queue 由左往右傳到裝置，下排 read queue 由右往左傳回 process，中間可以插入任意數量的 module。
 

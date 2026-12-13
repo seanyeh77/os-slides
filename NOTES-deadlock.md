@@ -22,12 +22,16 @@
 
 ## 第 4 張：Deadlock (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Deadlock：一組被 block 的 process，每個都持有某些資源，並等待集合中另一個 process 持有的資源。
 - 例子：P1 持有 semaphore B、等待 A；P2 持有 A、等待 B。兩者都無法繼續，也都不會釋放手上的資源。
 
 ## 第 5 張：Resource Type (TERM)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 
@@ -51,11 +55,15 @@
 
 ## 第 8 張：Resource-Allocation Graph
 
+動畫：合併為 2 步：先講兩種節點，再講兩種邊，每列的畫法只有幾個字。
+
 講稿：
 
 - | 元素 | 畫法 | 意義 |；| --- | --- | --- |；| Process | 圓形 | P1、P2、P3 |；| Resource type | 方形，裡面的點是 instance | R2 有 2 個點代表 2 個 instance |；| Request edge | Pi 指向 Rj | Pi 正在等待 Rj |；| Assignment edge | Rj 指向 Pi | Rj 的一個 instance 已分配給 Pi |
 
 ## 第 9 張：有 Cycle 且 Deadlock
+
+動畫：先讓聽眾在圖上找 cycle，點擊後標出 cycle。
 
 講稿：
 
@@ -64,6 +72,8 @@
 
 ## 第 10 張：有 Cycle 但沒有 Deadlock
 
+動畫：先讓聽眾在圖上找 cycle，點擊後標出 cycle。
+
 講稿：
 
 - 步驟 1：Cycle 為 P1、R1、P3、R2、P1，但 R1 與 R2 都各有 2 個 instance。
@@ -71,11 +81,15 @@
 
 ## 第 11 張：從 Graph 判斷 Deadlock
 
+動畫：先列出三種情況，讓聽眾判斷，再逐列揭曉結論。
+
 講稿：
 
 - | 情況 | 結論 |；| --- | --- |；| 沒有 cycle | 一定沒有 deadlock |；| 有 cycle，每種資源只有 1 個 instance | 一定 deadlock |；| 有 cycle，某些資源有多個 instance | 可能 deadlock |
 
 ## 第 12 張：處理 Deadlock 的方式
+
+動畫：四種方式逐一說明。
 
 講稿：
 
@@ -101,12 +115,16 @@
 
 ## 第 16 張：No Preemption (破壞方法的例子)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - No Preemption：P1 要求 R1，而 R1 分配給了 P2，P2 又在等 R2。因為 P2 正在等待，可以把 R1 從 P2 搶過來交給 P1。
 - 例子：適用於狀態容易儲存與還原的資源，例如 CPU register 與 memory，不適用於印表機與 tape drive。
 
 ## 第 17 張：Total Ordering (破壞 circular wait)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 
@@ -175,6 +193,8 @@ NOTE 欄：
 
 ## 第 24 張：Banker's Algorithm 的資料
 
+動畫：合併為 2 步：先列出題目給的三個資料，再出現由它們算出的 Need。
+
 講稿：
 
 - | 名稱 | 意義 |；| --- | --- |；| Available | 每種資源目前可用的數量 |；| Max | 每個 process 對每種資源的最大需求 |；| Allocation | 每個 process 目前持有的數量 |；| Need | Max − Allocation，還可能再要的數量 |；X 小於等於 Y 表示每一個分量都滿足，例如 (1, 2, 2) 小於等於 (3, 3, 2)。
@@ -189,6 +209,8 @@ NOTE 欄：
 - 重複：全部完成就是 safe，找不到能完成的 process 就是 unsafe。
 
 ## 第 26 張：範例：Total A 10、B 5、C 7，Available (3, 3, 2)
+
+動畫：合併為 2 步：Need 都是 Max 減 Allocation，第一列示範後其餘四列一起出現。
 
 講稿：
 
@@ -245,6 +267,8 @@ NOTE 欄：
 
 ## 第 32 張：Wait-for Graph (single instance)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Wait-for Graph：每種資源只有 1 個 instance 時，把 Pi 指向 Rq、Rq 指向 Pj 合併成 Pi 指向 Pj，表示 Pi 在等 Pj。Wait-for graph 有 cycle 就有 deadlock。
@@ -273,6 +297,8 @@ NOTE 欄：
 - 和 safety algorithm 的差別只在比較的對象：detection 用目前的 Request，不用 Need。
 
 ## 第 35 張：Available (0, 0, 0) 時 P2 再要求 (0, 0, 1)
+
+動畫：合併為 2 步：第一列算出 Work，其餘四列的結論相同（都無法完成），一起出現。
 
 NOTE 欄：
 

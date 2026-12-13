@@ -28,6 +28,8 @@
 
 ## 第 5 張：CPU Burst (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - CPU Burst：Process 連續使用 CPU 計算的一段時間。相對地，等待 I/O 完成的一段時間稱為 I/O burst。
@@ -52,6 +54,8 @@
 - 例子：I/O-bound 文字編輯器、網頁伺服器；CPU-bound 影像轉檔、科學計算
 
 ## 第 8 張：CPU Scheduler (TERM)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 
@@ -85,12 +89,16 @@
 
 ## 第 12 張：Dispatcher (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Dispatcher：把 CPU 交給 scheduler 選中的 process：先做 context switch，把舊 process 的 register 等執行狀態存起來、載入新 process 的狀態，再跳到該程式應繼續執行的位置。
 - 例子：Dispatch latency 是停掉一個 process、啟動另一個 process 所花的時間，包含選擇 process、重新開啟 interrupt 與 context switch 的時間。
 
 ## 第 13 張：Scheduling Criteria
+
+動畫：五個指標逐一說明定義與目標。
 
 講稿：
 
@@ -123,12 +131,16 @@ NOTE 欄：
 
 ## 第 17 張：Gantt Chart (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Gantt Chart：以橫軸為時間，標出每一段時間由哪個 process 使用 CPU 的圖。計算 scheduling 題目時，先畫 Gantt chart 再算時間。
 - 例子：P1 在 0 到 24 ms 使用 CPU、P2 在 24 到 27 ms 使用 CPU，就畫成兩個相鄰的方塊。
 
 ## 第 18 張：FCFS (First-Come, First-Served)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 
@@ -180,6 +192,8 @@ NOTE 欄：
 
 ## 第 24 張：SJF (Shortest-Job-First)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - SJF：每次選下一個 CPU burst 最短的 process 執行。SJF 的平均 waiting time 是所有演算法中最小的。
@@ -203,6 +217,8 @@ NOTE 欄：
 
 ## 第 27 張：Non-preemptive SJF 的 Waiting Time
 
+動畫：合併為 2 步：四列都是同一個公式代入不同數字，第一列示範後其餘三列一起出現。
+
 講稿：
 
 - 逐列說明：Process，Completion − Arrival − Burst (ms)，Waiting (ms)；P1，7 − 0 − 7，0；P2，12 − 2 − 4，6；P3，8 − 4 − 1，3；P4，16 − 5 − 4，7
@@ -220,6 +236,8 @@ NOTE 欄：
 - 步驟 7：t = 11 P4 完成，只剩 P1，執行剩下的 5 ms。
 
 ## 第 29 張：Preemptive SJF 的 Waiting Time
+
+動畫：合併為 2 步：四列都是同一個公式代入不同數字，第一列示範後其餘三列一起出現。
 
 講稿：
 
@@ -245,6 +263,8 @@ NOTE 欄：
 
 ## 第 32 張：Exponential Average：α = 1/2、τ0 = 10 ms
 
+動畫：合併為 3 步：初始值與第一次計算各一步，其餘五列是同一個公式的重複，一起出現。
+
 講稿：
 
 - 逐列說明：n，實際 tn (ms)，預測 τn (ms)，計算；0，6，10，初始值；1，4，8，0.5 × 6 + 0.5 × 10；2，6，6，0.5 × 4 + 0.5 × 8；3，4，6，0.5 × 6 + 0.5 × 6；4，13，5，0.5 × 4 + 0.5 × 6；5，13，9，0.5 × 13 + 0.5 × 5；6，13，11，0.5 × 13 + 0.5 × 9
@@ -258,6 +278,8 @@ NOTE 欄：
 - Aging：隨著等待時間增加，逐漸提高 process 的 priority，例如每 15 分鐘加 1。
 
 ## 第 34 張：Round-Robin (RR)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 
@@ -287,6 +309,8 @@ NOTE 欄：
 
 ## 第 37 張：Multilevel Queue (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Multilevel Queue：把 ready queue 分成多個獨立的 queue，例如 foreground (interactive)與 background (batch)，每個 queue 有自己的 scheduling algorithm。
@@ -307,11 +331,15 @@ NOTE 欄：
 
 ## 第 39 張：定義 Multilevel Feedback Queue 的參數
 
+動畫：合併為 1 步：四個參數的值都只有幾個字，逐列停頓沒有內容可講。
+
 講稿：
 
 - | 參數 | 範例 |；| --- | --- |；| Queue 的數量 | 3 個 |；| 每個 queue 的 algorithm | Q0、Q1 為 RR，Q2 為 FCFS |；| 何時升級 | 等太久時提高一層 (aging) |；| 何時降級 | 用完 quantum 仍沒做完 |
 
 ## 第 40 張：Evaluation Methods
+
+動畫：四種方法逐一說明做法與特性。
 
 講稿：
 
@@ -347,6 +375,8 @@ NOTE 欄：
 
 ## 第 45 張：Memory Stall (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Memory Stall：CPU 要的資料不在 cache 中 (cache miss)，必須到記憶體讀取，資料回來之前，這個 thread 無法執行下一個指令，core 只能空等。
@@ -377,6 +407,8 @@ NOTE 欄：
 
 ## 第 49 張：Rate-Monotonic (RM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Rate-Monotonic：Fixed-priority：period 越短，priority 越高，task 的 priority 固定不變。
@@ -394,6 +426,8 @@ NOTE 欄：
 - 結論：T3 在 15 ms 做完 5 ms，趕上 deadline 20 ms。
 
 ## 第 51 張：Earliest-Deadline-First (EDF)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 
@@ -417,6 +451,8 @@ NOTE 欄：
 - 先讓大家選，再按下一步公布答案：C。RM 依 period 給固定的 priority；EDF 每次依目前 job 的 deadline 重新決定，所以同一個 task 有時高、有時低。
 
 ## 第 54 張：Operating System Examples
+
+動畫：各作業系統逐一說明。
 
 講稿：
 

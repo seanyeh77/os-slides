@@ -78,30 +78,38 @@ clicks: 4
 ---
 layout: reference
 chapter: Ch 1 · File-System Structure
+clicks: 4
 ---
 
 # On-Disk 結構
 
-| 結構 | 數量 | 內容 | UFS 的名稱 | NTFS 的名稱 |
-| --- | --- | --- | --- | --- |
-| Boot control block | 每個 partition 一個 | 從這個 partition 開機所需的資訊，空的代表沒有 OS | Boot block | Partition boot sector |
-| Partition control block | 每個 partition 一個 | Block 數量與大小、free block 清單、free FCB 指標 | Superblock | Master file table |
-| File control block | 每個檔案一個 | 權限、大小、data block 的位置 | Inode | 存在 master file table |
-| Directory structure | 每個 file system 一個 | 組織所有檔案 | Directory | 存在 master file table |
+<RevealTable
+  :head="['結構', '數量', '內容', 'UFS 的名稱', 'NTFS 的名稱']"
+  :rows="[
+    ['Boot control block', '每個 partition 一個', '從這個 partition 開機所需的資訊，空的代表沒有 OS', 'Boot block', 'Partition boot sector'],
+    ['Partition control block', '每個 partition 一個', 'Block 數量與大小、free block 清單、free FCB 指標', 'Superblock', 'Master file table'],
+    ['File control block', '每個檔案一個', '權限、大小、data block 的位置', 'Inode', '存在 master file table'],
+    ['Directory structure', '每個 file system 一個', '組織所有檔案', 'Directory', '存在 master file table'],
+  ]"
+/>
 
 ---
 layout: reference
 chapter: Ch 1 · File-System Structure
+clicks: 4
 ---
 
 # In-Memory 結構
 
-| 結構 | 內容 |
-| --- | --- |
-| In-memory partition table | 每個已 mount 的 partition 的資訊 |
-| In-memory directory structure | 最近存取過的 directory 資訊 |
-| System-wide open-file table | 每個已開啟檔案的 FCB 複本 |
-| Per-process open-file table | File descriptor，指向 system-wide table 的 entry |
+<RevealTable
+  :head="['結構', '內容']"
+  :rows="[
+    ['In-memory partition table', '每個已 mount 的 partition 的資訊'],
+    ['In-memory directory structure', '最近存取過的 directory 資訊'],
+    ['System-wide open-file table', '每個已開啟檔案的 FCB 複本'],
+    ['Per-process open-file table', 'File descriptor，指向 system-wide table 的 entry'],
+  ]"
+/>
 
 ---
 layout: figure
@@ -172,6 +180,7 @@ layout: definition
 chapter: Ch 1 · File-System Structure
 term: VFS
 kind: Virtual File System
+clicks: 1
 ---
 
 以物件導向的方式實作 file system。所有 file system 使用同一組系統呼叫，VFS 再依檔案所在的 partition，呼叫對應 file system 的實作。
@@ -184,46 +193,51 @@ kind: Virtual File System
 layout: figure
 chapter: Ch 1 · File-System Structure
 takeaway: 新增一種 file system 只需要實作 VFS 規定的操作，上層的系統呼叫不必修改。
+clicks: 3
 ---
 
 # VFS 的架構
 
-<Dg :w="1400" :h="494" label="VFS dispatches one interface to several file systems"
+<Dg :steps="4" :captions="['程式只呼叫同一組 system call。', 'VFS 接收所有的呼叫。', 'VFS 依檔案所在的 partition，交給對應的 file system。', '各 file system 再存取自己的裝置。']" :w="1400" :h="494" label="VFS dispatches one interface to several file systems"
   gloss="System calls 系統呼叫、NFS client 網路檔案系統用戶端、Local disk 本機磁碟、USB drive 隨身碟、Network 網路"
   :boxes="[
-    { x: 400, y: 0, w: 600, h: 64, c: 'plain', t: 'System calls: open, read, write' },
-    { x: 400, y: 150, w: 600, h: 64, c: 'svc', t: 'VFS interface' },
-    { x: 60, y: 300, w: 320, h: 64, c: 'node', t: 'ext4' },
-    { x: 540, y: 300, w: 320, h: 64, c: 'node', t: 'FAT32' },
-    { x: 1020, y: 300, w: 320, h: 64, c: 'node', t: 'NFS client' },
-    { x: 60, y: 430, w: 320, h: 64, c: 'bar', t: 'Local disk' },
-    { x: 540, y: 430, w: 320, h: 64, c: 'bar', t: 'USB drive' },
-    { x: 1020, y: 430, w: 320, h: 64, c: 'bar', t: 'Network' },
+    { x: 400, y: 0, from: 1, w: 600, h: 64, c: 'plain', t: 'System calls: open, read, write' },
+    { x: 400, y: 150, from: 2, w: 600, h: 64, c: 'svc', t: 'VFS interface' },
+    { x: 60, y: 300, from: 3, w: 320, h: 64, c: 'node', t: 'ext4' },
+    { x: 540, y: 300, from: 3, w: 320, h: 64, c: 'node', t: 'FAT32' },
+    { x: 1020, y: 300, from: 3, w: 320, h: 64, c: 'node', t: 'NFS client' },
+    { x: 60, y: 430, from: 4, w: 320, h: 64, c: 'bar', t: 'Local disk' },
+    { x: 540, y: 430, from: 4, w: 320, h: 64, c: 'bar', t: 'USB drive' },
+    { x: 1020, y: 430, from: 4, w: 320, h: 64, c: 'bar', t: 'Network' },
   ]"
   :lines="[
-    { p: [[700, 64], [700, 146]] },
-    { p: [[700, 214], [700, 257], [220, 257], [220, 296]] },
-    { p: [[700, 214], [700, 296]] },
-    { p: [[700, 214], [700, 257], [1180, 257], [1180, 296]] },
-    { p: [[220, 364], [220, 426]] },
-    { p: [[700, 364], [700, 426]] },
-    { p: [[1180, 364], [1180, 426]] },
+    { from: 2, p: [[700, 64], [700, 146]] },
+    { from: 3, p: [[700, 214], [700, 257], [220, 257], [220, 296]] },
+    { from: 3, p: [[700, 214], [700, 296]] },
+    { from: 3, p: [[700, 214], [700, 257], [1180, 257], [1180, 296]] },
+    { from: 4, p: [[220, 364], [220, 426]] },
+    { from: 4, p: [[700, 364], [700, 426]] },
+    { from: 4, p: [[1180, 364], [1180, 426]] },
   ]"
 />
 
 ---
 layout: reference
 chapter: Ch 1 · File-System Structure
+clicks: 4
 ---
 
 # Linux VFS 的四種物件
 
-| 物件 | 代表的東西 | 例子 |
-| --- | --- | --- |
-| Inode object | 一個檔案 | `report.txt` 的大小與 data block 位置 |
-| File object | 一個已開啟的檔案 | 某個 process 開啟 `report.txt` 後的 file pointer |
-| Superblock object | 整個 file system | 一個 ext4 partition |
-| Dentry object | 一個 directory entry | 路徑 `/home/alice` 中的 `alice` |
+<RevealTable
+  :head="['物件', '代表的東西', '例子']"
+  :rows="[
+    ['Inode object', '一個檔案', '<code>report.txt</code> 的大小與 data block 位置'],
+    ['File object', '一個已開啟的檔案', '某個 process 開啟 <code>report.txt</code> 後的 file pointer'],
+    ['Superblock object', '整個 file system', '一個 ext4 partition'],
+    ['Dentry object', '一個 directory entry', '路徑 <code>/home/alice</code> 中的 <code>alice</code>'],
+  ]"
+/>
 
 ---
 layout: compare

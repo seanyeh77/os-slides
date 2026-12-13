@@ -37,6 +37,7 @@ layout: definition
 chapter: Ch 3 · Synchronization Tools
 term: Condition Variable
 kind: CV
+clicks: 1
 ---
 
 代表某個條件：thread 可以等待它發生 (wait)，或通知等待中的 thread 它已發生 (signal 叫醒一個、broadcast 叫醒全部)。
@@ -158,6 +159,7 @@ layout: definition
 chapter: Ch 3 · Synchronization Tools
 term: Semaphore
 kind: TERM
+clicks: 1
 ---
 
 記錄某種資源還有幾個可用的整數，只能透過兩個 atomic 操作存取：`wait` 與 `signal`。只有 1 個時稱為 binary semaphore (mutex lock)，多於 1 個稱為 counting semaphore。
@@ -192,17 +194,23 @@ signal(S) {
 ---
 layout: reference
 chapter: Ch 3 · Synchronization Tools
+clicks: 1
 ---
 
 # POSIX Semaphore
 
-| Routine | 功能 |
-| --- | --- |
-| `sem_init(sem, pshared, value)` | 初始化，value 是初始值 |
-| `sem_wait(sem)` | wait |
-| `sem_post(sem)` | signal |
-| `sem_getvalue(sem, valptr)` | 取得目前的值 |
-| `sem_destroy(sem)` | 銷毀 |
+<RevealTable
+  :groups="[5]"
+  :hl="false"
+  :head="['Routine', '功能']"
+  :rows="[
+    ['<code>sem_init(sem, pshared, value)</code>', '初始化，value 是初始值'],
+    ['<code>sem_wait(sem)</code>', 'wait'],
+    ['<code>sem_post(sem)</code>', 'signal'],
+    ['<code>sem_getvalue(sem, valptr)</code>', '取得目前的值'],
+    ['<code>sem_destroy(sem)</code>', '銷毀'],
+  ]"
+/>
 
 Semaphore 屬於 POSIX 標準，但不屬於 Pthread，沒有 thread 也能使用。
 
@@ -305,11 +313,12 @@ signal(sync);         S2;
 layout: figure
 chapter: Ch 3 · Synchronization Tools
 takeaway: 每條邊一個初始為 0 的 semaphore，例如 P6 執行 wait(f) 與 wait(d)。
+clicks: 4
 ---
 
 # Precedence Graph
 
-<DgPrec />
+<DgPrec :steps="5" :captions="['P1 最先執行，不等任何人。', 'P1 完成後，P2 與 P3 可以同時執行。', 'P4 等 P2 完成。', 'P5 與 P6 等 P4 完成，P6 另外還要等 P3。', 'P7 等 P5 與 P6 都完成才執行。']" />
 
 ---
 layout: textbook

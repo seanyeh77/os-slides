@@ -34,6 +34,7 @@ layout: definition
 chapter: Ch 2 · Disk Scheduling
 term: Disk Bandwidth
 kind: TERM
+clicks: 1
 ---
 
 傳輸的總 bytes 數，除以從第一個 request 開始到最後一個 request 完成所經過的時間。Disk scheduling 的目標是縮短 access time、提高 bandwidth。
@@ -193,16 +194,20 @@ chapter: Ch 2 · Disk Scheduling
 ---
 layout: reference
 chapter: Ch 2 · Disk Scheduling
+clicks: 4
 ---
 
 # 選擇 Disk Scheduling 演算法
 
-| 演算法 | 特性 |
-| --- | --- |
-| SSTF | 常用且直覺，但不是最佳解，可能 starvation |
-| SCAN | 負載重時表現較好，沒有 starvation |
-| C-SCAN | 等待時間比 SCAN 更平均 |
-| File allocation | Contiguous allocation 磁頭移動少，indexed 與 linked allocation 移動多 |
+<RevealTable
+  :head="['演算法', '特性']"
+  :rows="[
+    ['SSTF', '常用且直覺，但不是最佳解，可能 starvation'],
+    ['SCAN', '負載重時表現較好，沒有 starvation'],
+    ['C-SCAN', '等待時間比 SCAN 更平均'],
+    ['File allocation', 'Contiguous allocation 磁頭移動少，indexed 與 linked allocation 移動多'],
+  ]"
+/>
 
 ---
 layout: quiz

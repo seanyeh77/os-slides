@@ -8,14 +8,15 @@
 #        PY       Python with Playwright (default: uv run --no-project --with playwright python)
 # Exit 1 if any deck has problems. Run it after any change to styles/, layouts/ or a shared component:
 # a shared change reaches every deck, so every deck is checked, not just the one you were editing.
+# Each deck needs ../OUTLINE-<deck>.md, its per-slide animation analysis; the checker compares it with the build.
 set -u
 cd "$(dirname "$0")/.."
 OUT=${OUT:-${XDG_CACHE_HOME:-$HOME/.cache}/slides-check}
 mkdir -p "$OUT" && chmod 700 "$OUT"
 [ -O "$OUT" ] || { echo "$OUT is not owned by you; refusing to use it"; exit 2; }
 # The checker is code this script runs: pinned to a commit and to its sha256, downloaded again on any mismatch.
-CHECKER_REF=${CHECKER_REF:-a96ad8b963affe206c3ba1cf3b32314f8ff33959}   # teaching-materials-style 1.15.0
-CHECKER_SHA256=${CHECKER_SHA256:-386a0f68ca18a397f1ec893ccdfcd10f644e4b6d38968c45c96a1fdec86dbd09}
+CHECKER_REF=${CHECKER_REF:-190197853dd9dd1528936c8a49b39b9179fd99c9}   # teaching-materials-style 1.16.0
+CHECKER_SHA256=${CHECKER_SHA256:-c2210632dacd61e81da8e18f97ce1e4f21dbc6448d1dd5376ed468d4b58e0f35}
 if [ -z "${CHECKER:-}" ]; then
   CHECKER=$OUT/check_slides-$CHECKER_REF.py
   if ! echo "$CHECKER_SHA256  $CHECKER" | sha256sum -c --status 2>/dev/null; then
@@ -31,7 +32,7 @@ for d in "${decks[@]}"; do
   node node_modules/.bin/vite preview --bypass-lock --outDir "$OUT/$d" --port $PORT --strictPort >/dev/null 2>&1 &
   pid=$!
   curl -s --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null "http://localhost:$PORT/"
-  $PY "$CHECKER" "http://localhost:$PORT/" ${CHROME:+--chrome "$CHROME"} ${SHOTS:+--shots "$OUT/shots-$d"} >"$OUT/$d.txt" 2>&1 || bad=1
+  $PY "$CHECKER" "http://localhost:$PORT/" --outline "../OUTLINE-$d.md" ${CHROME:+--chrome "$CHROME"} ${SHOTS:+--shots "$OUT/shots-$d"} >"$OUT/$d.txt" 2>&1 || bad=1
   echo "$d: $(tail -1 "$OUT/$d.txt")"
   kill $pid; wait $pid 2>/dev/null
 done

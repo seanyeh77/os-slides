@@ -24,6 +24,7 @@ layout: definition
 chapter: Ch 1 · Basic Concepts
 term: CPU Burst
 kind: TERM
+clicks: 1
 ---
 
 Process 連續使用 CPU 計算的一段時間。相對地，等待 I/O 完成的一段時間稱為 I/O burst。
@@ -74,6 +75,7 @@ layout: definition
 chapter: Ch 1 · Basic Concepts
 term: CPU Scheduler
 kind: TERM
+clicks: 1
 ---
 
 從 ready queue 中挑選一個 process，把 CPU 分配給它，又稱 short-term scheduler。
@@ -134,6 +136,7 @@ layout: definition
 chapter: Ch 1 · Basic Concepts
 term: Dispatcher
 kind: TERM
+clicks: 1
 ---
 
 把 CPU 交給 scheduler 選中的 process：先做 context switch，把舊 process 的 register 等執行狀態存起來、載入新 process 的狀態，再跳到該程式應繼續執行的位置。
@@ -145,17 +148,21 @@ Dispatch latency 是停掉一個 process、啟動另一個 process 所花的時�
 ---
 layout: reference
 chapter: Ch 1 · Basic Concepts
+clicks: 5
 ---
 
 # Scheduling Criteria
 
-| 指標 | 定義 | 目標 |
-| --- | --- | --- |
-| CPU utilization | CPU 忙碌的比例，實際系統約 40 % 到 90 % | 越高越好 |
-| Throughput | 每單位時間完成的 process 數 | 越高越好 |
-| Turnaround time | 從送出到完成的時間 | 越短越好 |
-| Waiting time | 在 ready queue 中等待的總時間 | 越短越好 |
-| Response time | 從送出到第一次回應的時間 | 越短越好 |
+<RevealTable
+  :head="['指標', '定義', '目標']"
+  :rows="[
+    ['CPU utilization', 'CPU 忙碌的比例，實際系統約 40 % 到 90 %', '越高越好'],
+    ['Throughput', '每單位時間完成的 process 數', '越高越好'],
+    ['Turnaround time', '從送出到完成的時間', '越短越好'],
+    ['Waiting time', '在 ready queue 中等待的總時間', '越短越好'],
+    ['Response time', '從送出到第一次回應的時間', '越短越好'],
+  ]"
+/>
 
 ---
 layout: textbook

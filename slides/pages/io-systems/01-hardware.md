@@ -37,82 +37,98 @@ clicks: 3
 ---
 layout: reference
 chapter: Ch 1 · I/O Hardware
+clicks: 1
 ---
 
 # I/O 裝置的分類
 
-| 類別 | 例子 |
-| --- | --- |
-| Storage devices | 磁碟、磁帶 |
-| Transmission devices | 網路卡、數據機 |
-| Human-interface devices | 鍵盤、螢幕、滑鼠 |
-| Specialized devices | 搖桿、觸控板 |
-
----
-layout: reference
-chapter: Ch 1 · I/O Hardware
----
-
-# Port、Bus、Controller
-
-| 名詞 | 意義 | 例子 |
-| --- | --- | --- |
-| Port | I/O 裝置與主機之間的連接點 | USB port |
-| Bus | 一組線路，加上規定線路上訊息格式的 protocol | PCI bus |
-| Controller | 操作 port、bus 或裝置的電子元件，可能有自己的處理器與記憶體 | SCSI controller |
-
----
-layout: figure
-chapter: Ch 1 · I/O Hardware
-takeaway: CPU 與記憶體經由 bridge 接到 PCI bus，各種 controller 再接在 PCI bus 上。
----
-
-# 典型的 PC Bus 架構
-
-<Dg :w="1600" :h="520" label="A typical PC bus structure"
-  gloss="Bridge and memory controller 橋接器與記憶體控制器、Graphics controller 顯示控制器、Expansion bus interface 擴充匯流排介面"
-  :boxes="[
-    { x: 0, y: 0, w: 260, h: 70, c: 'node', t: 'CPU' },
-    { x: 420, y: 0, w: 420, h: 70, c: 'node', t: 'Bridge and memory controller' },
-    { x: 1000, y: 0, w: 260, h: 70, c: 'bar', t: 'Memory' },
-    { x: 0, y: 170, w: 1600, h: 50, c: 'bar', t: 'PCI bus' },
-    { x: 0, y: 320, w: 330, h: 70, c: 'svc', t: 'Graphics controller' },
-    { x: 420, y: 320, w: 330, h: 70, c: 'svc', t: 'SCSI controller' },
-    { x: 840, y: 320, w: 330, h: 70, c: 'svc', t: 'IDE controller' },
-    { x: 1260, y: 320, w: 340, h: 70, c: 'svc', t: 'Expansion bus interface' },
-    { x: 0, y: 460, w: 330, h: 60, c: 'plain', t: 'Monitor' },
-    { x: 420, y: 460, w: 330, h: 60, c: 'plain', t: 'SCSI disks' },
-    { x: 840, y: 460, w: 330, h: 60, c: 'plain', t: 'IDE disks' },
-    { x: 1260, y: 460, w: 340, h: 60, c: 'plain', t: 'Keyboard, serial port' },
-  ]"
-  :lines="[
-    { p: [[264, 35], [416, 35]], arrow: 'both' },
-    { p: [[844, 35], [996, 35]], arrow: 'both' },
-    { p: [[630, 74], [630, 166]], arrow: 'both' },
-    { p: [[165, 224], [165, 316]], arrow: 'both' },
-    { p: [[585, 224], [585, 316]], arrow: 'both' },
-    { p: [[1005, 224], [1005, 316]], arrow: 'both' },
-    { p: [[1430, 224], [1430, 316]], arrow: 'both' },
-    { p: [[165, 394], [165, 456]], arrow: 'both' },
-    { p: [[585, 394], [585, 456]], arrow: 'both' },
-    { p: [[1005, 394], [1005, 456]], arrow: 'both' },
-    { p: [[1430, 394], [1430, 456]], arrow: 'both' },
+<RevealTable
+  :groups="[4]"
+  :hl="false"
+  :head="['類別', '例子']"
+  :rows="[
+    ['Storage devices', '磁碟、磁帶'],
+    ['Transmission devices', '網路卡、數據機'],
+    ['Human-interface devices', '鍵盤、螢幕、滑鼠'],
+    ['Specialized devices', '搖桿、觸控板'],
   ]"
 />
 
 ---
 layout: reference
 chapter: Ch 1 · I/O Hardware
+clicks: 3
+---
+
+# Port、Bus、Controller
+
+<RevealTable
+  :head="['名詞', '意義', '例子']"
+  :rows="[
+    ['Port', 'I/O 裝置與主機之間的連接點', 'USB port'],
+    ['Bus', '一組線路，加上規定線路上訊息格式的 protocol', 'PCI bus'],
+    ['Controller', '操作 port、bus 或裝置的電子元件，可能有自己的處理器與記憶體', 'SCSI controller'],
+  ]"
+/>
+
+---
+layout: figure
+chapter: Ch 1 · I/O Hardware
+takeaway: CPU 與記憶體經由 bridge 接到 PCI bus，各種 controller 再接在 PCI bus 上。
+clicks: 3
+---
+
+# 典型的 PC Bus 架構
+
+<Dg :steps="4" :captions="['CPU 經由 bridge 存取記憶體。', 'Bridge 連接 PCI bus。', '各種 controller 接在 PCI bus 上。', 'Controller 再連接實際的裝置。']" :w="1600" :h="520" label="A typical PC bus structure"
+  gloss="Bridge and memory controller 橋接器與記憶體控制器、Graphics controller 顯示控制器、Expansion bus interface 擴充匯流排介面"
+  :boxes="[
+    { x: 0, y: 0, from: 1, w: 260, h: 70, c: 'node', t: 'CPU' },
+    { x: 420, y: 0, from: 1, w: 420, h: 70, c: 'node', t: 'Bridge and memory controller' },
+    { x: 1000, y: 0, from: 1, w: 260, h: 70, c: 'bar', t: 'Memory' },
+    { x: 0, y: 170, from: 2, w: 1600, h: 50, c: 'bar', t: 'PCI bus' },
+    { x: 0, y: 320, from: 3, w: 330, h: 70, c: 'svc', t: 'Graphics controller' },
+    { x: 420, y: 320, from: 3, w: 330, h: 70, c: 'svc', t: 'SCSI controller' },
+    { x: 840, y: 320, from: 3, w: 330, h: 70, c: 'svc', t: 'IDE controller' },
+    { x: 1260, y: 320, from: 3, w: 340, h: 70, c: 'svc', t: 'Expansion bus interface' },
+    { x: 0, y: 460, from: 4, w: 330, h: 60, c: 'plain', t: 'Monitor' },
+    { x: 420, y: 460, from: 4, w: 330, h: 60, c: 'plain', t: 'SCSI disks' },
+    { x: 840, y: 460, from: 4, w: 330, h: 60, c: 'plain', t: 'IDE disks' },
+    { x: 1260, y: 460, from: 4, w: 340, h: 60, c: 'plain', t: 'Keyboard, serial port' },
+  ]"
+  :lines="[
+    { from: 1, p: [[264, 35], [416, 35]], arrow: 'both' },
+    { from: 1, p: [[844, 35], [996, 35]], arrow: 'both' },
+    { from: 2, p: [[630, 74], [630, 166]], arrow: 'both' },
+    { from: 3, p: [[165, 224], [165, 316]], arrow: 'both' },
+    { from: 3, p: [[585, 224], [585, 316]], arrow: 'both' },
+    { from: 3, p: [[1005, 224], [1005, 316]], arrow: 'both' },
+    { from: 3, p: [[1430, 224], [1430, 316]], arrow: 'both' },
+    { from: 4, p: [[165, 394], [165, 456]], arrow: 'both' },
+    { from: 4, p: [[585, 394], [585, 456]], arrow: 'both' },
+    { from: 4, p: [[1005, 394], [1005, 456]], arrow: 'both' },
+    { from: 4, p: [[1430, 394], [1430, 456]], arrow: 'both' },
+  ]"
+/>
+
+---
+layout: reference
+chapter: Ch 1 · I/O Hardware
+clicks: 2
 ---
 
 # I/O Port 的四個 Register
 
-| Register | 誰讀寫 | 用途 |
-| --- | --- | --- |
-| Data-in | Host 讀取 | 取得輸入的資料 |
-| Data-out | Host 寫入 | 送出輸出的資料 |
-| Status | Host 讀取 | 檢查裝置的狀態，例如是否忙碌、是否完成 |
-| Control | Host 寫入 | 下命令控制裝置 |
+<RevealTable
+  :groups="[2, 2]"
+  :head="['Register', '誰讀寫', '用途']"
+  :rows="[
+    ['Data-in', 'Host 讀取', '取得輸入的資料'],
+    ['Data-out', 'Host 寫入', '送出輸出的資料'],
+    ['Status', 'Host 讀取', '檢查裝置的狀態，例如是否忙碌、是否完成'],
+    ['Control', 'Host 寫入', '下命令控制裝置'],
+  ]"
+/>
 
 ---
 layout: compare

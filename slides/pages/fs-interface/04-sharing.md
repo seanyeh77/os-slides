@@ -16,6 +16,7 @@ layout: definition
 chapter: Ch 4 · Mounting and Sharing
 term: Mount Point
 kind: TERM
+clicks: 1
 ---
 
 File system 必須先 mount 才能存取。Mount point 是既有 directory tree 中的一個 directory，新的 file system 會接在這個位置，它的 root 就成為這個 directory 的內容。
@@ -71,15 +72,21 @@ takeaway: Mount 之後，原本 /users 底下的內容會被遮住，直到 unmo
 ---
 layout: reference
 chapter: Ch 4 · Mounting and Sharing
+clicks: 1
 ---
 
 # Mount 的時機
 
-| 時機 | 例子 |
-| --- | --- |
-| 開機時 | 依設定檔 mount 系統所需的 file system |
-| 執行中自動 mount | 插入 USB 隨身碟後，系統自動 mount |
-| 執行中手動 mount | 管理者執行 `mount /dev/sdb1 /mnt` |
+<RevealTable
+  :groups="[3]"
+  :hl="false"
+  :head="['時機', '例子']"
+  :rows="[
+    ['開機時', '依設定檔 mount 系統所需的 file system'],
+    ['執行中自動 mount', '插入 USB 隨身碟後，系統自動 mount'],
+    ['執行中手動 mount', '管理者執行 <code>mount /dev/sdb1 /mnt</code>'],
+  ]"
+/>
 
 ---
 layout: textbook
@@ -123,12 +130,13 @@ rows:
 ---
 layout: textbook
 chapter: Ch 4 · Mounting and Sharing
-clicks: 3
+clicks: 2
 ---
 
 # `chmod 664 intro.ps` 的權限
 
 <RevealTable
+  :groups="[2, 1]"
   :head="['類別', '八進位', 'RWX 位元', '權限']"
   :rows="[
     ['Owner', '6', '110', '讀、寫'],
@@ -142,23 +150,26 @@ clicks: 3
 
 <Note :notes="[
   '每一位八進位數字對應一類使用者，依序為 owner、group、others。',
-  '6 的二進位為 110：R 與 W 為 1，X 為 0。',
-  '',
+  '6 的二進位為 110：R 與 W 為 1，X 為 0，owner 與 group 相同。',
   '4 的二進位為 100：只有 R 為 1。',
 ]" />
 
 ---
 layout: reference
 chapter: Ch 4 · Mounting and Sharing
+clicks: 3
 ---
 
 # Consistency Semantics
 
-| 語意 | 其他使用者何時看到寫入的內容 | 例子 |
-| --- | --- | --- |
-| UNIX semantics | 寫入後立即看到，也可以共用同一個 file pointer | UNIX file system |
-| Session semantics | 寫入者關閉檔案後，之後才開啟的 session 才看得到 | AFS |
-| Immutable-shared-files | 檔案宣告為共享後就不能修改 | 唯讀的共享檔案 |
+<RevealTable
+  :head="['語意', '其他使用者何時看到寫入的內容', '例子']"
+  :rows="[
+    ['UNIX semantics', '寫入後立即看到，也可以共用同一個 file pointer', 'UNIX file system'],
+    ['Session semantics', '寫入者關閉檔案後，之後才開啟的 session 才看得到', 'AFS'],
+    ['Immutable-shared-files', '檔案宣告為共享後就不能修改', '唯讀的共享檔案'],
+  ]"
+/>
 
 ---
 layout: textbook

@@ -16,6 +16,7 @@ layout: definition
 chapter: Ch 4 · RAID
 term: RAID
 kind: Redundant Arrays of Inexpensive Disks
+clicks: 1
 ---
 
 用多顆便宜的磁碟組成陣列：以 redundancy 提高可靠度，以 parallelism 提高效能。依使用的技術分成不同的等級，技術包括 striping、mirroring，以及 ECC 與 parity bit。

@@ -100,15 +100,19 @@ $\text{bitmap} = \dfrac{\text{disk size}}{\text{block size}}\ \text{bits} = \dfr
 ---
 layout: reference
 chapter: Ch 3 · Free-Space Management
+clicks: 3
 ---
 
 # 另外三種方法
 
-| 方法 | 做法 | 對應的 allocation |
-| --- | --- | --- |
-| Linked list | 空的 block 互相串起來，第一個的位置存在磁碟的特定位置並快取在記憶體 | Linked allocation |
-| Grouping | 第一個空 block 存 n 個空 block 的位址，前 n 減 1 個是空的 block，最後一個指向下一組 | Linked indexed allocation |
-| Counting | 記錄第一個空 block 的位址，以及後面連續幾個空 block，例如 (20, 4) | Contiguous allocation |
+<RevealTable
+  :head="['方法', '做法', '對應的 allocation']"
+  :rows="[
+    ['Linked list', '空的 block 互相串起來，第一個的位置存在磁碟的特定位置並快取在記憶體', 'Linked allocation'],
+    ['Grouping', '第一個空 block 存 n 個空 block 的位址，前 n 減 1 個是空的 block，最後一個指向下一組', 'Linked indexed allocation'],
+    ['Counting', '記錄第一個空 block 的位址，以及後面連續幾個空 block，例如 (20, 4)', 'Contiguous allocation'],
+  ]"
+/>
 
 ---
 layout: compare

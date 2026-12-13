@@ -16,9 +16,13 @@
 
 ## 第 4 張　File（定義）
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：磁碟的實體單位是 sector 與 track，使用者不會直接處理這些。File 是 OS 建立的邏輯單位，讓使用者只需要記得檔名。
 
 ## 第 5 張　File 的屬性
+
+動畫：合併為 3 步：七個屬性分成識別（Identifier、Name、Type）、位置與大小、存取（Protection、Time）三組。
 
 講稿：Identifier 與 name 的差別在於前者是給 file system 用的編號，後者是給人看的名字。改檔名不會改變 identifier。
 
@@ -44,6 +48,8 @@ Note：
 講稿：步驟 1，P1 開檔，open count 為 1。步驟 2，P2 開同一個檔案，各自的 file pointer 不同，但 system-wide entry 只有一份，count 變成 2。步驟 3，P1 關檔，count 降為 1，entry 留給 P2。圖中的 FCB 是磁碟上記錄檔案資訊的結構，下一份簡報會詳細介紹。
 
 ## 第 10 張　Open-File 屬性存放的位置
+
+動畫：先列出屬性，讓聽眾判斷該放哪一層，再逐列揭曉。
 
 講稿：用「每個 process 是否不同」判斷屬性放在哪一層。File pointer 與 access rights 因 process 而異，open count 與 disk location 只需要一份。
 
@@ -77,6 +83,8 @@ Note：
 
 ## 第 18 張　Partition、Volume 與 Directory
 
+動畫：三個名詞逐一說明並舉例。
+
 講稿：重點是 volume 等於建立了 file system 的 partition。Raw partition 沒有 file system，例如 swap space 由 OS 直接管理。
 
 ## 第 19 張　Directory Operations
@@ -101,6 +109,8 @@ Note：
 
 ## 第 23 張　刪除有 Link 的檔案
 
+動畫：先列出三種做法，再逐列揭曉結果。
+
 講稿：三種處理方式。UNIX 的 hard link 使用 reference count，symbolic link 則可能成為 dangling pointer。
 
 ## 第 24 張　General Graph 的 Cycle
@@ -121,6 +131,8 @@ Note：
 
 ## 第 27 張　Mount Point（定義）
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：以 USB 隨身碟為例，mount 之後才看得到裡面的檔案。
 
 ## 第 28 張　Mount 前後的 Directory Tree
@@ -128,6 +140,8 @@ Note：
 講稿：步驟 1 是兩棵獨立的 tree。步驟 2 將另一顆磁碟上的 volume mount 到 /users，它的內容成為 /users 底下的檔案，圖右的 volume 與左下的 bill、fred、help 是同一份資料。原本 /users 若有檔案，mount 期間會被遮住。
 
 ## 第 29 張　Mount 的時機
+
+動畫：合併為 1 步：三個時機都是簡短的例子，彼此沒有先後，逐列停頓沒有內容可講。
 
 講稿：三種時機。開機時 mount 的設定在 Linux 是 /etc/fstab。
 
@@ -145,6 +159,8 @@ Note：
 
 ## 第 32 張　chmod 664 intro.ps 的權限
 
+動畫：合併為 2 步：owner 與 group 都是 6，一起出現，others 再單獨出現。
+
 Note：
 - 開始時：每一位八進位數字對應一類使用者，依序為 owner、group、others。
 - 步驟 1：6 的二進位為 110：R 與 W 為 1，X 為 0。
@@ -153,6 +169,8 @@ Note：
 講稿：逐列揭曉。RWX 的權重分別是 4、2、1，加起來就是八進位數字。
 
 ## 第 33 張　Consistency Semantics
+
+動畫：三種語意逐一說明。
 
 講稿：重點是其他使用者何時看到寫入。UNIX semantics 立即看到，session semantics 要等關檔後的新 session。
 

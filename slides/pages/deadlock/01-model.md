@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 1 · Deadlock Characterization
 term: Deadlock
 kind: TERM
+clicks: 1
 ---
 
 一組被 block 的 process，每個都持有某些資源，並等待集合中另一個 process 持有的資源。
@@ -28,6 +29,7 @@ layout: definition
 chapter: Ch 1 · Deadlock Characterization
 term: Resource Type
 kind: TERM
+clicks: 1
 ---
 
 資源分成多種 type，例如 CPU、memory page、I/O device，每種 type 有若干個可以互相替代的 instance。Process 依 request、use、release 的順序使用資源。
@@ -69,63 +71,78 @@ chapter: Ch 1 · Deadlock Characterization
 ---
 layout: reference
 chapter: Ch 1 · Deadlock Characterization
+clicks: 2
 ---
 
 # Resource-Allocation Graph
 
-| 元素 | 畫法 | 意義 |
-| --- | --- | --- |
-| Process | 圓形 | P1、P2、P3 |
-| Resource type | 方形，裡面的點是 instance | R2 有 2 個點代表 2 個 instance |
-| Request edge | Pi 指向 Rj | Pi 正在等待 Rj |
-| Assignment edge | Rj 指向 Pi | Rj 的一個 instance 已分配給 Pi |
+<RevealTable
+  :groups="[2, 2]"
+  :head="['元素', '畫法', '意義']"
+  :rows="[
+    ['Process', '圓形', 'P1、P2、P3'],
+    ['Resource type', '方形，裡面的點是 instance', 'R2 有 2 個點代表 2 個 instance'],
+    ['Request edge', 'Pi 指向 Rj', 'Pi 正在等待 Rj'],
+    ['Assignment edge', 'Rj 指向 Pi', 'Rj 的一個 instance 已分配給 Pi'],
+  ]"
+/>
 
 ---
 layout: figure
 chapter: Ch 1 · Deadlock Characterization
 takeaway: 每種資源只有 1 個 instance 的部分形成 cycle，P1、P2、P3 都在等別人：deadlock。
+clicks: 1
 ---
 
 # 有 Cycle 且 Deadlock
 
-<DgRag kind="dead" :captions="['P1 等 R1 (在 P2 手上)，P2 等 R3 (在 P3 手上)，P3 等 R2 (在 P1 與 P2 手上)。']" />
+<DgRag kind="dead" :steps="2" :captions="['先在圖上找出 cycle。', 'P1 等 R1 (在 P2 手上)，P2 等 R3 (在 P3 手上)，P3 等 R2 (在 P1 與 P2 手上)。']" />
 
 ---
 layout: figure
 chapter: Ch 1 · Deadlock Characterization
 takeaway: P2 與 P4 不等任何人，做完後釋放 R1 與 R2，P1 與 P3 就能繼續：沒有 deadlock。
+clicks: 1
 ---
 
 # 有 Cycle 但沒有 Deadlock
 
-<DgRag kind="safe" :captions="['Cycle 為 P1、R1、P3、R2、P1，但 R1 與 R2 都各有 2 個 instance。']" />
+<DgRag kind="safe" :steps="2" :captions="['先在圖上找出 cycle。', 'Cycle 為 P1、R1、P3、R2、P1，但 R1 與 R2 都各有 2 個 instance。']" />
 
 ---
 layout: reference
 chapter: Ch 1 · Deadlock Characterization
+clicks: 3
 ---
 
 # 從 Graph 判斷 Deadlock
 
-| 情況 | 結論 |
-| --- | --- |
-| 沒有 cycle | 一定沒有 deadlock |
-| 有 cycle，每種資源只有 1 個 instance | 一定 deadlock |
-| 有 cycle，某些資源有多個 instance | 可能 deadlock |
+<RevealTable
+  :head="['情況', '結論']"
+  :rows="[
+    ['沒有 cycle', '一定沒有 deadlock'],
+    ['有 cycle，每種資源只有 1 個 instance', '一定 deadlock'],
+    ['有 cycle，某些資源有多個 instance', '可能 deadlock'],
+  ]"
+/>
 
 ---
 layout: reference
 chapter: Ch 1 · Deadlock Characterization
+clicks: 4
 ---
 
 # 處理 Deadlock 的方式
 
-| 方式 | 做法 |
-| --- | --- |
-| Prevention | 確保四個必要條件中至少一個不成立 |
-| Avoidance | 分配前動態檢查，不讓系統進入 unsafe state |
-| Detection 與 recovery | 允許進入 deadlock，偵測到之後再復原 |
-| 忽略 | 假裝 deadlock 不會發生，包括 UNIX 在內的大多數系統採用 |
+<RevealTable
+  :head="['方式', '做法']"
+  :rows="[
+    ['Prevention', '確保四個必要條件中至少一個不成立'],
+    ['Avoidance', '分配前動態檢查，不讓系統進入 unsafe state'],
+    ['Detection 與 recovery', '允許進入 deadlock，偵測到之後再復原'],
+    ['忽略', '假裝 deadlock 不會發生，包括 UNIX 在內的大多數系統採用'],
+  ]"
+/>
 
 ---
 layout: quiz

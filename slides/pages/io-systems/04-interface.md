@@ -15,58 +15,65 @@ chapter: Ch 4 · Application I/O Interface
 layout: figure
 chapter: Ch 4 · Application I/O Interface
 takeaway: Device driver 隱藏各種 controller 的差異，kernel I/O subsystem 只需要面對一致的介面。
+clicks: 3
 ---
 
 # Kernel I/O Structure
 
-<Dg :w="1600" :h="430" label="Kernel I/O subsystem above device drivers, controllers and devices"
+<Dg :steps="4" :captions="['Kernel I/O subsystem 只面對一致的介面。', '每種裝置各有一個 driver，隱藏 controller 的差異。', 'Driver 操作各自的 controller。', 'Controller 再控制實際的裝置。']" :w="1600" :h="430" label="Kernel I/O subsystem above device drivers, controllers and devices"
   gloss="driver 驅動程式、controller 控制器、PCI bus driver 管理 PCI bus 的驅動程式"
   :boxes="[
-    { x: 0, y: 0, w: 1600, h: 64, c: 'svc', t: 'Kernel I/O subsystem' },
-    { x: 0, y: 130, w: 370, h: 64, c: 'node', t: 'SCSI driver' },
-    { x: 410, y: 130, w: 370, h: 64, c: 'node', t: 'Keyboard driver' },
-    { x: 820, y: 130, w: 370, h: 64, c: 'node', t: 'Mouse driver' },
-    { x: 1230, y: 130, w: 370, h: 64, c: 'node', t: 'PCI bus driver' },
-    { x: 0, y: 250, w: 370, h: 64, c: 'plain', t: 'SCSI controller' },
-    { x: 410, y: 250, w: 370, h: 64, c: 'plain', t: 'Keyboard controller' },
-    { x: 820, y: 250, w: 370, h: 64, c: 'plain', t: 'Mouse controller' },
-    { x: 1230, y: 250, w: 370, h: 64, c: 'plain', t: 'PCI bus controller' },
-    { x: 0, y: 370, w: 370, h: 60, c: 'bar', t: 'Disks' },
-    { x: 410, y: 370, w: 370, h: 60, c: 'bar', t: 'Keyboard' },
-    { x: 820, y: 370, w: 370, h: 60, c: 'bar', t: 'Mouse' },
-    { x: 1230, y: 370, w: 370, h: 60, c: 'bar', t: 'PCI bus' },
+    { x: 0, y: 0, from: 1, w: 1600, h: 64, c: 'svc', t: 'Kernel I/O subsystem' },
+    { x: 0, y: 130, from: 2, w: 370, h: 64, c: 'node', t: 'SCSI driver' },
+    { x: 410, y: 130, from: 2, w: 370, h: 64, c: 'node', t: 'Keyboard driver' },
+    { x: 820, y: 130, from: 2, w: 370, h: 64, c: 'node', t: 'Mouse driver' },
+    { x: 1230, y: 130, from: 2, w: 370, h: 64, c: 'node', t: 'PCI bus driver' },
+    { x: 0, y: 250, from: 3, w: 370, h: 64, c: 'plain', t: 'SCSI controller' },
+    { x: 410, y: 250, from: 3, w: 370, h: 64, c: 'plain', t: 'Keyboard controller' },
+    { x: 820, y: 250, from: 3, w: 370, h: 64, c: 'plain', t: 'Mouse controller' },
+    { x: 1230, y: 250, from: 3, w: 370, h: 64, c: 'plain', t: 'PCI bus controller' },
+    { x: 0, y: 370, from: 4, w: 370, h: 60, c: 'bar', t: 'Disks' },
+    { x: 410, y: 370, from: 4, w: 370, h: 60, c: 'bar', t: 'Keyboard' },
+    { x: 820, y: 370, from: 4, w: 370, h: 60, c: 'bar', t: 'Mouse' },
+    { x: 1230, y: 370, from: 4, w: 370, h: 60, c: 'bar', t: 'PCI bus' },
   ]"
   :lines="[
-    { p: [[185, 68], [185, 126]], arrow: 'both' },
-    { p: [[595, 68], [595, 126]], arrow: 'both' },
-    { p: [[1005, 68], [1005, 126]], arrow: 'both' },
-    { p: [[1415, 68], [1415, 126]], arrow: 'both' },
-    { p: [[185, 198], [185, 246]], arrow: 'both' },
-    { p: [[595, 198], [595, 246]], arrow: 'both' },
-    { p: [[1005, 198], [1005, 246]], arrow: 'both' },
-    { p: [[1415, 198], [1415, 246]], arrow: 'both' },
-    { p: [[185, 318], [185, 366]], arrow: 'both' },
-    { p: [[595, 318], [595, 366]], arrow: 'both' },
-    { p: [[1005, 318], [1005, 366]], arrow: 'both' },
-    { p: [[1415, 318], [1415, 366]], arrow: 'both' },
+    { from: 2, p: [[185, 68], [185, 126]], arrow: 'both' },
+    { from: 2, p: [[595, 68], [595, 126]], arrow: 'both' },
+    { from: 2, p: [[1005, 68], [1005, 126]], arrow: 'both' },
+    { from: 2, p: [[1415, 68], [1415, 126]], arrow: 'both' },
+    { from: 3, p: [[185, 198], [185, 246]], arrow: 'both' },
+    { from: 3, p: [[595, 198], [595, 246]], arrow: 'both' },
+    { from: 3, p: [[1005, 198], [1005, 246]], arrow: 'both' },
+    { from: 3, p: [[1415, 198], [1415, 246]], arrow: 'both' },
+    { from: 4, p: [[185, 318], [185, 366]], arrow: 'both' },
+    { from: 4, p: [[595, 318], [595, 366]], arrow: 'both' },
+    { from: 4, p: [[1005, 318], [1005, 366]], arrow: 'both' },
+    { from: 4, p: [[1415, 318], [1415, 366]], arrow: 'both' },
   ]"
 />
 
 ---
 layout: reference
 chapter: Ch 4 · Application I/O Interface
+clicks: 1
 ---
 
 # Device Class
 
-| 類別 | 說明 |
-| --- | --- |
-| Block I/O | 以 block 為單位讀寫，例如磁碟 |
-| Character-stream I/O | 一次一個字元，例如鍵盤、滑鼠 |
-| Memory-mapped file access | 把檔案對應到記憶體後直接存取 |
-| Network sockets | 網路通訊 |
-| Clock 與 timer | 取得時間、設定計時器 |
-| Back-door interface | `ioctl()`，不必新增系統呼叫就能使用 driver 的任何功能 |
+<RevealTable
+  :groups="[6]"
+  :hl="false"
+  :head="['類別', '說明']"
+  :rows="[
+    ['Block I/O', '以 block 為單位讀寫，例如磁碟'],
+    ['Character-stream I/O', '一次一個字元，例如鍵盤、滑鼠'],
+    ['Memory-mapped file access', '把檔案對應到記憶體後直接存取'],
+    ['Network sockets', '網路通訊'],
+    ['Clock 與 timer', '取得時間、設定計時器'],
+    ['Back-door interface', '<code>ioctl()</code>，不必新增系統呼叫就能使用 driver 的任何功能'],
+  ]"
+/>
 
 ---
 layout: compare
@@ -89,6 +96,7 @@ layout: definition
 chapter: Ch 4 · Application I/O Interface
 term: select()
 kind: Network devices
+clicks: 1
 ---
 
 網路裝置與 block、character 裝置差異大，有自己的介面，系統呼叫包括 `send()`、`recv()`、`select()`。`select()` 回傳哪些 socket 已經可以傳送或接收，程式不必 busy-waiting。
@@ -101,11 +109,12 @@ kind: Network devices
 layout: figure
 chapter: Ch 4 · Application I/O Interface
 takeaway: STREAMS 是 process 與裝置之間的全雙工通道，modules 之間以 message passing 溝通。
+clicks: 2
 ---
 
 # STREAMS 的結構
 
-<Dg :w="1640" :h="260" label="A STREAM with head, modules and driver end"
+<Dg :steps="3" :captions="['一個 STREAM 由 STREAM head、module 與 driver end 組成，每一段都有 write queue 與 read queue。', '寫入時，message 由 process 經過每一段的 write queue 送到裝置。', '讀取時，message 由裝置經過每一段的 read queue 回到 process。']" :w="1640" :h="260" label="A STREAM with head, modules and driver end"
   gloss="STREAM head 與 process 連接的一端、Module 處理模組、Driver end 與裝置連接的一端、write queue 寫入佇列、read queue 讀取佇列"
   :boxes="[
     { x: 0, y: 0, w: 240, h: 260, c: 'plain', t: 'User process' },
@@ -124,16 +133,16 @@ takeaway: STREAMS 是 process 與裝置之間的全雙工通道，modules 之間
     { x: 1400, y: 0, w: 240, h: 260, c: 'bar', t: 'Device' },
   ]"
   :lines="[
-    { p: [[240, 105], [296, 105]] },
-    { p: [[500, 105], [576, 105]] },
-    { p: [[780, 105], [856, 105]] },
-    { p: [[1060, 105], [1136, 105]] },
-    { p: [[1340, 105], [1396, 105]] },
-    { p: [[1400, 205], [1344, 205]] },
-    { p: [[1140, 205], [1064, 205]] },
-    { p: [[860, 205], [784, 205]] },
-    { p: [[580, 205], [504, 205]] },
-    { p: [[300, 205], [244, 205]] },
+    { from: 2, p: [[240, 105], [296, 105]] },
+    { from: 2, p: [[500, 105], [576, 105]] },
+    { from: 2, p: [[780, 105], [856, 105]] },
+    { from: 2, p: [[1060, 105], [1136, 105]] },
+    { from: 2, p: [[1340, 105], [1396, 105]] },
+    { from: 3, p: [[1400, 205], [1344, 205]] },
+    { from: 3, p: [[1140, 205], [1064, 205]] },
+    { from: 3, p: [[860, 205], [784, 205]] },
+    { from: 3, p: [[580, 205], [504, 205]] },
+    { from: 3, p: [[300, 205], [244, 205]] },
   ]"
 />
 

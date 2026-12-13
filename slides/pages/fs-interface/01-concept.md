@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 1 · File Concept
 term: File
 kind: TERM
+clicks: 1
 ---
 
 OS 在儲存裝置上建立的邏輯儲存單位。使用者看到的是一個有名字、可以讀寫的檔案，不必知道資料實際放在磁碟的哪些 sector 與 track。
@@ -26,19 +27,24 @@ OS 在儲存裝置上建立的邏輯儲存單位。使用者看到的是一個�
 ---
 layout: reference
 chapter: Ch 1 · File Concept
+clicks: 3
 ---
 
 # File 的屬性
 
-| 屬性 | 內容 |
-| --- | --- |
-| Identifier | File system 內部使用的編號，不是給人看的名字 |
-| Name | 給使用者看的名字，例如 `report.txt` |
-| Type | 檔案類型，例如執行檔、原始碼、影片 |
-| Location | 資料在儲存裝置上的位置 |
-| Size | 目前的大小與允許的最大大小 |
-| Protection | 誰可以讀、寫、執行 |
-| Time | 建立、最後存取、最後修改的時間 |
+<RevealTable
+  :groups="[3, 2, 2]"
+  :head="['屬性', '內容']"
+  :rows="[
+    ['Identifier', 'File system 內部使用的編號，不是給人看的名字'],
+    ['Name', '給使用者看的名字，例如 <code>report.txt</code>'],
+    ['Type', '檔案類型，例如執行檔、原始碼、影片'],
+    ['Location', '資料在儲存裝置上的位置'],
+    ['Size', '目前的大小與允許的最大大小'],
+    ['Protection', '誰可以讀、寫、執行'],
+    ['Time', '建立、最後存取、最後修改的時間'],
+  ]"
+/>
 
 ---
 layout: textbook
@@ -130,16 +136,20 @@ takeaway: 每個 process 有自己的 file pointer，disk location 與 open coun
 ---
 layout: reference
 chapter: Ch 1 · File Concept
+clicks: 4
 ---
 
 # Open-File 屬性存放的位置
 
-| 屬性 | 存放位置 | 原因 |
-| --- | --- | --- |
-| File pointer | Per-process | 每個 process 讀到的位置不同 |
-| Access rights | Per-process | 同一個檔案可用不同模式開啟，例如唯讀或讀寫 |
-| Open count | System-wide | 統計所有 process，降為 0 才能移除 entry |
-| Disk location | System-wide | 所有 process 共用，存一份即可 |
+<RevealTable
+  :head="['屬性', '存放位置', '原因']"
+  :rows="[
+    ['File pointer', 'Per-process', '每個 process 讀到的位置不同'],
+    ['Access rights', 'Per-process', '同一個檔案可用不同模式開啟，例如唯讀或讀寫'],
+    ['Open count', 'System-wide', '統計所有 process，降為 0 才能移除 entry'],
+    ['Disk location', 'System-wide', '所有 process 共用，存一份即可'],
+  ]"
+/>
 
 ---
 layout: quiz

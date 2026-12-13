@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 1 · Disk Structure
 term: Logical Block
 kind: TERM
+clicks: 1
 ---
 
 磁碟對外呈現為一個很大的一維陣列，陣列的每一格是一個 logical block，也就是最小的傳輸單位，通常是一個 sector。

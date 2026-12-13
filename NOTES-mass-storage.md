@@ -16,6 +16,8 @@
 
 ## 第 4 張　Logical Block（定義）
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：OS 看到的是一維陣列，由 disk controller 負責把編號對應到實際的 cylinder、track、sector。
 
 ## 第 5 張　每條 Track 的 Sector 數
@@ -38,6 +40,8 @@ Note：
 講稿：三個組成中，seek time 通常最長，也是 OS 排程能夠改善的部分。
 
 ## 第 9 張　Disk Bandwidth（定義）
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Bandwidth 越高越好，縮短 seek time 可以同時改善 access time 與 bandwidth。
 
@@ -71,6 +75,8 @@ Note：
 
 ## 第 17 張　選擇 Disk Scheduling 演算法
 
+動畫：各演算法逐一說明特性。
+
 講稿：沒有一種永遠最好。最後一列提醒 file allocation 也會影響磁頭移動。
 
 ## 第 18 張　Q1．依下表的條件使用 SSTF，磁頭總共移動多少個 cylinder？
@@ -90,6 +96,8 @@ Note：
 講稿：第一步由製造商完成，後兩步由 OS 完成。
 
 ## 第 22 張　ECC（定義）
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：ECC 讓 controller 發現 sector 的資料錯誤，這也是 bad block 被發現的方式。
 
@@ -111,6 +119,8 @@ Note：
 
 ## 第 27 張　Swap Space 的配置方式
 
+動畫：依時代逐一說明配置方式。
+
 講稿：趨勢是越晚配置、配置越少。Text segment 可以從原本的檔案重新讀入，所以不必放進 swap space。
 
 ## 第 28 張　RAID（章節頁）
@@ -118,6 +128,8 @@ Note：
 講稿：最後看用多顆磁碟提高可靠度與效能的 RAID。
 
 ## 第 29 張　RAID（定義）
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：磁碟便宜之後，用多顆磁碟換取可靠度與效能變得划算。
 

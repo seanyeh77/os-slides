@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 2 · Scheduling Algorithms
 term: Gantt Chart
 kind: TERM
+clicks: 1
 ---
 
 以橫軸為時間，標出每一段時間由哪個 process 使用 CPU 的圖。計算 scheduling 題目時，先畫 Gantt chart 再算時間。
@@ -28,6 +29,7 @@ layout: definition
 chapter: Ch 2 · Scheduling Algorithms
 term: FCFS
 kind: First-Come, First-Served
+clicks: 1
 ---
 
 依照到達順序執行，先到的先用 CPU，用到 burst 結束才換下一個，屬於 non-preemptive。
@@ -134,6 +136,7 @@ layout: definition
 chapter: Ch 2 · Scheduling Algorithms
 term: SJF
 kind: Shortest-Job-First
+clicks: 1
 ---
 
 每次選下一個 CPU burst 最短的 process 執行。SJF 的平均 waiting time 是所有演算法中最小的。
@@ -182,12 +185,13 @@ clicks: 4
 ---
 layout: textbook
 chapter: Ch 2 · Scheduling Algorithms
-clicks: 4
+clicks: 2
 ---
 
 # Non-preemptive SJF 的 Waiting Time
 
 <RevealTable
+  :groups="[1, 3]"
   :head="['Process', 'Completion − Arrival − Burst (ms)', 'Waiting (ms)']"
   :rows="[
     ['P1', '7 − 0 − 7', '0'],
@@ -197,7 +201,7 @@ clicks: 4
   ]"
 />
 
-<div class="formula">
+<div v-click="2" class="formula">
 
 $\text{average waiting time} = \dfrac{0 + 6 + 3 + 7}{4} = 4\ \text{ms}$
 
@@ -237,12 +241,13 @@ clicks: 6
 ---
 layout: textbook
 chapter: Ch 2 · Scheduling Algorithms
-clicks: 4
+clicks: 2
 ---
 
 # Preemptive SJF 的 Waiting Time
 
 <RevealTable
+  :groups="[1, 3]"
   :head="['Process', 'Completion − Arrival − Burst (ms)', 'Waiting (ms)']"
   :rows="[
     ['P1', '16 − 0 − 7', '9'],
@@ -252,7 +257,7 @@ clicks: 4
   ]"
 />
 
-<div class="formula">
+<div v-click="2" class="formula">
 
 $\text{average waiting time} = \dfrac{9 + 1 + 0 + 2}{4} = 3\ \text{ms}$
 
@@ -298,12 +303,13 @@ clicks: 2
 ---
 layout: textbook
 chapter: Ch 2 · Scheduling Algorithms
-clicks: 6
+clicks: 3
 ---
 
 # Exponential Average：α = 1/2、τ<sub>0</sub> = 10 ms
 
 <RevealTable
+  :groups="[1, 1, 5]"
   :start="-1"
   :head="['n', '實際 t<sub>n</sub> (ms)', '預測 τ<sub>n</sub> (ms)', '計算']"
   :rows="[
@@ -340,6 +346,7 @@ layout: definition
 chapter: Ch 2 · Scheduling Algorithms
 term: Round-Robin
 kind: RR
+clicks: 1
 ---
 
 每個 process 一次最多使用一個 time quantum (通常 10 到 100 ms)，用完就被搶走，排到 ready queue 的尾端。
@@ -382,6 +389,7 @@ layout: definition
 chapter: Ch 2 · Scheduling Algorithms
 term: Multilevel Queue
 kind: TERM
+clicks: 1
 ---
 
 把 ready queue 分成多個獨立的 queue，例如 foreground (interactive)與 background (batch)，每個 queue 有自己的 scheduling algorithm。
@@ -414,30 +422,40 @@ clicks: 3
 ---
 layout: reference
 chapter: Ch 2 · Scheduling Algorithms
+clicks: 1
 ---
 
 # 定義 Multilevel Feedback Queue 的參數
 
-| 參數 | 範例 |
-| --- | --- |
-| Queue 的數量 | 3 個 |
-| 每個 queue 的 algorithm | Q0、Q1 為 RR，Q2 為 FCFS |
-| 何時升級 | 等太久時提高一層 (aging) |
-| 何時降級 | 用完 quantum 仍沒做完 |
+<RevealTable
+  :groups="[4]"
+  :hl="false"
+  :head="['參數', '範例']"
+  :rows="[
+    ['Queue 的數量', '3 個'],
+    ['每個 queue 的 algorithm', 'Q0、Q1 為 RR，Q2 為 FCFS'],
+    ['何時升級', '等太久時提高一層 (aging)'],
+    ['何時降級', '用完 quantum 仍沒做完'],
+  ]"
+/>
 
 ---
 layout: reference
 chapter: Ch 2 · Scheduling Algorithms
+clicks: 4
 ---
 
 # Evaluation Methods
 
-| 方法 | 做法 | 特性 |
-| --- | --- | --- |
-| Deterministic modeling | 以固定的 workload 計算每個演算法的表現 | 結果無法推廣 |
-| Queueing model | 數學分析 | 需要假設分布 |
-| Simulation | 以亂數或 trace 產生 workload | 成本較高 |
-| Implementation | 實際實作在系統中 | 唯一完全準確的方式 |
+<RevealTable
+  :head="['方法', '做法', '特性']"
+  :rows="[
+    ['Deterministic modeling', '以固定的 workload 計算每個演算法的表現', '結果無法推廣'],
+    ['Queueing model', '數學分析', '需要假設分布'],
+    ['Simulation', '以亂數或 trace 產生 workload', '成本較高'],
+    ['Implementation', '實際實作在系統中', '唯一完全準確的方式'],
+  ]"
+/>
 
 ---
 layout: quiz

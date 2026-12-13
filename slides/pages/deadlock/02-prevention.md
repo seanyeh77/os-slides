@@ -32,6 +32,7 @@ layout: definition
 chapter: Ch 2 · Deadlock Prevention
 term: No Preemption
 kind: 破壞方法的例子
+clicks: 1
 ---
 
 P1 要求 R1，而 R1 分配給了 P2，P2 又在等 R2。因為 P2 正在等待，可以把 R1 從 P2 搶過來交給 P1。
@@ -45,6 +46,7 @@ layout: definition
 chapter: Ch 2 · Deadlock Prevention
 term: Total Ordering
 kind: 破壞 circular wait
+clicks: 1
 ---
 
 給每種資源一個編號，例如 F(tape drive) = 1、F(disk drive) = 5、F(printer) = 12。Process 只能依編號遞增的順序要求資源。

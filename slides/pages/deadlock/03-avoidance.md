@@ -56,16 +56,21 @@ clicks: 5
 ---
 layout: reference
 chapter: Ch 3 · Deadlock Avoidance
+clicks: 2
 ---
 
 # Banker's Algorithm 的資料
 
-| 名稱 | 意義 |
-| --- | --- |
-| Available | 每種資源目前可用的數量 |
-| Max | 每個 process 對每種資源的最大需求 |
-| Allocation | 每個 process 目前持有的數量 |
-| Need | Max − Allocation，還可能再要的數量 |
+<RevealTable
+  :groups="[3, 1]"
+  :head="['名稱', '意義']"
+  :rows="[
+    ['Available', '每種資源目前可用的數量'],
+    ['Max', '每個 process 對每種資源的最大需求'],
+    ['Allocation', '每個 process 目前持有的數量'],
+    ['Need', 'Max − Allocation，還可能再要的數量'],
+  ]"
+/>
 
 X 小於等於 Y 表示每一個分量都滿足，例如 (1, 2, 2) 小於等於 (3, 3, 2)。
 
@@ -93,17 +98,23 @@ items:
 ---
 layout: reference
 chapter: Ch 3 · Deadlock Avoidance
+clicks: 2
 ---
 
 # 範例：Total A 10、B 5、C 7，Available (3, 3, 2)
 
-| Process | Max (A B C) | Allocation (A B C) | Need (A B C) |
-| --- | --- | --- | --- |
-| P0 | 7 5 3 | 0 1 0 | 7 4 3 |
-| P1 | 3 2 2 | 2 0 0 | 1 2 2 |
-| P2 | 9 0 2 | 3 0 2 | 6 0 0 |
-| P3 | 2 2 2 | 2 1 1 | 0 1 1 |
-| P4 | 4 3 3 | 0 0 2 | 4 3 1 |
+<RevealTable
+  :groups="[1, 4]"
+  :head="['Process', 'Max (A B C)', 'Allocation (A B C)', 'Need (A B C)']"
+  :rows="[
+    ['P0', '7 5 3', '0 1 0', '7 4 3'],
+    ['P1', '3 2 2', '2 0 0', '1 2 2'],
+    ['P2', '9 0 2', '3 0 2', '6 0 0'],
+    ['P3', '2 2 2', '2 1 1', '0 1 1'],
+    ['P4', '4 3 3', '0 0 2', '4 3 1'],
+  ]"
+  :keep="3"
+/>
 
 ---
 layout: textbook

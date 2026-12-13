@@ -64,22 +64,27 @@ takeaway: Directory 只要記錄起點與長度，sequential 與 random access �
 ---
 layout: reference
 chapter: Ch 2 · Allocation Methods
+clicks: 4
 ---
 
 # Contiguous Allocation 的優缺點
 
-| 項目 | 說明 |
-| --- | --- |
-| Directory entry | 起點的 block 編號與長度 |
-| 優點 | Disk seek 次數最少，sequential 與 random access 都很有效率 |
-| 問題一 | External fragmentation，需要以 compaction 搬移檔案 |
-| 問題二 | 檔案無法變大，改用 extent-based file system |
+<RevealTable
+  :head="['項目', '說明']"
+  :rows="[
+    ['Directory entry', '起點的 block 編號與長度'],
+    ['優點', 'Disk seek 次數最少，sequential 與 random access 都很有效率'],
+    ['問題一', 'External fragmentation，需要以 compaction 搬移檔案'],
+    ['問題二', '檔案無法變大，改用 extent-based file system'],
+  ]"
+/>
 
 ---
 layout: definition
 chapter: Ch 2 · Allocation Methods
 term: Extent
 kind: TERM
+clicks: 1
 ---
 
 一段連續的 block。Extent-based file system 以 extent 為單位配置空間，一個檔案由一個或多個 extent 組成，每個 extent 記錄起點、長度，以及指向下一個 extent 的指標。
@@ -123,15 +128,19 @@ takeaway: 讀取第 n 個 block 必須從頭依序讀過前面所有 block，只
 ---
 layout: reference
 chapter: Ch 2 · Allocation Methods
+clicks: 3
 ---
 
 # Linked Allocation 的問題
 
-| 問題 | 說明 |
-| --- | --- |
-| 只適合 sequential access | 指標存在 data block 內，每走一步都是一次 disk I/O |
-| 指標佔用空間 | Block 512 bytes、指標 4 bytes 時佔 0.78%，以多個 block 組成的 cluster 為單位可降低比例，但會增加 internal fragmentation |
-| 可靠度 | 一個指標遺失，後面的 block 全部找不到 |
+<RevealTable
+  :head="['問題', '說明']"
+  :rows="[
+    ['只適合 sequential access', '指標存在 data block 內，每走一步都是一次 disk I/O'],
+    ['指標佔用空間', 'Block 512 bytes、指標 4 bytes 時佔 0.78%，以多個 block 組成的 cluster 為單位可降低比例，但會增加 internal fragmentation'],
+    ['可靠度', '一個指標遺失，後面的 block 全部找不到'],
+  ]"
+/>
 
 ---
 layout: figure

@@ -2,7 +2,8 @@
 import { useClicks } from '../utils/clicks.js'
 
 // Rows reveal their values one per click; the first `keep` columns stay visible from the start.
-// start: clicks already used before this table. hl: highlight the row revealed last.
+// start: clicks already used before this table. hl: highlight the rows revealed last.
+// groups: rows revealed by each click, for example [1, 3] shows the first row alone and the other three together.
 const props = defineProps({
   head: { type: Array, required: true },
   rows: { type: Array, required: true },
@@ -10,10 +11,12 @@ const props = defineProps({
   hl: { type: Boolean, default: true },
   keep: { type: Number, default: 1 },
   num: { type: Array, default: () => [] },
+  groups: { type: Array, default: null },
 })
+const upto = (k) => (props.groups ? props.groups.slice(0, Math.max(k, 0)).reduce((a, b) => a + b, 0) : Math.max(k, 0))
 const clk = useClicks('rt:' + props.head.join('|') + props.rows.length)
-const shown = (i) => i < clk.value - props.start
-const cur = (i) => props.hl && i === clk.value - props.start - 1
+const shown = (i) => i < upto(clk.value - props.start)
+const cur = (i) => props.hl && clk.value - props.start > 0 && i >= upto(clk.value - props.start - 1) && i < upto(clk.value - props.start)
 </script>
 
 <template>

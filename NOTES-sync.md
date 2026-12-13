@@ -22,6 +22,8 @@
 
 ## 第 4 張：Shared Data (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Shared Data：多個 process 或 thread 都能讀寫的同一份資料，例如共用記憶體中的變數。
@@ -57,12 +59,16 @@ NOTE 欄：
 
 ## 第 7 張：Race Condition (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Race Condition：多個 process 同時存取並修改 shared data，最後的結果取決於誰最後完成。
 - 例子：Producer 與 consumer 同時修改初始為 5 的 counter，結果可能是 4、5 或 6。單處理器上可以關閉 interrupt，或讓 process 不會在執行中途被換下，來避免。
 
 ## 第 8 張：Critical Section (CS)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 
@@ -92,6 +98,8 @@ NOTE 欄：
 - Bounded Waiting：一個 process 提出要求後，其他 process 插隊進入 CS 的次數必須有上限。
 
 ## 第 11 張：判斷 Requirement 時找反例
+
+動畫：先列出三個 requirement，再逐列揭曉要找的反例。
 
 講稿：
 
@@ -181,6 +189,8 @@ NOTE 欄：
 
 ## 第 21 張：Bakery Algorithm (n processes)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Bakery Algorithm：像麵包店抽號碼牌：進入 CS 前先拿一個號碼，號碼最小的先進入。號碼可能重複，相同時 process 編號 i 較小的先。
@@ -246,6 +256,8 @@ NOTE 欄：
 
 ## 第 28 張：Condition Variable (CV)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Condition Variable：代表某個條件：thread 可以等待它發生 (wait)，或通知等待中的 thread 它已發生 (signal 叫醒一個、broadcast 叫醒全部)。
@@ -309,6 +321,8 @@ NOTE 欄：
 
 ## 第 34 張：Semaphore (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Semaphore：記錄某種資源還有幾個可用的整數，只能透過兩個 atomic 操作存取：wait 與 signal。只有 1 個時稱為 binary semaphore (mutex lock)，多於 1 個稱為 counting semaphore。
@@ -327,6 +341,8 @@ NOTE 欄：
 - 依序說明亮起的程式行，重點寫在 NOTE 欄。
 
 ## 第 36 張：POSIX Semaphore
+
+動畫：合併為 1 步：五個 routine 的說明都只有一兩個詞，逐列停頓沒有內容可講。
 
 講稿：
 
@@ -393,6 +409,8 @@ NOTE 欄：
 
 ## 第 42 張：Precedence Graph
 
+動畫：依執行順序逐層畫出 statement，聽眾跟著看出哪些可以同時執行。
+
 講稿：
 
 - 結論：每條邊一個初始為 0 的 semaphore，例如 P6 執行 wait(f) 與 wait(d)。
@@ -458,12 +476,16 @@ NOTE 欄：
 
 ## 第 50 張：Monitor (TERM)
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：
 
 - Monitor：高階語言的結構，把 shared data 與操作它的 procedure 包在一起，類似 class。Monitor 保證同一時間只有一個 process 在 monitor 內 active。
 - 例子：Procedure 只能存取 monitor 內的變數與自己的參數。Concurrent Pascal、C#、Java 都有類似的設計。
 
 ## 第 51 張：Condition (monitor 內的等待)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 
@@ -510,6 +532,8 @@ NOTE 欄：
 - 先讓大家選，再按下一步公布答案：C。Monitor 的 signal 不會被記住；semaphore 的 signal 則一定把 value 加 1。
 
 ## 第 57 張：Atomic Transaction (TERM)
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：
 

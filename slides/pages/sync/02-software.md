@@ -150,6 +150,7 @@ layout: definition
 chapter: Ch 2 · Software Solutions
 term: Bakery Algorithm
 kind: n processes
+clicks: 1
 ---
 
 像麵包店抽號碼牌：進入 CS 前先拿一個號碼，號碼最小的先進入。號碼可能重複，相同時 process 編號 i 較小的先。

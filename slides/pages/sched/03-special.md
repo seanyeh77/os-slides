@@ -50,6 +50,7 @@ layout: definition
 chapter: Ch 3 · Special Scheduling Issues
 term: Memory Stall
 kind: TERM
+clicks: 1
 ---
 
 CPU 要的資料不在 cache 中 (cache miss)，必須到記憶體讀取，資料回來之前，這個 thread 無法執行下一個指令，core 只能空等。
@@ -121,6 +122,7 @@ layout: definition
 chapter: Ch 3 · Special Scheduling Issues
 term: Rate-Monotonic
 kind: RM
+clicks: 1
 ---
 
 Fixed-priority：period 越短，priority 越高，task 的 priority 固定不變。
@@ -158,6 +160,7 @@ layout: definition
 chapter: Ch 3 · Special Scheduling Issues
 term: Earliest-Deadline-First
 kind: EDF
+clicks: 1
 ---
 
 Dynamic-priority：目前 job 的 deadline 越早，priority 越高，因此同一個 task 的 priority 會隨 deadline 改變。
@@ -206,15 +209,19 @@ RM 依 period 給固定的 priority；EDF 每次依目前 job 的 deadline 重�
 ---
 layout: reference
 chapter: Ch 3 · Special Scheduling Issues
+clicks: 3
 ---
 
 # Operating System Examples
 
-| 系統 | 做法 | Priority 與 time quantum |
-| --- | --- | --- |
-| Solaris | Priority-based multilevel feedback queue，六種 class | Priority 越高，time slice 越小 |
-| Windows XP | Multilevel feedback queue，priority 0 到 31，同層 RR | Real-time class 以外 priority 會動態改變 |
-| Linux | Preemptive priority，只有 user mode 可被搶 | 數字越小越高，priority 越高則 quantum 越長 |
+<RevealTable
+  :head="['系統', '做法', 'Priority 與 time quantum']"
+  :rows="[
+    ['Solaris', 'Priority-based multilevel feedback queue，六種 class', 'Priority 越高，time slice 越小'],
+    ['Windows XP', 'Multilevel feedback queue，priority 0 到 31，同層 RR', 'Real-time class 以外 priority 會動態改變'],
+    ['Linux', 'Preemptive priority，只有 user mode 可被搶', '數字越小越高，priority 越高則 quantum 越長'],
+  ]"
+/>
 
 ---
 layout: compare

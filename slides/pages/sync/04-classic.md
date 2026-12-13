@@ -67,6 +67,7 @@ layout: definition
 chapter: Ch 4 · Classical Problems and Monitors
 term: Monitor
 kind: TERM
+clicks: 1
 ---
 
 高階語言的結構，把 shared data 與操作它的 procedure 包在一起，類似 class。Monitor 保證同一時間只有一個 process 在 monitor 內 active。
@@ -80,6 +81,7 @@ layout: definition
 chapter: Ch 4 · Classical Problems and Monitors
 term: Condition
 kind: monitor 內的等待
+clicks: 1
 ---
 
 宣告 `condition x;` 讓 process 在 monitor 內等待。`x.wait()` 暫停呼叫者；`x.signal()` 恰好恢復一個被暫停的 process，沒有人等待時沒有效果。
@@ -182,6 +184,7 @@ layout: definition
 chapter: Ch 4 · Classical Problems and Monitors
 term: Atomic Transaction
 kind: TERM
+clicks: 1
 ---
 
 執行單一邏輯功能的一組操作，要嗎全部完成 (commit)，要嗎完全不發生 (abort 後 roll back，復原所有修改)。

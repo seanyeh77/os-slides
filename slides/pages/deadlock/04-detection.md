@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 4 · Detection and Recovery
 term: Wait-for Graph
 kind: single instance
+clicks: 1
 ---
 
 每種資源只有 1 個 instance 時，把 Pi 指向 Rq、Rq 指向 Pj 合併成 Pi 指向 Pj，表示 Pi 在等 Pj。Wait-for graph 有 cycle 就有 deadlock。
@@ -59,12 +60,13 @@ clicks: 5
 ---
 layout: textbook
 chapter: Ch 4 · Detection and Recovery
-clicks: 5
+clicks: 2
 ---
 
 # Available (0, 0, 0) 時 P2 再要求 (0, 0, 1)
 
 <RevealTable
+  :groups="[1, 4]"
   :keep="3"
   :head="['Process', 'Allocation (A B C)', 'Request (A B C)', '結果']"
   :rows="[
@@ -78,7 +80,7 @@ clicks: 5
 
 ::note::
 
-<Note :notes="['P2 的 Request 由 (0, 0, 0) 變為 (0, 0, 1)，其餘不變。', '', '', '', '', 'P0 完成後 Work 只有 (0, 1, 0)，其他 process 都無法完成：P1、P2、P3、P4 deadlock。']" />
+<Note :notes="['P2 的 Request 由 (0, 0, 0) 變為 (0, 0, 1)，其餘不變。', '', 'P0 完成後 Work 只有 (0, 1, 0)，其他 process 都無法完成：P1、P2、P3、P4 deadlock。']" />
 
 ---
 layout: compare

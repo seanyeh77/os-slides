@@ -14,16 +14,20 @@ chapter: Ch 3 · Directory Structure
 ---
 layout: reference
 chapter: Ch 3 · Directory Structure
+clicks: 4
 ---
 
 # Partition、Volume 與 Directory
 
-| 名詞 | 意義 | 例子 |
-| --- | --- | --- |
-| Partition | 磁碟的一部分，也可以由多顆磁碟組成 | 一顆硬碟切成 C 槽與 D 槽 |
-| Raw partition | 沒有建立 file system 的 partition | UNIX 的 swap space、部分資料庫 |
-| Volume | 已建立 file system 的 partition | 格式化成 ext4 的 `/dev/sda1` |
-| Directory | 記錄 volume 中所有檔案資訊的結構 | 檔名、位置、大小 |
+<RevealTable
+  :head="['名詞', '意義', '例子']"
+  :rows="[
+    ['Partition', '磁碟的一部分，也可以由多顆磁碟組成', '一顆硬碟切成 C 槽與 D 槽'],
+    ['Raw partition', '沒有建立 file system 的 partition', 'UNIX 的 swap space、部分資料庫'],
+    ['Volume', '已建立 file system 的 partition', '格式化成 ext4 的 <code>/dev/sda1</code>'],
+    ['Directory', '記錄 volume 中所有檔案資訊的結構', '檔名、位置、大小'],
+  ]"
+/>
 
 ---
 layout: textbook
@@ -133,15 +137,19 @@ takeaway: 有 link 之後，刪除檔案就必須決定其他 link 怎麼處理�
 ---
 layout: reference
 chapter: Ch 3 · Directory Structure
+clicks: 3
 ---
 
 # 刪除有 Link 的檔案
 
-| 做法 | 結果 |
-| --- | --- |
-| 只刪除 link | 檔案不受影響，其他路徑照常使用 |
-| 刪除檔案，保留 link | Link 指向不存在的檔案，成為 dangling pointer |
-| 記錄 reference count | 每多一個 link 加 1，刪除時減 1，降為 0 才真正刪除檔案 |
+<RevealTable
+  :head="['做法', '結果']"
+  :rows="[
+    ['只刪除 link', '檔案不受影響，其他路徑照常使用'],
+    ['刪除檔案，保留 link', 'Link 指向不存在的檔案，成為 dangling pointer'],
+    ['記錄 reference count', '每多一個 link 加 1，刪除時減 1，降為 0 才真正刪除檔案'],
+  ]"
+/>
 
 ---
 layout: textbook
