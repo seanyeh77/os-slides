@@ -102,6 +102,7 @@ layout: definition
 chapter: Ch 2 · System Organization
 term: Interrupt Vector
 kind: TERM
+clicks: 1
 ---
 
 以 interrupt 編號為 index 的陣列，每一格存放該 interrupt 的處理程式位址。發生編號 i 的 interrupt 時，CPU 直接跳到第 i 格記錄的位址執行。

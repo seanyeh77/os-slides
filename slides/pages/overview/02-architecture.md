@@ -28,6 +28,7 @@ layout: definition
 chapter: Ch 2 · Computer-System Architecture
 term: Parallel System
 kind: TERM
+clicks: 1
 ---
 
 又稱 multiprocessor 或 tightly coupled system，有一顆以上的 CPU 或 core，通常透過 shared memory 溝通。目的是提高 throughput、比多台電腦省成本，以及提高 reliability。
@@ -70,6 +71,7 @@ layout: definition
 chapter: Ch 2 · Computer-System Architecture
 term: Multi-core Processor
 kind: TERM
+clicks: 1
 ---
 
 同一顆晶片（die）上有多個 core。晶片內的溝通比晶片之間快，一顆多核心晶片的耗電量也遠低於多顆單核心晶片。
@@ -131,6 +133,7 @@ layout: definition
 chapter: Ch 2 · Computer-System Architecture
 term: Distributed System
 kind: TERM
+clicks: 1
 ---
 
 又稱 loosely coupled system。每顆處理器有自己的 local memory，透過 I/O bus 或網路溝通，容易擴充到非常多的 node。目的是 resource sharing、load sharing 與 reliability。
@@ -174,17 +177,21 @@ rows:
 ---
 layout: reference
 chapter: Ch 2 · Computer-System Architecture
+clicks: 5
 ---
 
 # 由 Tightly 到 Loosely Coupled
 
-| 架構 | 處理器的位置 | 溝通方式 |
-| --- | --- | --- |
-| Single core | 一顆晶片上一個 core | 無 |
-| Multi-core | 一顆晶片上多個 core | 晶片內部 |
-| Multiprocessor | 一台電腦多顆晶片 | Shared memory 與 bus |
-| Cluster | 多台電腦，共用 storage | LAN 或高速 interconnect |
-| Distributed | 多台各自獨立的電腦 | 網路 |
+<RevealTable
+  :head="['架構', '處理器的位置', '溝通方式']"
+  :rows="[
+    ['Single core', '一顆晶片上一個 core', '無'],
+    ['Multi-core', '一顆晶片上多個 core', '晶片內部'],
+    ['Multiprocessor', '一台電腦多顆晶片', 'Shared memory 與 bus'],
+    ['Cluster', '多台電腦，共用 storage', 'LAN 或高速 interconnect'],
+    ['Distributed', '多台各自獨立的電腦', '網路'],
+  ]"
+/>
 
 ---
 layout: quiz

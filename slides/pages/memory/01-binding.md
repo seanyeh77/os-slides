@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 1 · Address Binding
 term: Address Binding
 kind: TERM
+clicks: 1
 ---
 
 把程式中的 symbolic address 轉成實際位址。Symbolic address 是用名字代表的位址，例如變數 data 或函式 print。
@@ -26,21 +27,26 @@ kind: TERM
 ---
 layout: reference
 chapter: Ch 1 · Address Binding
+clicks: 3
 ---
 
 # 三個 Binding 時間點
 
-| 時間點 | 編譯產生 | data 在記憶體中的位址 | 起始位置改變時 |
-| --- | --- | --- | --- |
-| Compile time | Absolute code，以 .BASE 0x1000 編譯 | 0x1018 | 重新編譯 |
-| Load time | Relocatable code，寫成起始位址加 0x18 | 載入到 0x2000 後為 0x2018 | 重新載入 |
-| Execution time | Logical address 0x18 | 每次存取時由 MMU 轉換 | 不必做任何事 |
+<RevealTable
+  :head="['時間點', '編譯產生', 'data 在記憶體中的位址', '起始位置改變時']"
+  :rows="[
+    ['Compile time', 'Absolute code，以 .BASE 0x1000 編譯', '0x1018', '重新編譯'],
+    ['Load time', 'Relocatable code，寫成起始位址加 0x18', '載入到 0x2000 後為 0x2018', '重新載入'],
+    ['Execution time', 'Logical address 0x18', '每次存取時由 MMU 轉換', '不必做任何事'],
+  ]"
+/>
 
 ---
 layout: definition
 chapter: Ch 1 · Address Binding
 term: MMU
 kind: TERM
+clicks: 1
 ---
 
 Memory-management unit，把 logical address 對應到 physical address 的硬體。最簡單的做法是 relocation register：user process 產生的每個位址，送到記憶體前都加上 relocation register 的值。

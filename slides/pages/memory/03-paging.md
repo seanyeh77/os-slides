@@ -92,23 +92,29 @@ $5 \times 1024 + 20 = 5140$
 ---
 layout: reference
 chapter: Ch 3 · Paging
+clicks: 5
 ---
 
 # 32 bit Logical 與 36 bit Physical Address
 
-| 項目 | 計算 | 結果 |
-| --- | --- | --- |
-| Page offset | Page size 4 KB = 2¹² B | 12 bit |
-| Page number | 32 − 12 | 20 bit，2²⁰ 個 page table entry |
-| 程式最大記憶體 | 2³² B | 4 GB |
-| 實體記憶體 | 2³⁶ B | 64 GB |
-| Frame number | 36 − 12 | 24 bit，2²⁴ 個 frame |
+<RevealTable
+  :head="['項目', '計算', '結果']"
+  :rows="[
+    ['Page offset', 'Page size 4 KB = 2¹² B', '12 bit'],
+    ['Page number', '32 − 12', '20 bit，2²⁰ 個 page table entry'],
+    ['程式最大記憶體', '2³² B', '4 GB'],
+    ['實體記憶體', '2³⁶ B', '64 GB'],
+    ['Frame number', '36 − 12', '24 bit，2²⁴ 個 frame'],
+  ]"
+  :keep="2"
+/>
 
 ---
 layout: definition
 chapter: Ch 3 · Paging
 term: TLB
 kind: TERM
+clicks: 1
 ---
 
 Translation look-aside buffer，page table 的 cache，用 associative memory 實作，所有 entry 同時比對 page number。Page table 放在記憶體中時，每次存取要讀 2 次記憶體，TLB hit 時只要 1 次。
@@ -120,15 +126,21 @@ TLB 由所有 process 共用，context switch 後要 flush，或在 entry 加上
 ---
 layout: reference
 chapter: Ch 3 · Paging
+clicks: 3
 ---
 
 # Effective Memory-Access Time
 
-| TLB hit ratio（%） | 計算 | EMAT（ns） |
-| ---: | --- | ---: |
-| 70 | 0.70 × (20 + 100) + 0.30 × (20 + 100 + 100) | 150 |
-| 98 | 0.98 × (20 + 100) + 0.02 × (20 + 100 + 100) | 122 |
-| 不用 TLB | 100 + 100 | 200 |
+<RevealTable
+  :head="['TLB hit ratio（%）', '計算', 'EMAT（ns）']"
+  :rows="[
+    ['70', '0.70 × (20 + 100) + 0.30 × (20 + 100 + 100)', '150'],
+    ['98', '0.98 × (20 + 100) + 0.02 × (20 + 100 + 100)', '122'],
+    ['不用 TLB', '100 + 100', '200'],
+  ]"
+  :keep="2"
+  :num="[0, 2]"
+/>
 
 TLB 搜尋 20 ns、記憶體存取 100 ns。TLB miss 時多讀一次記憶體中的 page table。
 
@@ -137,6 +149,7 @@ layout: definition
 chapter: Ch 3 · Paging
 term: Valid-Invalid Bit
 kind: TERM
+clicks: 1
 ---
 
 Page table 每個 entry 附帶的 protection bit。Valid 表示這個 page 在 process 的 logical address space 內，invalid 表示不在，存取時 trap。另外可以有 read、write、execute 權限。
@@ -150,6 +163,7 @@ layout: definition
 chapter: Ch 3 · Paging
 term: Shared Page
 kind: TERM
+clicks: 1
 ---
 
 多個 process 的 page table 把各自的 page 對應到同一個 frame，實體記憶體中只需要一份。共用的程式碼必須是 reentrant code，也就是執行過程中不會被修改。

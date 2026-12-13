@@ -16,6 +16,7 @@ layout: definition
 chapter: Ch 4 · Interprocess Communication
 term: Cooperating Process
 kind: TERM
+clicks: 1
 ---
 
 會影響其他 process，或被其他 process 影響的 process，不會互相影響的則是 independent process。合作的目的是 information sharing、computation speedup、convenience 與 modularity。
@@ -95,14 +96,18 @@ rows:
 ---
 layout: reference
 chapter: Ch 4 · Interprocess Communication
+clicks: 2
 ---
 
 # Blocking 與 Non-blocking
 
-| 操作 | Blocking | Non-blocking |
-| --- | --- | --- |
-| Send | Sender 卡住，直到 message 被收到 | 送出後立即繼續執行 |
-| Receive | 卡住，直到有 message 可以拿 | 拿到一則 message，或拿到 null |
+<RevealTable
+  :head="['操作', 'Blocking', 'Non-blocking']"
+  :rows="[
+    ['Send', 'Sender 卡住，直到 message 被收到', '送出後立即繼續執行'],
+    ['Receive', '卡住，直到有 message 可以拿', '拿到一則 message，或拿到 null'],
+  ]"
+/>
 
 Buffer 的容量為 zero 時 sender 必須等 receiver，bounded 時 buffer 滿了才卡住，unbounded 時永遠不會卡住。
 
@@ -111,6 +116,7 @@ layout: definition
 chapter: Ch 4 · Interprocess Communication
 term: Socket
 kind: TERM
+clicks: 1
 ---
 
 一個網路連線的端點，由 IP address 與 port number 組成。溝通發生在一對 socket 之間，只交換沒有結構的 byte stream，資料由應用程式自己解析。
@@ -122,24 +128,29 @@ kind: TERM
 ---
 layout: reference
 chapter: Ch 4 · Interprocess Communication
+clicks: 6
 ---
 
 # Server 與 Client 的呼叫順序
 
-| 順序 | Server | Client |
-| --- | --- | --- |
-| 1 | `socket()` | `socket()` |
-| 2 | `bind()` 到 well-known port，例如 80 | 系統自動分配 port |
-| 3 | `listen()` | 無 |
-| 4 | `accept()` | `connect()` |
-| 5 | `read()` 收請求，`write()` 回應 | `write()` 送請求，`read()` 收回應 |
-| 6 | `close()` | `close()` |
+<RevealTable
+  :head="['順序', 'Server', 'Client']"
+  :rows="[
+    ['1', '<code>socket()</code>', '<code>socket()</code>'],
+    ['2', '<code>bind()</code> 到 well-known port，例如 80', '系統自動分配 port'],
+    ['3', '<code>listen()</code>', '無'],
+    ['4', '<code>accept()</code>', '<code>connect()</code>'],
+    ['5', '<code>read()</code> 收請求，<code>write()</code> 回應', '<code>write()</code> 送請求，<code>read()</code> 收回應'],
+    ['6', '<code>close()</code>', '<code>close()</code>'],
+  ]"
+/>
 
 ---
 layout: definition
 chapter: Ch 4 · Interprocess Communication
 term: RPC
 kind: TERM
+clicks: 1
 ---
 
 Remote procedure call。程式像呼叫一般 function 一樣，呼叫位於其他機器的 procedure，參數與回傳值透過 message 傳遞。兩端各有一個代理程式 stub，負責打包、傳送與解包。
@@ -175,15 +186,19 @@ items:
 ---
 layout: reference
 chapter: Ch 4 · Interprocess Communication
+clicks: 3
 ---
 
 # RPC 的三個問題
 
-| 問題 | 例子 | 解法 |
-| --- | --- | --- |
-| Data representation | Little endian 送出的整數 1，big endian 讀成 16777216 | 轉成中立格式 XDR |
-| Address space | Pointer 送到 server 後指向不相干的資料 | 不傳 pointer，或複製指到的資料 |
-| Communication | Message 遺失或重複，扣款被扣兩次 | At most once 用 timestamp 濾掉重複，exactly once 再加上 ACK 與重送 |
+<RevealTable
+  :head="['問題', '例子', '解法']"
+  :rows="[
+    ['Data representation', 'Little endian 送出的整數 1，big endian 讀成 16777216', '轉成中立格式 XDR'],
+    ['Address space', 'Pointer 送到 server 後指向不相干的資料', '不傳 pointer，或複製指到的資料'],
+    ['Communication', 'Message 遺失或重複，扣款被扣兩次', 'At most once 用 timestamp 濾掉重複，exactly once 再加上 ACK 與重送'],
+  ]"
+/>
 
 ---
 layout: compare

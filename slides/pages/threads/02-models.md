@@ -31,6 +31,7 @@ layout: definition
 chapter: Ch 2 · Multithreading Models
 term: Kernel Thread
 kind: TERM
+clicks: 1
 ---
 
 屬於 kernel 本身的 thread，沒有 user space 的程式碼，只在 kernel mode 執行背景工作。和 kernel-level thread 不同：後者屬於 user process，只是由 kernel 排程。
@@ -85,17 +86,21 @@ takeaway: 三種 model 的差別在於 user thread 對應到幾個 kernel 能排
 ---
 layout: reference
 chapter: Ch 2 · Multithreading Models
+clicks: 5
 ---
 
 # 三種 Model 的比較
 
-| 項目 | Many-to-one | One-to-one | Many-to-many |
-| --- | --- | --- | --- |
-| 一個 thread block | 整個 process block | 其他 thread 繼續 | 其他 thread 繼續 |
-| 在多核心上平行 | 不行 | 可以 | 可以 |
-| 建立 thread 的成本 | 低 | 高，每次都要建 kernel thread | 低 |
-| User thread 數量 | 不限 | 受 kernel thread 上限限制 | 不限 |
-| 例子 | Green threads | Linux、Windows | Go 的 goroutine |
+<RevealTable
+  :head="['項目', 'Many-to-one', 'One-to-one', 'Many-to-many']"
+  :rows="[
+    ['一個 thread block', '整個 process block', '其他 thread 繼續', '其他 thread 繼續'],
+    ['在多核心上平行', '不行', '可以', '可以'],
+    ['建立 thread 的成本', '低', '高，每次都要建 kernel thread', '低'],
+    ['User thread 數量', '不限', '受 kernel thread 上限限制', '不限'],
+    ['例子', 'Green threads', 'Linux、Windows', 'Go 的 goroutine'],
+  ]"
+/>
 
 ---
 layout: quiz

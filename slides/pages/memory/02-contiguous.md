@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 2 · Swapping and Allocation
 term: Swapping
 kind: TERM
+clicks: 1
 ---
 
 把 process 換出到 backing store，之後再搬回記憶體繼續執行，由 medium-term scheduler 使用。Backing store 是磁碟上一塊獨立於 file system 的空間。
@@ -77,16 +78,21 @@ items:
 ---
 layout: reference
 chapter: Ch 2 · Swapping and Allocation
+clicks: 4
 ---
 
 # 三種策略的配置結果
 
-| 請求（KB） | First-fit | Best-fit | Worst-fit |
-| ---: | --- | --- | --- |
-| 212 | 500 的 hole，剩 288 | 300 的 hole，剩 88 | 600 的 hole，剩 388 |
-| 417 | 600 的 hole，剩 183 | 500 的 hole，剩 83 | 500 的 hole，剩 83 |
-| 112 | 288 的 hole，剩 176 | 200 的 hole，剩 88 | 388 的 hole，剩 276 |
-| 426 | 沒有夠大的 hole | 600 的 hole，剩 174 | 沒有夠大的 hole |
+<RevealTable
+  :head="['請求（KB）', 'First-fit', 'Best-fit', 'Worst-fit']"
+  :rows="[
+    ['212', '500 的 hole，剩 288', '300 的 hole，剩 88', '600 的 hole，剩 388'],
+    ['417', '600 的 hole，剩 183', '500 的 hole，剩 83', '500 的 hole，剩 83'],
+    ['112', '288 的 hole，剩 176', '200 的 hole，剩 88', '388 的 hole，剩 276'],
+    ['426', '沒有夠大的 hole', '600 的 hole，剩 174', '沒有夠大的 hole'],
+  ]"
+  :num="[0]"
+/>
 
 Hole 由低位址到高位址為 100、500、200、300、600 KB，表中的數字單位都是 KB。只有 best-fit 能滿足所有請求。
 

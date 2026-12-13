@@ -12,34 +12,43 @@ chapter: Ch 2 · Process Scheduling
 ---
 layout: reference
 chapter: Ch 2 · Process Scheduling
+clicks: 3
 ---
 
 # Scheduling Queues
 
-| Queue | 對應的 state | 內容 |
-| --- | --- | --- |
-| Job queue | New | 系統中所有的 process |
-| Ready queue | Ready | 在記憶體中、準備好等待執行的 process |
-| Device queue | Waiting | 等待某個 I/O 裝置的 process，每個裝置各一個 |
+<RevealTable
+  :head="['Queue', '對應的 state', '內容']"
+  :rows="[
+    ['Job queue', 'New', '系統中所有的 process'],
+    ['Ready queue', 'Ready', '在記憶體中、準備好等待執行的 process'],
+    ['Device queue', 'Waiting', '等待某個 I/O 裝置的 process，每個裝置各一個'],
+  ]"
+/>
 
 ---
 layout: reference
 chapter: Ch 2 · Process Scheduling
+clicks: 3
 ---
 
 # 三種 Scheduler
 
-| Scheduler | 又稱 | 負責 | 執行頻率 |
-| --- | --- | --- | --- |
-| Long-term | Job scheduler | 選擇哪些 process 載入記憶體，從 new 到 ready | 低，每幾分鐘一次 |
-| Short-term | CPU scheduler | 選擇下一個執行的 process，從 ready 到 running | 高，每 100 ms 一次 |
-| Medium-term | 無 | 選擇哪些 process swap out 或 swap in | 需要釋放記憶體時 |
+<RevealTable
+  :head="['Scheduler', '又稱', '負責', '執行頻率']"
+  :rows="[
+    ['Long-term', 'Job scheduler', '選擇哪些 process 載入記憶體，從 new 到 ready', '低，每幾分鐘一次'],
+    ['Short-term', 'CPU scheduler', '選擇下一個執行的 process，從 ready 到 running', '高，每 100 ms 一次'],
+    ['Medium-term', '無', '選擇哪些 process swap out 或 swap in', '需要釋放記憶體時'],
+  ]"
+/>
 
 ---
 layout: definition
 chapter: Ch 2 · Process Scheduling
 term: Degree of Multiprogramming
 kind: TERM
+clicks: 1
 ---
 
 同時放在記憶體中的 process 數量，由 long-term scheduler 控制。Long-term scheduler 要挑選 CPU-bound 與 I/O-bound process 的組合：全是 I/O-bound 時 ready queue 幾乎是空的，全是 CPU-bound 時 device queue 幾乎是空的。

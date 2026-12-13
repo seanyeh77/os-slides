@@ -25,6 +25,7 @@ layout: definition
 chapter: Ch 4 · Hardware Protection
 term: Dual-Mode Operation
 kind: TERM
+clicks: 1
 ---
 
 硬體至少提供兩種執行模式：user mode 代表使用者執行，kernel mode（又稱 monitor mode）代表作業系統執行。硬體用一個 mode bit 記錄目前的模式，kernel 為 0，user 為 1。
@@ -38,6 +39,7 @@ layout: definition
 chapter: Ch 4 · Hardware Protection
 term: Privileged Instruction
 kind: TERM
+clicks: 1
 ---
 
 只能在 kernel mode 執行的指令。User mode 下執行會被 CPU 擋下並 trap 到作業系統，user program 需要時必須透過 system call 請作業系統代為執行。
@@ -123,6 +125,7 @@ layout: definition
 chapter: Ch 4 · Hardware Protection
 term: CPU Protection
 kind: TERM
+clicks: 1
 ---
 
 防止 user program 一直不交回 CPU，例如陷入無窮迴圈。硬體提供 timer，每個 clock tick 減 1，減到 0 時發出 interrupt，作業系統就取回控制權。

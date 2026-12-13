@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 1 · Demand Paging
 term: Virtual Memory
 kind: TERM
+clicks: 1
 ---
 
 把使用者的 logical memory 與 physical memory 分開，程式不必全部放在記憶體中就能執行，logical address space 可以遠大於實體記憶體。
@@ -28,6 +29,7 @@ layout: definition
 chapter: Ch 1 · Demand Paging
 term: Demand Paging
 kind: TERM
+clicks: 1
 ---
 
 Page 只在被參照時才搬進記憶體，而不是整個 process 一次搬進來，需要的 I/O 與記憶體都較少。Process 啟動時一個 page 都不載入，稱為 pure demand paging。

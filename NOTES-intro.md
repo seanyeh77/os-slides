@@ -16,9 +16,13 @@
 
 ## 第 4 張　Computer System 的四個組成
 
+動畫：由 user 往下到 hardware 逐層介紹。
+
 講稿：逐列說明：User、Application、Operating system、Hardware。
 
 ## 第 5 張　Operating System
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：一套常駐的軟體，向下控制硬體，向上把硬體抽象化，提供給應用程式使用。應用程式透過作業系統提供的 API 使用硬體資源。例子：程式呼叫 read() 讀檔，不必知道檔案在哪一顆磁碟的哪個 sector。
 
@@ -27,6 +31,8 @@
 講稿：逐項點開說明：Resource Allocator，管理並分配 CPU、記憶體、I/O 等資源，確保效率與公平。Control Program，控制使用者程式與 I/O 裝置的執行，避免錯誤或不當的使用。Kernel，電腦上唯一一直在執行的程式，其他都是 system program 或 application program。
 
 ## 第 7 張　Kernel
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：作業系統的核心程式，擁有存取所有硬體的權限，從開機到關機都常駐在記憶體中。它不是一個獨立執行的 process：process 呼叫 system call 或發生 interrupt 時，CPU 才切到 kernel mode 執行 kernel 的程式碼。例子：程式呼叫 read() 時，CPU 切到 kernel mode 執行 kernel 的讀檔程式，完成後再回到程式。
 
@@ -73,6 +79,8 @@ Note：
 
 ## 第 16 張　Interrupt Vector
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：以 interrupt 編號為 index 的陣列，每一格存放該 interrupt 的處理程式位址。發生編號 i 的 interrupt 時，CPU 直接跳到第 i 格記錄的位址執行。例子：鍵盤的 interrupt 編號為 1 時，CPU 讀出第 1 格的位址，跳到鍵盤的 interrupt service routine。
 
 ## 第 17 張　Interrupt 的共同機制
@@ -105,13 +113,19 @@ Note：
 
 ## 第 23 張　Magnetic Disk 的存取時間
 
+動畫：先講 transfer time，再講 positioning time 與它的兩個組成，逐步建立公式。
+
 講稿：逐列說明：Transfer time、Positioning time、Seek time、Rotational latency。
 
 ## 第 24 張　Caching
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：把正在使用的資料暫時從較慢的儲存裝置複製到較快的裝置。需要資料時先檢查 cache，在裡面就直接使用，不在就先複製到 cache 再使用。例子：CPU 讀變數 x 時先找 cache，找不到才到 main memory 讀，並把 x 留在 cache 中供下次使用。
 
 ## 第 25 張　Coherency 與 Consistency
+
+動畫：由單一 task 到分散式系統逐步變難，逐列出現呈現難度遞增。
 
 講稿：逐列說明：Single task、Multi-task、Distributed system。同一份資料可能同時出現在 disk、main memory、cache 與 register，修改其中一份後，其他副本就不一致。
 
@@ -129,9 +143,13 @@ Note：
 
 ## 第 29 張　Dual-Mode Operation
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：硬體至少提供兩種執行模式：user mode 代表使用者執行，kernel mode（又稱 monitor mode）代表作業系統執行。硬體用一個 mode bit 記錄目前的模式，kernel 為 0，user 為 1。例子：Process 呼叫 system call 時 trap 進入 kernel mode，mode bit 由 1 變 0，執行完返回前再設回 1。
 
 ## 第 30 張　Privileged Instruction
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：只能在 kernel mode 執行的指令。User mode 下執行會被 CPU 擋下並 trap 到作業系統，user program 需要時必須透過 system call 請作業系統代為執行。例子：I/O 指令、載入 timer、載入 base 與 limit register。
 
@@ -154,6 +172,8 @@ Note：
 講稿：步驟 1，CPU 產生的位址先比對 base，再比對 base + limit。以 base = 300040、limit = 120900 為例，合法範圍是 300040 到 420939。步驟 2，位址 300040 等於 base，兩個比較都通過，送到記憶體。步驟 3，位址 420940 等於 base + limit，第二個比較不通過，trap 到作業系統。結論：User mode 產生的每一個位址都要通過兩個比較，任一個失敗就 trap 到作業系統。
 
 ## 第 34 張　CPU Protection
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：防止 user program 一直不交回 CPU，例如陷入無窮迴圈。硬體提供 timer，每個 clock tick 減 1，減到 0 時發出 interrupt，作業系統就取回控制權。例子：Time-sharing 用 timer 讓每個程式只執行一小段時間。載入 timer 是 privileged instruction。
 

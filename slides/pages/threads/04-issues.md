@@ -65,6 +65,7 @@ layout: definition
 chapter: Ch 4 · Threading Issues
 term: Thread Pool
 kind: TERM
+clicks: 1
 ---
 
 Process 啟動時先建立一組 thread 放在 pool 中等待，request 進來時從 pool 拿一個 thread 處理，完成後放回 pool。用現有的 thread 比新建快，也能限制 thread 的總數。
@@ -78,6 +79,7 @@ layout: definition
 chapter: Ch 4 · Threading Issues
 term: Thread-Specific Data
 kind: TERM
+clicks: 1
 ---
 
 同一個 process 的 thread 共用資料，有時每個 thread 卻需要自己的一份。使用 thread pool 等無法控制 thread 建立過程的情況特別需要。
@@ -91,6 +93,7 @@ layout: definition
 chapter: Ch 4 · Threading Issues
 term: Scheduler Activation
 kind: TERM
+clicks: 1
 ---
 
 Many-to-many model 需要 kernel 與 thread library 溝通，維持分配給應用程式的 kernel thread 數量。Kernel 透過 upcall 通知 thread library，例如某個 thread 即將 block。

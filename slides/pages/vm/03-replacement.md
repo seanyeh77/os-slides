@@ -36,6 +36,7 @@ layout: definition
 chapter: Ch 3 · Page Replacement
 term: Dirty Bit
 kind: TERM
+clicks: 1
 ---
 
 又稱 modify bit，page 被寫入時硬體把它設為 1。只有被修改過的 victim 才需要寫回磁碟，沒修改過的直接覆蓋，少一次 I/O。
@@ -65,15 +66,21 @@ items:
 ---
 layout: reference
 chapter: Ch 3 · Page Replacement
+clicks: 2
 ---
 
 # 不同 Frame 數的 Page Fault 次數
 
-| 演算法 | 1 frame（次） | 2 frames（次） | 3 frames（次） | 4 frames（次） | 5 frames（次） |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| FIFO | 12 | 12 | 9 | 10 | 5 |
-| Optimal | 12 | 9 | 7 | 6 | 5 |
-| LRU | 12 | 12 | 10 | 8 | 5 |
+<RevealTable
+  :groups="[1, 2]"
+  :head="['演算法', '1 frame（次）', '2 frames（次）', '3 frames（次）', '4 frames（次）', '5 frames（次）']"
+  :rows="[
+    ['FIFO', '12', '12', '9', '10', '5'],
+    ['Optimal', '12', '9', '7', '6', '5'],
+    ['LRU', '12', '12', '10', '8', '5'],
+  ]"
+  :num="[1, 2, 3, 4, 5]"
+/>
 
 Reference string 為 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5，共 12 次存取。
 
@@ -91,6 +98,7 @@ layout: definition
 chapter: Ch 3 · Page Replacement
 term: Stack Algorithm
 kind: TERM
+clicks: 1
 ---
 
 n 個 frame 時記憶體中的 page 集合，永遠是 n + 1 個 frame 時的子集合。小的那組沒有 page fault 時，大的那組一定也沒有，所以不會有 Belady's anomaly。
@@ -137,6 +145,7 @@ layout: definition
 chapter: Ch 3 · Page Replacement
 term: Reference Bit
 kind: TERM
+clicks: 1
 ---
 
 Page 被參照時硬體把它設為 1，作業系統定期清為 0。很少系統提供實作真正 LRU 的硬體，多數只有這一個 bit，它只能告訴我們最近有沒有被用過。

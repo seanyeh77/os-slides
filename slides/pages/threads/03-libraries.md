@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 3 · Thread Libraries
 term: Pthreads
 kind: TERM
+clicks: 1
 ---
 
 POSIX 標準定義的 thread 介面的實作，讓程式可以在 Unix-like 系統之間移植。早期各硬體廠商各自實作 thread，POSIX 統一了介面。
@@ -26,16 +27,20 @@ POSIX 標準定義的 thread 介面的實作，讓程式可以在 Unix-like 系�
 ---
 layout: reference
 chapter: Ch 3 · Thread Libraries
+clicks: 4
 ---
 
 # pthread_create 的四個參數
 
-| 參數 | 意義 |
-| --- | --- |
-| `thread` | 新 thread 的識別碼 |
-| `attr` | Thread 的屬性，`NULL` 代表使用預設值 |
-| `routine` | Thread 建立後要執行的 function |
-| `arg` | 傳給 routine 的一個參數 |
+<RevealTable
+  :head="['參數', '意義']"
+  :rows="[
+    ['<code>thread</code>', '新 thread 的識別碼'],
+    ['<code>attr</code>', 'Thread 的屬性，<code>NULL</code> 代表使用預設值'],
+    ['<code>routine</code>', 'Thread 建立後要執行的 function'],
+    ['<code>arg</code>', '傳給 routine 的一個參數'],
+  ]"
+/>
 
 ---
 layout: textbook
@@ -107,11 +112,15 @@ rows:
 ---
 layout: reference
 chapter: Ch 3 · Thread Libraries
+clicks: 2
 ---
 
 # Java 與 Windows 的 Thread
 
-| 系統 | 做法 |
-| --- | --- |
-| Java | 繼承 Thread class 或實作 Runnable interface，底層使用 host 的 thread library |
-| Windows XP | One-to-one，每個 thread 有自己的 user stack 與 kernel stack，另外提供 fiber library 做 many-to-many |
+<RevealTable
+  :head="['系統', '做法']"
+  :rows="[
+    ['Java', '繼承 Thread class 或實作 Runnable interface，底層使用 host 的 thread library'],
+    ['Windows XP', 'One-to-one，每個 thread 有自己的 user stack 與 kernel stack，另外提供 fiber library 做 many-to-many'],
+  ]"
+/>

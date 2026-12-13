@@ -16,9 +16,13 @@
 
 ## 第 4 張　Mainframe
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：最早期的電腦，I/O 裝置非常慢，例如讀卡機、印表機、磁帶機。作業系統依序演進為 batch、multi-programming、time-sharing，每一階段都在解決上一階段的問題。例子：Mainframe 到今天仍用於需要高可靠度與安全性的領域，例如銀行與醫院的大量資料處理。
 
 ## 第 5 張　Job
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：使用者交給電腦執行的一個工作。Batch 時代的 job 由程式、資料與 control card 組成。例子：一疊打孔卡：前幾張是程式，接著是資料，control card 告訴系統要如何執行。
 
@@ -28,9 +32,13 @@
 
 ## 第 7 張　Batch System 的缺點
 
+動畫：三個缺點各自獨立，逐列講原因。
+
 講稿：逐列說明：一次只執行一個 job、使用者無法與 job 互動、CPU 經常閒置。
 
 ## 第 8 張　Multi-programming
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：同時把多個 job 放在 main memory 中。執行中的 job 等待 I/O 時，CPU 切換去執行另一個 job，讓 I/O 與計算重疊。例子：Job A 讀檔時，CPU 改執行 job B，CPU 與 I/O 裝置的使用率都提高。
 
@@ -44,13 +52,19 @@
 
 ## 第 11 張　Spooling
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：Simultaneous Peripheral Operation On-Line。I/O 不需要 CPU 介入，資料先暫存在磁碟，I/O 完成時才通知 CPU。例子：印表機很慢，要列印的資料先寫到磁碟，印表機依序取出列印，CPU 不必等待。
 
 ## 第 12 張　Time-sharing
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：又稱 multi-tasking。CPU 在多個 job 之間非常頻繁地切換，使用者可以直接與執行中的程式互動，多位使用者也能同時共用一台電腦。例子：使用者輸入指令後在 1 秒內看到結果，這段時間稱為 response time。
 
 ## 第 13 張　Time-sharing 切換 Job 的時機
+
+動畫：前兩個時機和 multi-programming 相同，第三列是 time-sharing 新增的，逐列出現才凸顯它。
 
 講稿：逐列說明：Job 執行結束、Job 等待 I/O、Job 已執行一小段時間。
 
@@ -59,6 +73,8 @@
 講稿：逐項點開說明：Virtual Memory，讓 job 在記憶體與磁碟之間 swap in 與 swap out，維持合理的 response time。File System 與 Disk Management，管理多位使用者的檔案與磁碟空間。Synchronization 與 Deadlock，多個程式並行執行，需要協調共用的資料與資源。
 
 ## 第 15 張　三個階段的比較
+
+動畫：逐項比較三個階段，每列講完一個面向再看下一個。
 
 講稿：逐列說明：System model、目的、作業系統功能。
 
@@ -76,6 +92,8 @@
 
 ## 第 19 張　Parallel System
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：又稱 multiprocessor 或 tightly coupled system，有一顆以上的 CPU 或 core，通常透過 shared memory 溝通。目的是提高 throughput、比多台電腦省成本，以及提高 reliability。例子：一台伺服器插兩顆各 32 core 的 CPU，共用同一組記憶體。
 
 ## 第 20 張　Tightly Coupled 與 Loosely Coupled
@@ -88,6 +106,8 @@
 
 ## 第 22 張　Multi-core Processor
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：同一顆晶片（die）上有多個 core。晶片內的溝通比晶片之間快，一顆多核心晶片的耗電量也遠低於多顆單核心晶片。例子：Blade server 的機箱插著多張處理器板，每張 blade 各自開機、執行自己的作業系統。
 
 ## 第 23 張　UMA 與 NUMA
@@ -95,6 +115,8 @@
 講稿：步驟 1，UMA：所有 CPU 透過同一條 system bus 共用一塊記憶體，最常見於 SMP。步驟 2，NUMA：每個 SMP node 有自己的 local memory，存取另一個 node 的記憶體要經過 interconnect。結論：UMA 存取任何記憶體的時間都相同，NUMA 存取別的 node 的記憶體要經過連結，比較慢。
 
 ## 第 24 張　Distributed System
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：又稱 loosely coupled system。每顆處理器有自己的 local memory，透過 I/O bus 或網路溝通，容易擴充到非常多的 node。目的是 resource sharing、load sharing 與 reliability。例子：Internet 上的服務由許多各自獨立的電腦一起提供。
 
@@ -108,6 +130,8 @@
 
 ## 第 27 張　由 Tightly 到 Loosely Coupled
 
+動畫：由上到下耦合程度遞減，逐列出現讓聽眾跟著從 tightly 走到 loosely。
+
 講稿：逐列說明：Single core、Multi-core、Multiprocessor、Cluster、Distributed。
 
 ## 第 28 張　Q2．每顆處理器有自己的記憶體、透過網路傳訊息，屬於哪一種系統？
@@ -119,6 +143,8 @@
 講稿：這一章依序介紹 Real-time System、Multimedia System、Handheld 與 Embedded System。
 
 ## 第 30 張　Real-time System
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：有明確且固定的時間限制，必須保證在期限內回應。常用於專用的控制裝置，例如科學實驗、醫療影像、工業控制。例子：汽車的安全氣囊必須在碰撞後的固定時間內展開，晚了就沒有用。
 

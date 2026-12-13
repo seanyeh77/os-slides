@@ -24,9 +24,13 @@
 
 ## 第 6 張　Multithreading 的四個好處
 
+動畫：四個好處逐一說明。
+
 講稿：逐列說明：Responsiveness、Resource sharing、Multiprocessor、Economy。
 
 ## 第 7 張　建立 Process 與 Thread 的時間
+
+動畫：合併為 1 步：四列都是同一個除法代入不同數字，speedup 一起出現，重點是看出都快很多倍。
 
 講稿：逐列說明：AMD 2.4 GHz Opteron、IBM 1.5 GHz POWER4、Intel 2.4 GHz Xeon、Intel 1.4 GHz Itanium2。建立同樣數量的 process 與 thread 所需的時間，資料來自原講義。
 
@@ -35,6 +39,8 @@
 講稿：這張的結論是：Thread 切換不必切換 Address Space。同一個 process 的 thread 共用 page table，只要換 register set 與 stack，TLB 也不必清空。
 
 ## 第 9 張　Multicore Programming 的挑戰
+
+動畫：五個挑戰逐一說明。
 
 講稿：逐列說明：Dividing activities、Balance、Data splitting、Data dependency、Testing and debugging。
 
@@ -52,6 +58,8 @@
 
 ## 第 13 張　Kernel Thread
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：屬於 kernel 本身的 thread，沒有 user space 的程式碼，只在 kernel mode 執行背景工作。和 kernel-level thread 不同：後者屬於 user process，只是由 kernel 排程。例子：Linux 的 kswapd 負責把 page 換出到磁碟。課本的 multithreading model 圖中，kernel thread 指的是 kernel 能排程的單位。
 
 ## 第 14 張　三種 Multithreading Model
@@ -59,6 +67,8 @@
 講稿：步驟 1，Many-to-one：三個 user thread 共用一個 kernel thread，一個 block 全部停下，也無法平行執行。步驟 2，One-to-one：每個 user thread 對應一個 kernel thread，可以平行執行，代價是每次都要建 kernel thread。步驟 3，Many-to-many：三個 user thread 多工對應到兩個 kernel thread，可以平行，user thread 數量也不受限制。結論：三種 model 的差別在於 user thread 對應到幾個 kernel 能排程的單位。
 
 ## 第 15 張　三種 Model 的比較
+
+動畫：三種 model 逐個面向比較。
 
 講稿：逐列說明：一個 thread block、在多核心上平行、建立 thread 的成本、User thread 數量、例子。
 
@@ -72,9 +82,13 @@
 
 ## 第 18 張　Pthreads
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：POSIX 標準定義的 thread 介面的實作，讓程式可以在 Unix-like 系統之間移植。早期各硬體廠商各自實作 thread，POSIX 統一了介面。例子：用 gcc hello.c -o hello -pthread 編譯，連結 pthread library。
 
 ## 第 19 張　pthread_create 的四個參數
+
+動畫：依參數順序逐一說明。
 
 講稿：逐列說明：thread、attr、routine、arg。
 
@@ -101,6 +115,8 @@ Note：
 
 ## 第 24 張　Java 與 Windows 的 Thread
 
+動畫：Java 與 Windows 逐一說明。
+
 講稿：逐列說明：Java、Windows XP。
 
 ## 第 25 張　Threading Issues（章節頁）
@@ -121,13 +137,19 @@ Note：
 
 ## 第 29 張　Thread Pool
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：Process 啟動時先建立一組 thread 放在 pool 中等待，request 進來時從 pool 拿一個 thread 處理，完成後放回 pool。用現有的 thread 比新建快，也能限制 thread 的總數。例子：Web server 的 pool 有 8 個 thread，同時湧入 1,000 個 request 時，最多只用 8 個 thread，其他 request 在 queue 中等待。
 
 ## 第 30 張　Thread-Specific Data
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：同一個 process 的 thread 共用資料，有時每個 thread 卻需要自己的一份。使用 thread pool 等無法控制 thread 建立過程的情況特別需要。例子：Transaction-processing system 中，每筆 transaction 的編號由處理它的 thread 自己保存。
 
 ## 第 31 張　Scheduler Activation
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Many-to-many model 需要 kernel 與 thread library 溝通，維持分配給應用程式的 kernel thread 數量。Kernel 透過 upcall 通知 thread library，例如某個 thread 即將 block。例子：一般的 system call 是 user 向下呼叫 kernel，upcall 則是 kernel 向上呼叫 thread library 中的 handler。
 

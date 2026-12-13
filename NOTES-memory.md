@@ -16,13 +16,19 @@
 
 ## 第 4 張　Address Binding
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：把程式中的 symbolic address 轉成實際位址。Symbolic address 是用名字代表的位址，例如變數 data 或函式 print。例子：變數 data 在編譯後變成 0x1018，或載入到 0x2000 後變成 0x2018，取決於 binding 發生的時間。
 
 ## 第 5 張　三個 Binding 時間點
 
+動畫：三個時間點逐列說明，同一個變數 data 的位址如何變化。
+
 講稿：逐列說明：Compile time、Load time、Execution time。
 
 ## 第 6 張　MMU
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Memory-management unit，把 logical address 對應到 physical address 的硬體。最簡單的做法是 relocation register：user process 產生的每個位址，送到記憶體前都加上 relocation register 的值。例子：Relocation register 為 14000，CPU 產生 logical address 346，送到記憶體的 physical address 是 14346。
 
@@ -52,6 +58,8 @@ Note：
 
 ## 第 12 張　Swapping
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：把 process 換出到 backing store，之後再搬回記憶體繼續執行，由 medium-term scheduler 使用。Backing store 是磁碟上一塊獨立於 file system 的空間。例子：Roll out、roll in：把 priority 低的 process 換出去，讓 priority 高的 process 進來。
 
 ## 第 13 張　Swapping 的限制
@@ -70,6 +78,8 @@ Note：
 講稿：逐項點開說明：First-fit，分配第一個夠大的 hole，找到就停，速度最快。Best-fit，分配夠大的 hole 中最小的一個，剩下的空間最小，必須搜尋整個 list。Worst-fit，分配最大的 hole，讓剩下的空間還能再用，也必須搜尋整個 list。
 
 ## 第 16 張　三種策略的配置結果
+
+動畫：先給請求大小，讓聽眾自己配置，再逐列揭曉三種策略的結果。
 
 講稿：逐列說明：212、417、112、426。Hole 由低位址到高位址為 100、500、200、300、600 KB，表中的數字單位都是 KB。只有 best-fit 能滿足所有請求。
 
@@ -102,21 +112,31 @@ Note：
 
 ## 第 23 張　32 bit Logical 與 36 bit Physical Address
 
+動畫：先列出計算式，再逐列揭曉結果。
+
 講稿：逐列說明：Page offset、Page number、程式最大記憶體、實體記憶體、Frame number。
 
 ## 第 24 張　TLB
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Translation look-aside buffer，page table 的 cache，用 associative memory 實作，所有 entry 同時比對 page number。Page table 放在記憶體中時，每次存取要讀 2 次記憶體，TLB hit 時只要 1 次。例子：TLB 由所有 process 共用，context switch 後要 flush，或在 entry 加上 address-space identifier 區分 process。
 
 ## 第 25 張　Effective Memory-Access Time
 
+動畫：先列出計算式，再逐列揭曉 EMAT。
+
 講稿：逐列說明：70、98、不用 TLB。TLB 搜尋 20 ns、記憶體存取 100 ns。TLB miss 時多讀一次記憶體中的 page table。
 
 ## 第 26 張　Valid-Invalid Bit
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：Page table 每個 entry 附帶的 protection bit。Valid 表示這個 page 在 process 的 logical address space 內，invalid 表示不在，存取時 trap。另外可以有 read、write、execute 權限。例子：Process 只用到 0 到 10468，page size 2 KB 時 page 0 到 5 為 valid。Page 5 涵蓋到 12287，其中 10469 以後雖然 valid，卻不是 process 真正使用的範圍。
 
 ## 第 27 張　Shared Page
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：多個 process 的 page table 把各自的 page 對應到同一個 frame，實體記憶體中只需要一份。共用的程式碼必須是 reentrant code，也就是執行過程中不會被修改。例子：三個 process 都執行同一個 text editor，三份 page table 都把 editor 的程式碼對應到 frame 3、4、6，各自的資料則放在不同的 frame。
 
@@ -134,21 +154,31 @@ Note：
 
 ## 第 31 張　Two-level Paging
 
+動畫：三個欄位由高位到低位逐一說明。
+
 講稿：逐列說明：p1、p2、d。32 bit 位址。1024 個 entry × 4 B = 4 KB，每張表剛好放進一個 page，沒用到的區域不必建立 inner page table。一次存取要讀 3 次記憶體。
 
 ## 第 32 張　64 bit 位址的兩種切法
+
+動畫：先列出兩種切法，再逐列揭曉表的大小與存取次數。
 
 講稿：逐列說明：42 + 10 + 12、12 + 10 + 10 + 10 + 10 + 12。每個 entry 4 B。層數越多每張表越小，但一次存取要讀的次數越多，所以 64 bit 系統不適合只用 hierarchical paging。
 
 ## 第 33 張　Hashed Page Table
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：把 virtual page number 經過 hash function 放進 hash table，同一個 bucket 的 element 串成 linked list，每個 element 記錄 page number、frame number 與 next pointer。常用於大於 32 bit 的位址空間。例子：Hash function 為 p 除以 5 的餘數，page 14、59、54 都放在 bucket 4，查 page 54 時要依序比對 14、59 才找到。
 
 ## 第 34 張　Inverted Page Table
 
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+
 講稿：整個系統只有一份表，每個實體 frame 一個 entry，記錄（PID, page number）。查詢時用（PID, p）搜尋整張表，找到的 entry 位置 i 就是 frame number。例子：省下所有 process 的 page table 空間，代價是每次存取都要搜尋，而且一個 frame 只能記錄一組，難以共用 page。
 
 ## 第 35 張　三種結構的比較
+
+動畫：三種結構逐一比較。
 
 講稿：逐列說明：Hierarchical、Hashed、Inverted。
 
@@ -157,6 +187,8 @@ Note：
 講稿：這一章依序介紹 Segment Table、Paging 與 Segmentation、Segmentation with Paging。
 
 ## 第 37 張　Segmentation
+
+動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：配合使用者對記憶體看法的管理方式。程式是一組 segment，每個 segment 是一個邏輯單位，logical address 寫成（segment number, offset）。例子：Main program、function、stack、symbol table、array 各是一個 segment。
 
@@ -177,6 +209,8 @@ Note：
 講稿：逐項點開說明：CPU，CPU 產生 logical address，交給 segmentation unit。Segmentation Unit，查 segment table，產生 linear address。Paging Unit，把 linear address 切成 page number 與 offset，查 page table。Physical Address，得到 main memory 的 physical address。兩個 unit 合起來就是 MMU。
 
 ## 第 41 張　轉換 Logical Address 0x448
+
+動畫：轉換的四個步驟依序出現。
 
 講稿：逐列說明：1、2、3、4。實體記憶體 512 B、page size 32 B、程式最多 8 個 segment，segment table 與 page table 的內容來自原講義的例題。
 

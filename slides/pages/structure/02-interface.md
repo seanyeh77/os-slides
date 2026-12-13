@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 2 · Application-OS Interface
 term: System Call
 kind: TERM
+clicks: 1
 ---
 
 作業系統提供給執行中程式的介面。程式透過 trap 明確地向 kernel 請求服務，通常以組合語言指令的形式提供。
@@ -63,23 +64,30 @@ takeaway: 程式呼叫的是 library，library 需要 OS 服務時才 trap 進�
 ---
 layout: reference
 chapter: Ch 2 · Application-OS Interface
+clicks: 1
 ---
 
 # System Call 的五類
 
-| 類別 | 例子 |
-| --- | --- |
-| Process control | Create、terminate process，allocate、free memory |
-| File management | Create、delete、open、close file |
-| Device management | Read、write、reposition device |
-| Information maintenance | 取得時間或日期 |
-| Communications | Send、receive message |
+<RevealTable
+  :groups="[5]"
+  :hl="false"
+  :head="['類別', '例子']"
+  :rows="[
+    ['Process control', 'Create、terminate process，allocate、free memory'],
+    ['File management', 'Create、delete、open、close file'],
+    ['Device management', 'Read、write、reposition device'],
+    ['Information maintenance', '取得時間或日期'],
+    ['Communications', 'Send、receive message'],
+  ]"
+/>
 
 ---
 layout: definition
 chapter: Ch 2 · Application-OS Interface
 term: API
 kind: TERM
+clicks: 1
 ---
 
 Application program interface。使用者大多是對 API 寫程式，而不是直接呼叫 system call，API 通常由程式語言的 library 實作，例如 C library。
@@ -91,15 +99,19 @@ Win32 API 用於 Windows，POSIX API 用於 UNIX、Linux 與 macOS，Java API �
 ---
 layout: reference
 chapter: Ch 2 · Application-OS Interface
+clicks: 3
 ---
 
 # 一個 API 對應幾個 System Call
 
-| API | System call |
-| --- | --- |
-| `abs()` | 0 個，純計算 |
-| `printf()` | 1 個，呼叫 `write()` |
-| `malloc()` | 不一定，需要調整 heap 大小時才呼叫 `brk()` 或 `mmap()` |
+<RevealTable
+  :head="['API', 'System call']"
+  :rows="[
+    ['<code>abs()</code>', '0 個，純計算'],
+    ['<code>printf()</code>', '1 個，呼叫 <code>write()</code>'],
+    ['<code>malloc()</code>', '不一定，需要調整 heap 大小時才呼叫 <code>brk()</code> 或 <code>mmap()</code>'],
+  ]"
+/>
 
 ---
 layout: textbook
@@ -143,15 +155,19 @@ items:
 ---
 layout: reference
 chapter: Ch 2 · Application-OS Interface
+clicks: 3
 ---
 
 # System Call 傳遞參數的三種方式
 
-| 方式 | 做法 | 優點 | 缺點 |
-| --- | --- | --- | --- |
-| Register | 參數直接放在 register | 最快 | Register 數量有限 |
-| Table in memory | 參數存在記憶體中的 table，table 位址放在 register | 參數數量與大小沒有限制 | 需要額外的記憶體存取 |
-| Stack | 程式把參數 push 到 stack，作業系統再 pop 出來 | 參數數量與長度沒有限制 | 需要額外的記憶體存取 |
+<RevealTable
+  :head="['方式', '做法', '優點', '缺點']"
+  :rows="[
+    ['Register', '參數直接放在 register', '最快', 'Register 數量有限'],
+    ['Table in memory', '參數存在記憶體中的 table，table 位址放在 register', '參數數量與大小沒有限制', '需要額外的記憶體存取'],
+    ['Stack', '程式把參數 push 到 stack，作業系統再 pop 出來', '參數數量與長度沒有限制', '需要額外的記憶體存取'],
+  ]"
+/>
 
 Linux 採用前兩種的組合：參數不超過 register 數量時放在 register，超過時改用 table。
 

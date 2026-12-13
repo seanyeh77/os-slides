@@ -66,22 +66,27 @@ rows:
 ---
 layout: reference
 chapter: Ch 3 · Storage Structure
+clicks: 4
 ---
 
 # Magnetic Disk 的存取時間
 
-| 組成 | 計算方式 |
-| --- | --- |
-| Transfer time | 資料量除以 transfer rate |
-| Positioning time | Seek time 加上 rotational latency |
-| Seek time | 讀寫頭移動到目標 cylinder 的時間 |
-| Rotational latency | 等目標 sector 轉到讀寫頭下方的時間 |
+<RevealTable
+  :head="['組成', '計算方式']"
+  :rows="[
+    ['Transfer time', '資料量除以 transfer rate'],
+    ['Positioning time', 'Seek time 加上 rotational latency'],
+    ['Seek time', '讀寫頭移動到目標 cylinder 的時間'],
+    ['Rotational latency', '等目標 sector 轉到讀寫頭下方的時間'],
+  ]"
+/>
 
 ---
 layout: definition
 chapter: Ch 3 · Storage Structure
 term: Caching
 kind: TERM
+clicks: 1
 ---
 
 把正在使用的資料暫時從較慢的儲存裝置複製到較快的裝置。需要資料時先檢查 cache，在裡面就直接使用，不在就先複製到 cache 再使用。
@@ -93,15 +98,19 @@ CPU 讀變數 x 時先找 cache，找不到才到 main memory 讀，並把 x 留
 ---
 layout: reference
 chapter: Ch 3 · Storage Structure
+clicks: 3
 ---
 
 # Coherency 與 Consistency
 
-| 情境 | 處理方式 |
-| --- | --- |
-| Single task | 沒有問題，永遠使用最上層的副本 |
-| Multi-task | 必須確保每個 task 拿到最新的值 |
-| Distributed system | 更困難，副本分散在不同的電腦上 |
+<RevealTable
+  :head="['情境', '處理方式']"
+  :rows="[
+    ['Single task', '沒有問題，永遠使用最上層的副本'],
+    ['Multi-task', '必須確保每個 task 拿到最新的值'],
+    ['Distributed system', '更困難，副本分散在不同的電腦上'],
+  ]"
+/>
 
 同一份資料可能同時出現在 disk、main memory、cache 與 register，修改其中一份後，其他副本就不一致。
 

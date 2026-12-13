@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 4 · Frames and Thrashing
 term: Minimum Frames
 kind: TERM
+clicks: 1
 ---
 
 每個 process 至少要有的 frame 數，由指令集決定：一個指令執行時碰到的 page 必須同時在記憶體中，否則永遠無法完成。
@@ -26,15 +27,19 @@ IBM System/370 的 MOVE 指令本身、目的 operand、來源 operand 都可能
 ---
 layout: reference
 chapter: Ch 4 · Frames and Thrashing
+clicks: 3
 ---
 
 # Frame 的分配方式
 
-| 方式 | 做法 | 例子 |
-| --- | --- | --- |
-| Equal | 平均分配 | 100 個 frame、5 個 process，每個 20 個 |
-| Proportional | 依 process 大小分配 | 62 個 frame，大小 10 與 127 個 page 的 process 分到約 4 與 57 個 |
-| Priority | 依 priority 分配，page fault 時可以拿走 priority 較低的 process 的 frame | 前景程式優先 |
+<RevealTable
+  :head="['方式', '做法', '例子']"
+  :rows="[
+    ['Equal', '平均分配', '100 個 frame、5 個 process，每個 20 個'],
+    ['Proportional', '依 process 大小分配', '62 個 frame，大小 10 與 127 個 page 的 process 分到約 4 與 57 個'],
+    ['Priority', '依 priority 分配，page fault 時可以拿走 priority 較低的 process 的 frame', '前景程式優先'],
+  ]"
+/>
 
 ---
 layout: compare
@@ -56,6 +61,7 @@ layout: definition
 chapter: Ch 4 · Frames and Thrashing
 term: Thrashing
 kind: TERM
+clicks: 1
 ---
 
 Process 的 frame 不足以放下它正在使用的 page，造成非常頻繁的 paging，花在 paging 的時間比執行的時間還多。
@@ -96,6 +102,7 @@ layout: definition
 chapter: Ch 4 · Frames and Thrashing
 term: Working Set
 kind: TERM
+clicks: 1
 ---
 
 最近 Δ 次存取中用到的 page 集合，重複的只算一次，用來估計 process 目前的 locality。Working-set size（WSS）是集合中的 page 數，也就是它現在大約需要的 frame 數。
@@ -107,14 +114,18 @@ kind: TERM
 ---
 layout: reference
 chapter: Ch 4 · Frames and Thrashing
+clicks: 2
 ---
 
 # 用 Working Set 防止 Thrashing
 
-| 情況 | 意義 | 作業系統的處理 |
-| --- | --- | --- |
-| D 遠小於 m | 記憶體還有剩 | 放更多 process 進來 |
-| D 大於 m | 放不下每個 process 的 locality | Suspend 一個 process，讓出它的 frame |
+<RevealTable
+  :head="['情況', '意義', '作業系統的處理']"
+  :rows="[
+    ['D 遠小於 m', '記憶體還有剩', '放更多 process 進來'],
+    ['D 大於 m', '放不下每個 process 的 locality', 'Suspend 一個 process，讓出它的 frame'],
+  ]"
+/>
 
 D 是所有 process 的 WSS 總和，m 是實體記憶體的 frame 數。三個 process 的 WSS 為 20、30、40 個 page 時 D = 90：m = 100 放得下，m = 80 要 suspend 一個 process。
 

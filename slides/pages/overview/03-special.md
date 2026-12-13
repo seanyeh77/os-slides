@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 3 · Special-purpose Systems
 term: Real-time System
 kind: TERM
+clicks: 1
 ---
 
 有明確且固定的時間限制，必須保證在期限內回應。常用於專用的控制裝置，例如科學實驗、醫療影像、工業控制。

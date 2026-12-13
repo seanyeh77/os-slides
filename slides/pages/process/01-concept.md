@@ -28,18 +28,23 @@ rows:
 ---
 layout: reference
 chapter: Ch 1 · Process Concept
+clicks: 2
 ---
 
 # Process 的組成
 
-| 組成 | 內容 | 位置 |
-| --- | --- | --- |
-| Text | 程式碼 | Process 的 address space |
-| Data | Global variable | Process 的 address space |
-| Heap | 動態配置的變數或物件 | Process 的 address space |
-| Stack | Function 參數、return address、local variable | Process 的 address space |
-| Current activity | Program counter 與 register 內容 | 執行時在 CPU，切換下來時存進 PCB |
-| Resources | 開啟的檔案等資源 | Kernel 的資料結構 |
+<RevealTable
+  :groups="[4, 2]"
+  :head="['組成', '內容', '位置']"
+  :rows="[
+    ['Text', '程式碼', 'Process 的 address space'],
+    ['Data', 'Global variable', 'Process 的 address space'],
+    ['Heap', '動態配置的變數或物件', 'Process 的 address space'],
+    ['Stack', 'Function 參數、return address、local variable', 'Process 的 address space'],
+    ['Current activity', 'Program counter 與 register 內容', '執行時在 CPU，切換下來時存進 PCB'],
+    ['Resources', '開啟的檔案等資源', 'Kernel 的資料結構'],
+  ]"
+/>
 
 記憶體中由低位址到高位址依序是 text、data、heap、stack，heap 往高位址長，stack 往低位址長。
 
@@ -48,6 +53,7 @@ layout: definition
 chapter: Ch 1 · Process Concept
 term: Thread
 kind: TERM
+clicks: 1
 ---
 
 又稱 lightweight process，是 CPU 使用的基本單位。同一個 process 的 thread 共用 code、data 與開啟的檔案，各自有 thread ID、program counter、register set 與 stack。
@@ -103,6 +109,7 @@ layout: definition
 chapter: Ch 1 · Process Concept
 term: PCB
 kind: TERM
+clicks: 1
 ---
 
 Process control block。作業系統用 PCB 記錄每個 process 的資訊：state、program counter、CPU register、scheduling 資訊、memory-management 資訊、I/O 狀態與 accounting 資訊。PCB 之間以 pointer 串成 queue。
@@ -116,6 +123,7 @@ layout: definition
 chapter: Ch 1 · Process Concept
 term: Context Switch
 kind: TERM
+clicks: 1
 ---
 
 Kernel 把舊 process 的狀態存進它的 PCB，再從新 process 的 PCB 載入之前儲存的狀態。這段時間系統沒有做任何有用的工作，是純粹的 overhead。

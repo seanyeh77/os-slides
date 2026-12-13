@@ -12,22 +12,27 @@ chapter: Ch 1 · What Is an Operating System
 ---
 layout: reference
 chapter: Ch 1 · What Is an Operating System
+clicks: 4
 ---
 
 # Computer System 的四個組成
 
-| 組成 | 說明 |
-| --- | --- |
-| User | 使用電腦的人、機器或其他電腦 |
-| Application | 用系統資源解決計算問題，例如 compiler、browser、text editor |
-| Operating system | 控制並協調硬體資源的使用 |
-| Hardware | 提供基本的計算資源：CPU、memory、I/O device |
+<RevealTable
+  :head="['組成', '說明']"
+  :rows="[
+    ['User', '使用電腦的人、機器或其他電腦'],
+    ['Application', '用系統資源解決計算問題，例如 compiler、browser、text editor'],
+    ['Operating system', '控制並協調硬體資源的使用'],
+    ['Hardware', '提供基本的計算資源：CPU、memory、I/O device'],
+  ]"
+/>
 
 ---
 layout: definition
 chapter: Ch 1 · What Is an Operating System
 term: Operating System
 kind: TERM
+clicks: 1
 ---
 
 一套常駐的軟體，向下控制硬體，向上把硬體抽象化，提供給應用程式使用。應用程式透過作業系統提供的 API 使用硬體資源。
@@ -59,6 +64,7 @@ layout: definition
 chapter: Ch 1 · What Is an Operating System
 term: Kernel
 kind: TERM
+clicks: 1
 ---
 
 作業系統的核心程式，擁有存取所有硬體的權限，從開機到關機都常駐在記憶體中。它不是一個獨立執行的 process：process 呼叫 system call 或發生 interrupt 時，CPU 才切到 kernel mode 執行 kernel 的程式碼。

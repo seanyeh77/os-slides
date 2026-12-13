@@ -46,30 +46,42 @@ items:
 ---
 layout: reference
 chapter: Ch 1 · Thread Introduction
+clicks: 4
 ---
 
 # Multithreading 的四個好處
 
-| 好處 | 說明 |
-| --- | --- |
-| Responsiveness | 程式一部分被 block 時，其他部分仍能繼續執行 |
-| Resource sharing | Thread 在同一個 address space 中工作，不需要額外的 IPC |
-| Multiprocessor | 多個 thread 可以在不同處理器上平行執行 |
-| Economy | Solaris 中建立 process 約比建立 thread 慢 30 倍，context switch 約慢 5 倍 |
+<RevealTable
+  :head="['好處', '說明']"
+  :rows="[
+    ['Responsiveness', '程式一部分被 block 時，其他部分仍能繼續執行'],
+    ['Resource sharing', 'Thread 在同一個 address space 中工作，不需要額外的 IPC'],
+    ['Multiprocessor', '多個 thread 可以在不同處理器上平行執行'],
+    ['Economy', 'Solaris 中建立 process 約比建立 thread 慢 30 倍，context switch 約慢 5 倍'],
+  ]"
+/>
 
 ---
 layout: reference
 chapter: Ch 1 · Thread Introduction
+clicks: 1
 ---
 
 # 建立 Process 與 Thread 的時間
 
-| Platform | fork()（s） | pthread_create()（s） | Speedup（倍） |
-| --- | ---: | ---: | ---: |
-| AMD 2.4 GHz Opteron | 17.6 | 1.4 | 15.6 |
-| IBM 1.5 GHz POWER4 | 104.5 | 2.1 | 49.8 |
-| Intel 2.4 GHz Xeon | 54.9 | 1.6 | 34.3 |
-| Intel 1.4 GHz Itanium2 | 54.5 | 2.0 | 27.3 |
+<RevealTable
+  :groups="[4]"
+  :hl="false"
+  :head="['Platform', 'fork()（s）', 'pthread_create()（s）', 'Speedup（倍）']"
+  :rows="[
+    ['AMD 2.4 GHz Opteron', '17.6', '1.4', '15.6'],
+    ['IBM 1.5 GHz POWER4', '104.5', '2.1', '49.8'],
+    ['Intel 2.4 GHz Xeon', '54.9', '1.6', '34.3'],
+    ['Intel 1.4 GHz Itanium2', '54.5', '2.0', '27.3'],
+  ]"
+  :keep="3"
+  :num="[1, 2, 3]"
+/>
 
 建立同樣數量的 process 與 thread 所需的時間，資料來自原講義。
 
@@ -85,17 +97,21 @@ chapter: Ch 1 · Thread Introduction
 ---
 layout: reference
 chapter: Ch 1 · Thread Introduction
+clicks: 5
 ---
 
 # Multicore Programming 的挑戰
 
-| 挑戰 | 說明 |
-| --- | --- |
-| Dividing activities | 把程式切成可以同時執行的 task |
-| Balance | 把 task 平均分配到各個 core |
-| Data splitting | 把 task 處理的資料也切開 |
-| Data dependency | Task 之間的資料相依時，必須同步存取 |
-| Testing and debugging | 執行順序不固定，測試與除錯更困難 |
+<RevealTable
+  :head="['挑戰', '說明']"
+  :rows="[
+    ['Dividing activities', '把程式切成可以同時執行的 task'],
+    ['Balance', '把 task 平均分配到各個 core'],
+    ['Data splitting', '把 task 處理的資料也切開'],
+    ['Data dependency', 'Task 之間的資料相依時，必須同步存取'],
+    ['Testing and debugging', '執行順序不固定，測試與除錯更困難'],
+  ]"
+/>
 
 ---
 layout: compare

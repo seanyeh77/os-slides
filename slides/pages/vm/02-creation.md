@@ -14,6 +14,7 @@ layout: definition
 chapter: Ch 2 · Process Creation
 term: Copy-on-Write
 kind: TERM
+clicks: 1
 ---
 
 fork() 之後 parent 與 child 共用記憶體中相同的 frame，任一方修改某個 frame 時，才複製一份給修改的一方。複製用的 frame 來自已經清為 0 的 frame pool。
@@ -27,6 +28,7 @@ layout: definition
 chapter: Ch 2 · Process Creation
 term: Memory-Mapped File
 kind: TERM
+clicks: 1
 ---
 
 把檔案的 disk block 對應到 virtual address space，檔案一開始用 demand paging 讀入，之後的讀寫都是一般的記憶體存取，不必呼叫 read() 與 write()。

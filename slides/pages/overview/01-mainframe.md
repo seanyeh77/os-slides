@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 1 · Mainframe Systems
 term: Mainframe
 kind: TERM
+clicks: 1
 ---
 
 最早期的電腦，I/O 裝置非常慢，例如讀卡機、印表機、磁帶機。作業系統依序演進為 batch、multi-programming、time-sharing，每一階段都在解決上一階段的問題。
@@ -28,6 +29,7 @@ layout: definition
 chapter: Ch 1 · Mainframe Systems
 term: Job
 kind: TERM
+clicks: 1
 ---
 
 使用者交給電腦執行的一個工作。Batch 時代的 job 由程式、資料與 control card 組成。
@@ -57,21 +59,26 @@ items:
 ---
 layout: reference
 chapter: Ch 1 · Mainframe Systems
+clicks: 3
 ---
 
 # Batch System 的缺點
 
-| 缺點 | 原因 |
-| --- | --- |
-| 一次只執行一個 job | 記憶體中只放一個 job |
-| 使用者無法與 job 互動 | Job 送出後就交給操作員排隊 |
-| CPU 經常閒置 | I/O 速度遠小於 CPU，差距至少 1:1000，job 等 I/O 時 CPU 沒事可做 |
+<RevealTable
+  :head="['缺點', '原因']"
+  :rows="[
+    ['一次只執行一個 job', '記憶體中只放一個 job'],
+    ['使用者無法與 job 互動', 'Job 送出後就交給操作員排隊'],
+    ['CPU 經常閒置', 'I/O 速度遠小於 CPU，差距至少 1:1000，job 等 I/O 時 CPU 沒事可做'],
+  ]"
+/>
 
 ---
 layout: definition
 chapter: Ch 1 · Mainframe Systems
 term: Multi-programming
 kind: TERM
+clicks: 1
 ---
 
 同時把多個 job 放在 main memory 中。執行中的 job 等待 I/O 時，CPU 切換去執行另一個 job，讓 I/O 與計算重疊。
@@ -135,6 +142,7 @@ layout: definition
 chapter: Ch 1 · Mainframe Systems
 term: Spooling
 kind: TERM
+clicks: 1
 ---
 
 Simultaneous Peripheral Operation On-Line。I/O 不需要 CPU 介入，資料先暫存在磁碟，I/O 完成時才通知 CPU。
@@ -148,6 +156,7 @@ layout: definition
 chapter: Ch 1 · Mainframe Systems
 term: Time-sharing
 kind: TERM
+clicks: 1
 ---
 
 又稱 multi-tasking。CPU 在多個 job 之間非常頻繁地切換，使用者可以直接與執行中的程式互動，多位使用者也能同時共用一台電腦。
@@ -159,15 +168,19 @@ kind: TERM
 ---
 layout: reference
 chapter: Ch 1 · Mainframe Systems
+clicks: 3
 ---
 
 # Time-sharing 切換 Job 的時機
 
-| 時機 | 說明 |
-| --- | --- |
-| Job 執行結束 | 換下一個 job |
-| Job 等待 I/O | 和 multi-programming 相同 |
-| Job 已執行一小段時間 | Time-sharing 新增的時機，讓每個使用者都能定期得到 CPU |
+<RevealTable
+  :head="['時機', '說明']"
+  :rows="[
+    ['Job 執行結束', '換下一個 job'],
+    ['Job 等待 I/O', '和 multi-programming 相同'],
+    ['Job 已執行一小段時間', 'Time-sharing 新增的時機，讓每個使用者都能定期得到 CPU'],
+  ]"
+/>
 
 ---
 layout: focus
@@ -190,15 +203,19 @@ items:
 ---
 layout: reference
 chapter: Ch 1 · Mainframe Systems
+clicks: 3
 ---
 
 # 三個階段的比較
 
-| 項目 | Batch | Multi-programming | Time-sharing |
-| --- | --- | --- | --- |
-| System model | 單一使用者、單一 job | 多個程式 | 多個使用者、多個程式 |
-| 目的 | 簡單 | Resource utilization | 互動，縮短 response time |
-| 作業系統功能 | 無 | CPU scheduling、memory management、I/O system | Virtual memory、file system、synchronization、deadlock |
+<RevealTable
+  :head="['項目', 'Batch', 'Multi-programming', 'Time-sharing']"
+  :rows="[
+    ['System model', '單一使用者、單一 job', '多個程式', '多個使用者、多個程式'],
+    ['目的', '簡單', 'Resource utilization', '互動，縮短 response time'],
+    ['作業系統功能', '無', 'CPU scheduling、memory management、I/O system', 'Virtual memory、file system、synchronization、deadlock'],
+  ]"
+/>
 
 ---
 layout: quiz

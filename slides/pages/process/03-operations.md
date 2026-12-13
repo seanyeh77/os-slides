@@ -13,28 +13,36 @@ chapter: Ch 3 · Operations on Processes
 ---
 layout: reference
 chapter: Ch 3 · Operations on Processes
+clicks: 3
 ---
 
 # Parent 與 Child 的三個選擇
 
-| 面向 | 可能的做法 |
-| --- | --- |
-| Resource sharing | 共用所有資源、共用一部分，或完全不共用 |
-| Execution | 同時執行，或 parent 等 child 結束才繼續 |
-| Address space | Child 複製 parent，或 child 載入新的程式 |
+<RevealTable
+  :head="['面向', '可能的做法']"
+  :rows="[
+    ['Resource sharing', '共用所有資源、共用一部分，或完全不共用'],
+    ['Execution', '同時執行，或 parent 等 child 結束才繼續'],
+    ['Address space', 'Child 複製 parent，或 child 載入新的程式'],
+  ]"
+/>
 
 ---
 layout: reference
 chapter: Ch 3 · Operations on Processes
+clicks: 3
 ---
 
 # UNIX 建立 Process 的 System Call
 
-| System call | 功能 |
-| --- | --- |
-| `fork()` | 建立 child，複製 parent 的 address space，之後兩者同時執行 |
-| `execlp()` | 把新的 binary 載入記憶體，取代原本的程式碼 |
-| `wait()` | Parent 等待其中一個 child 結束 |
+<RevealTable
+  :head="['System call', '功能']"
+  :rows="[
+    ['<code>fork()</code>', '建立 child，複製 parent 的 address space，之後兩者同時執行'],
+    ['<code>execlp()</code>', '把新的 binary 載入記憶體，取代原本的程式碼'],
+    ['<code>wait()</code>', 'Parent 等待其中一個 child 結束'],
+  ]"
+/>
 
 `fork()` 在 child 回傳 0，在 parent 回傳 child 的 PID。
 
@@ -113,6 +121,7 @@ layout: definition
 chapter: Ch 3 · Operations on Processes
 term: Copy-on-write
 kind: TERM
+clicks: 1
 ---
 
 fork 之後 parent 與 child 一開始共用同一份記憶體，任一方要寫入某一頁時才複製那一頁。舊的實作則是一開始就完整複製。

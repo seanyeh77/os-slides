@@ -15,6 +15,7 @@ layout: definition
 chapter: Ch 5 · Segmentation
 term: Segmentation
 kind: TERM
+clicks: 1
 ---
 
 配合使用者對記憶體看法的管理方式。程式是一組 segment，每個 segment 是一個邏輯單位，logical address 寫成（segment number, offset）。
@@ -82,16 +83,20 @@ items:
 ---
 layout: reference
 chapter: Ch 5 · Segmentation
+clicks: 4
 ---
 
 # 轉換 Logical Address 0x448
 
-| 步驟 | 計算 | 結果 |
-| --- | --- | --- |
-| 1 | 0x448 = 010 001001000，8 個 segment 需要 3 bit | Segment 2，offset 72 |
-| 2 | 查 segment 2，72 小於 limit | Linear address 010111110 |
-| 3 | Page size 32 B 需要 5 bit offset | Page 5，offset 30 |
-| 4 | 查 page table，page 5 放在 frame 2 | Physical address 001011110 |
+<RevealTable
+  :head="['步驟', '計算', '結果']"
+  :rows="[
+    ['1', '0x448 = 010 001001000，8 個 segment 需要 3 bit', 'Segment 2，offset 72'],
+    ['2', '查 segment 2，72 小於 limit', 'Linear address 010111110'],
+    ['3', 'Page size 32 B 需要 5 bit offset', 'Page 5，offset 30'],
+    ['4', '查 page table，page 5 放在 frame 2', 'Physical address 001011110'],
+  ]"
+/>
 
 實體記憶體 512 B、page size 32 B、程式最多 8 個 segment，segment table 與 page table 的內容來自原講義的例題。
 
