@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 import Stepper from './Stepper.vue'
 
 // Data-driven step diagram in the Miro palette. Coordinates are SVG user units (1:1 px).
@@ -17,9 +17,10 @@ const props = defineProps({
   lines: { type: Array, default: () => [] },
   labels: { type: Array, default: () => [] },
   label: { type: String, default: 'Diagram' },
+  gloss: { type: String, default: '' },
 })
-const { $clicks } = useSlideContext()
-const s = computed(() => Math.min($clicks.value, props.steps - 1) + 1)
+const clk = useClicks('dg:' + props.label)
+const s = computed(() => Math.min(clk.value, props.steps - 1) + 1)
 const on = (e) => s.value >= (e.from ?? 1) && (e.until === undefined || s.value <= e.until)
 const hot = (e) => (e.hl ?? []).includes(s.value)
 // t may be a string or { step: text } picking the latest step not after the current one
@@ -42,7 +43,7 @@ const uid = Math.random().toString(36).slice(2, 8)
 </script>
 
 <template>
-  <Stepper :steps="steps" :captions="captions" :width="w">
+  <Stepper :steps="steps" :captions="captions" :width="w" :gloss="gloss">
     <svg class="dg" :viewBox="`-6 -6 ${w + 12} ${h + 12}`" :style="{ width: w + 'px' }" role="img" :aria-label="label">
       <defs>
         <marker :id="'a' + uid" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto-start-reverse">

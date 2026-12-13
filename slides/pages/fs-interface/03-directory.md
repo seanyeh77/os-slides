@@ -103,6 +103,7 @@ takeaway: 有 link 之後，刪除檔案就必須決定其他 link 怎麼處理�
 # Acyclic-Graph Directory 的 Link
 
 <Dg :w="1400" :h="450" :steps="3" label="A symbolic link shares a file between two directories"
+  gloss="示意圖。root 根目錄、dict 與 spell 為 directory、words、count、list 為檔案、link 連結"
   :captions="[
     'count 原本只在 spell 底下，路徑為 /spell/count。',
     '執行 ln -s /spell/count /dict/count：dict 多了一個指向同一個檔案的 link，檔案有兩個路徑。',

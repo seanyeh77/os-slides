@@ -1,5 +1,5 @@
 <script setup>
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // Rows reveal their values one per click; the first `keep` columns stay visible from the start.
 // start: clicks already used before this table. hl: highlight the row revealed last.
@@ -11,9 +11,9 @@ const props = defineProps({
   keep: { type: Number, default: 1 },
   num: { type: Array, default: () => [] },
 })
-const { $clicks } = useSlideContext()
-const shown = (i) => i < $clicks.value - props.start
-const cur = (i) => props.hl && i === $clicks.value - props.start - 1
+const clk = useClicks('rt:' + props.head.join('|') + props.rows.length)
+const shown = (i) => i < clk.value - props.start
+const cur = (i) => props.hl && i === clk.value - props.start - 1
 </script>
 
 <template>

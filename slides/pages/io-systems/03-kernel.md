@@ -87,6 +87,7 @@ clicks: 6
 # 一個 I/O Request 的生命週期
 
 <Dg :w="900" :h="540" :steps="7" label="Life cycle of a read request from process to device and back"
+  gloss="command 命令、interrupt 中斷、data 資料、Interrupt handler 中斷處理程式"
   :captions="[
     'Process 對已開啟的檔案發出 read 系統呼叫。',
     'Kernel I/O subsystem 判斷資料是否已在 buffer 中，若已在就直接回傳，否則把 request 交給 device driver。',

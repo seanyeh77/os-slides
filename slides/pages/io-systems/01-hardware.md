@@ -70,6 +70,7 @@ takeaway: CPU 與記憶體經由 bridge 接到 PCI bus，各種 controller 再�
 # 典型的 PC Bus 架構
 
 <Dg :w="1600" :h="520" label="A typical PC bus structure"
+  gloss="Bridge and memory controller 橋接器與記憶體控制器、Graphics controller 顯示控制器、Expansion bus interface 擴充匯流排介面"
   :boxes="[
     { x: 0, y: 0, w: 260, h: 70, c: 'node', t: 'CPU' },
     { x: 420, y: 0, w: 420, h: 70, c: 'node', t: 'Bridge and memory controller' },

@@ -20,6 +20,7 @@ takeaway: Device driver 隱藏各種 controller 的差異，kernel I/O subsystem
 # Kernel I/O Structure
 
 <Dg :w="1600" :h="430" label="Kernel I/O subsystem above device drivers, controllers and devices"
+  gloss="driver 驅動程式、controller 控制器、PCI bus driver 管理 PCI bus 的驅動程式"
   :boxes="[
     { x: 0, y: 0, w: 1600, h: 64, c: 'svc', t: 'Kernel I/O subsystem' },
     { x: 0, y: 130, w: 370, h: 64, c: 'node', t: 'SCSI driver' },
@@ -105,6 +106,7 @@ takeaway: STREAMS 是 process 與裝置之間的全雙工通道，modules 之間
 # STREAMS 的結構
 
 <Dg :w="1640" :h="260" label="A STREAM with head, modules and driver end"
+  gloss="STREAM head 與 process 連接的一端、Module 處理模組、Driver end 與裝置連接的一端、write queue 寫入佇列、read queue 讀取佇列"
   :boxes="[
     { x: 0, y: 0, w: 240, h: 260, c: 'plain', t: 'User process' },
     { x: 280, y: 0, w: 240, h: 260, c: 'outer', t: 'STREAM head', at: 'top' },

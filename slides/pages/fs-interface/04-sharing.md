@@ -34,6 +34,7 @@ takeaway: Mount 之後，原本 /users 底下的內容會被遮住，直到 unmo
 # Mount 前後的 Directory Tree
 
 <Dg :w="1480" :h="450" :steps="2" label="Mounting a volume onto the users directory"
+  gloss="示意圖。Volume on another disk 另一顆磁碟上的 volume、mount 掛載"
   :captions="[
     'Mount 前：系統的 tree 有空的 /users，另一顆磁碟上的 volume 尚未接上，無法存取。',
     'Mount 到 /users 後：volume 的 root 接在 /users，bill、fred、help 成為 /users 底下的內容，例如 /users/bill。',

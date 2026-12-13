@@ -20,6 +20,7 @@ takeaway: 處理器有位元運算指令時，找第一個 1 很快，bit vector
 # Bit Vector
 
 <Dg :w="1754" :h="112" :steps="2" label="A bit vector with one bit per block"
+  gloss="示意圖。上方數字為 block 編號，格中 1 為空的 block、0 為已使用"
   :captions="[
     '每個 block 對應一個 bit，上方數字為 block 編號。1 表示空的 block，0 表示已使用，這 16 個 block 的 bitmap 為 0011110011111100。',
     '配置空間時從頭找第一個 1：block 2 是第一個空的 block。',
@@ -79,6 +80,12 @@ clicks: 4
     ['Bitmap 大小', '每個 block 1 bit，除以 8 換成 bytes', '2 的 25 次方 bytes，即 32 MB'],
   ]"
 />
+
+<div v-click="4" class="formula">
+
+$\text{bitmap} = \dfrac{\text{disk size}}{\text{block size}}\ \text{bits} = \dfrac{2^{40}}{2^{12}}\ \text{bits} = 32\ \text{MB}$
+
+</div>
 
 ::note::
 

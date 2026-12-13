@@ -35,6 +35,7 @@ clicks: 5
 # CPU 與裝置的 Interrupt Handshake
 
 <Dg :w="1400" :h="540" :steps="6" label="Six steps of an interrupt handshake between device and CPU"
+  gloss="IRQ 中斷請求、save 與 restore state 保存與恢復狀態、acknowledge 確認、run handler 執行處理程式、Vector table 中斷向量表"
   :captions="[
     '裝置發出 interrupt request，簡稱 IRQ。',
     'CPU 在每個 instruction cycle 開始時檢查 interrupt request line。',
@@ -106,6 +107,7 @@ clicks: 5
 # DMA 的六個步驟
 
 <Dg :w="1600" :h="580" :steps="6" label="Six steps of a DMA transfer from disk to a memory buffer"
+  gloss="device driver 裝置驅動程式、buffer X 位於位址 X 的緩衝區、bytes 逐一傳送的資料、interrupt 中斷"
   :captions="[
     'Device driver 收到要求：把磁碟上的資料傳到記憶體位址 X 的 buffer。',
     'Device driver 通知 disk controller：傳輸 C bytes 到位址 X。',

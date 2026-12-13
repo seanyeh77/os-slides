@@ -43,6 +43,7 @@ clicks: 4
 # Layered File System
 
 <Dg :w="1100" :h="580" :steps="5" label="Six layers of a file system from application to device"
+  gloss="Logical 邏輯層、File-organization module 檔案組織模組、Basic 基本層、I/O control 裝置控制層"
   :captions="[
     'Logical file system：管理 directory 與 FCB，把檔名轉成 FCB，並檢查權限。',
     'File-organization module：知道檔案由哪些 block 組成，把 logical block 轉成 physical block，並管理 free space。',
@@ -111,6 +112,7 @@ clicks: 4
 # open() 與 read() 的流程
 
 <Dg :w="1600" :h="520" :steps="5" label="Structures used by open and read"
+  gloss="User space 使用者空間、Kernel memory 核心記憶體、read in 讀入、copy 複製、Data blocks 資料 block"
   :captions="[
     'open(name)：先在記憶體中的 directory structure 搜尋檔名。',
     '記憶體中沒有時，從磁碟讀入 directory structure。',
@@ -187,6 +189,7 @@ takeaway: 新增一種 file system 只需要實作 VFS 規定的操作，上層�
 # VFS 的架構
 
 <Dg :w="1400" :h="494" label="VFS dispatches one interface to several file systems"
+  gloss="System calls 系統呼叫、NFS client 網路檔案系統用戶端、Local disk 本機磁碟、USB drive 隨身碟、Network 網路"
   :boxes="[
     { x: 400, y: 0, w: 600, h: 64, c: 'plain', t: 'System calls: open, read, write' },
     { x: 400, y: 150, w: 600, h: 64, c: 'svc', t: 'VFS interface' },

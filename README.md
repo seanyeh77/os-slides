@@ -4,16 +4,16 @@
 
 | Lecture | 簡報 | 章節 | 線上版 | 講稿 |
 | --- | --- | --- | --- | --- |
-| 5 | Process Scheduling | 第 6 章 | https://seanyeh77.github.io/os-slides/sched/ | [SCRIPT-sched.md](SCRIPT-sched.md) |
-| 6 | Process Synchronization | 第 5 章 | https://seanyeh77.github.io/os-slides/sync/ | [SCRIPT-sync.md](SCRIPT-sync.md) |
-| 7 | Deadlocks | 第 7 章 | https://seanyeh77.github.io/os-slides/deadlock/ | [SCRIPT-deadlock.md](SCRIPT-deadlock.md) |
-| 10 | File System Interface | 第 11 章 | https://seanyeh77.github.io/os-slides/fs-interface/ | [SCRIPT-fs-interface.md](SCRIPT-fs-interface.md) |
-| 11 | File System Implementation | 第 12 章 | https://seanyeh77.github.io/os-slides/fs-implementation/ | [SCRIPT-fs-implementation.md](SCRIPT-fs-implementation.md) |
-| 12 | Mass Storage System | 第 10 章 | https://seanyeh77.github.io/os-slides/mass-storage/ | [SCRIPT-mass-storage.md](SCRIPT-mass-storage.md) |
-| 13 | I/O Systems | 第 13 章 | https://seanyeh77.github.io/os-slides/io-systems/ | [SCRIPT-io-systems.md](SCRIPT-io-systems.md) |
+| 5 | Process Scheduling | 第 6 章 | https://seanyeh77.github.io/os-slides/sched/ | [NOTES-sched.md](NOTES-sched.md) |
+| 6 | Process Synchronization | 第 5 章 | https://seanyeh77.github.io/os-slides/sync/ | [NOTES-sync.md](NOTES-sync.md) |
+| 7 | Deadlocks | 第 7 章 | https://seanyeh77.github.io/os-slides/deadlock/ | [NOTES-deadlock.md](NOTES-deadlock.md) |
+| 10 | File System Interface | 第 11 章 | https://seanyeh77.github.io/os-slides/fs-interface/ | [NOTES-fs-interface.md](NOTES-fs-interface.md) |
+| 11 | File System Implementation | 第 12 章 | https://seanyeh77.github.io/os-slides/fs-implementation/ | [NOTES-fs-implementation.md](NOTES-fs-implementation.md) |
+| 12 | Mass Storage System | 第 10 章 | https://seanyeh77.github.io/os-slides/mass-storage/ | [NOTES-mass-storage.md](NOTES-mass-storage.md) |
+| 13 | I/O Systems | 第 13 章 | https://seanyeh77.github.io/os-slides/io-systems/ | [NOTES-io-systems.md](NOTES-io-systems.md) |
 
 - 入口頁：https://seanyeh77.github.io/os-slides/
-- 講稿逐張列出 NOTE 欄的筆記與講者要說的內容，投影片本身不含講者備註。
+- 講稿（NOTES 檔）逐張列出 NOTE 欄的筆記與講者要說的內容，投影片本身不含講者備註。
 
 ## 開發
 

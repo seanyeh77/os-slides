@@ -21,6 +21,7 @@ takeaway: Directory 只要記錄起點與長度，sequential 與 random access �
 # Contiguous Allocation
 
 <Dg :w="1660" :h="262" :steps="3" label="Contiguous allocation of five files on 24 blocks"
+  gloss="示意圖。格子上方數字為 block 編號，綠色為已使用，右側 directory 的 file、start、length 為檔名、起點與長度"
   :captions="[
     '每個檔案佔用一段連續的 block，directory entry 記錄起點與長度。例如 mail 從 block 5 開始，共 6 個 block。',
     '問題一：tr 要再增加一個 block，但後面的 block 5 已被 mail 使用，檔案無法變大。',
@@ -97,6 +98,7 @@ takeaway: 讀取第 n 個 block 必須從頭依序讀過前面所有 block，只
 # Linked Allocation
 
 <Dg :w="1400" :h="296" :steps="2" label="Linked allocation chains the blocks of one file"
+  gloss="示意圖。start 起點、end 終點、next 下一個 block、lost 遺失"
   :captions="[
     'jeep 的 directory entry 記錄第一個與最後一個 block。每個 block 存放下一個 block 的編號，依序為 9、16、1、10、25。',
     '若 block 1 損壞，它存放的指標也遺失，block 10 與 25 就再也找不到：一個指標遺失會使整個檔案損毀。',
@@ -141,6 +143,7 @@ takeaway: FAT 可以快取在記憶體中，找任何一個 block 都只需要�
 # FAT：把所有指標集中在一張表
 
 <Dg :w="1600" :h="532" :steps="6" label="Following the file allocation table for one file"
+  gloss="示意圖。index 為 block 編號、next 為下一個 block、EOF 為檔案結尾、Blocks of jeep 為 jeep 依序讀到的 block"
   :captions="[
     'Directory 只記錄起點 block 9。FAT 位於 partition 開頭，每個 block 對應一個 32 位元的 entry。',
     'FAT 第 9 格的值為 16：下一個 block 是 16。',
@@ -195,6 +198,7 @@ takeaway: 每個檔案有自己的 index block，集中存放所有 data block �
 # Indexed Allocation
 
 <Dg :w="1400" :h="532" :steps="2" label="An index block lists the data blocks of one file"
+  gloss="示意圖。Index block 索引 block，格中數字為 data block 的編號"
   :captions="[
     'jeep 的 directory entry 記錄 index block 的位置：block 19。',
     'Index block 依序列出 data block 9、16、1、10、25，-1 表示沒有使用的 entry。讀第 n 個 block 只要查第 n 格。',
@@ -268,6 +272,7 @@ takeaway: 假設 block 4 KB、指標 4 bytes，一個 index block 可以存 1024
 # Combined Scheme：UNIX Inode
 
 <Dg :w="1680" :h="460" :steps="4" label="Direct and indirect pointers of a UNIX inode"
+  gloss="Direct 直接指向、single、double、triple indirect 經過一層、兩層、三層 index、mode, owners, size 權限、擁有者、大小"
   :captions="[
     '12 個 direct pointer 直接指向 data block：12 乘以 4 KB，共 48 KB。',
     'Single indirect 指向一個 index block，其中 1024 個指標指向 data block：1024 乘以 4 KB，共 4 MB。',
@@ -313,7 +318,7 @@ chapter: Ch 2 · Allocation Methods
 
 # 32 位元的 file pointer 只能表示 4 GB
 
-Block 4 KB、指標 4 bytes 時 inode 可表示約 4 TB，但 file pointer 只有 32 位元時，2 的 32 次方 bytes 為 4 GB，檔案大小仍受限於 4 GB。
+Block 4 KB、指標 4 bytes 時，inode 可表示 $(12 + 1024 + 1024^2 + 1024^3) \times 4\ \text{KB} \approx 4\ \text{TB}$，但 32 位元的 file pointer 只能表示 $2^{32}$ bytes，即 4 GB。
 
 ---
 layout: quiz

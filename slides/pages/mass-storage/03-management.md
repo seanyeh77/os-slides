@@ -52,6 +52,7 @@ takeaway: ROM 裡只放最小的 bootstrap，完整的 bootstrap 放在 boot dis
 # 從磁碟開機
 
 <Dg :w="1620" :h="200" :steps="4" label="Boot sequence from ROM to the boot sector"
+  gloss="Bootstrap in ROM 存在 ROM 的開機程式、MBR boot code 主開機紀錄中的開機程式、Partition table 分割表、Boot sector 開機磁區"
   :captions="[
     '執行 ROM 中的 bootstrap code，初始化 CPU、register、device controller 與記憶體。',
     '讀取 boot disk 第一個 sector 的 MBR，執行其中的 boot code。',
@@ -80,6 +81,7 @@ clicks: 3
 # Sector Sparing：以備用 Sector 取代 Bad Block
 
 <Dg :w="1640" :h="440" :steps="4" label="Sector sparing remaps a bad block to a spare sector"
+  gloss="示意圖。spare 備用 sector、bad 損壞、remap 重新對應、error 錯誤回報"
   :captions="[
     'OS 要求讀取 block 87。',
     'Disk controller 發現 block 87 是 bad block，回報 OS 發生錯誤。',

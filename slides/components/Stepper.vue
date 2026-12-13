@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // Step-by-step diagram frame: the slot receives s (1-based step), the caption and
 // "Step x of y" sit under the drawing.
@@ -8,9 +8,11 @@ const props = defineProps({
   steps: { type: Number, default: 1 },
   captions: { type: Array, default: () => [] },
   width: { type: Number, default: 1400 },
+  // One muted line under the figure: Chinese glosses of the English labels, and 示意圖 for example data.
+  gloss: { type: String, default: '' },
 })
-const { $clicks } = useSlideContext()
-const s = computed(() => Math.min($clicks.value, props.steps - 1) + 1)
+const clk = useClicks('sd:' + props.captions.join('|'))
+const s = computed(() => Math.min(clk.value, props.steps - 1) + 1)
 const cap = computed(() => props.captions[s.value - 1] ?? '')
 </script>
 
@@ -21,5 +23,6 @@ const cap = computed(() => props.captions[s.value - 1] ?? '')
       <p class="sd-cap">{{ cap }}</p>
       <span v-if="steps > 1" class="sd-count">Step {{ s }} of {{ steps }}</span>
     </div>
+    <p v-if="gloss" class="sd-gloss">{{ gloss }}</p>
   </div>
 </template>

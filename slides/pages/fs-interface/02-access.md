@@ -41,6 +41,7 @@ takeaway: 檔案很大時 index 本身也會變大，可以再替 index 建一�
 # Index Access 的查詢過程
 
 <Dg :w="1440" :h="430" :steps="3" label="Index access looks up a pointer then reads the record"
+  gloss="示意圖。Index file 索引檔、Relative file 以 block 編號存取的資料檔、pointer 指標"
   :captions="[
     '要找姓 Smith 的紀錄：先在依名字排序的 index file 中搜尋。',
     'Index 中 Smith 那一列存的是 pointer，指向 relative file 的 block 95。',
