@@ -197,7 +197,11 @@ clicks: 4
   ]"
 />
 
-平均 waiting time = (0 + 6 + 3 + 7) / 4 = 4 ms
+<div class="formula">
+
+$\text{average waiting time} = \dfrac{0 + 6 + 3 + 7}{4} = 4\ \text{ms}$
+
+</div>
 
 ---
 layout: figure
@@ -248,7 +252,11 @@ clicks: 4
   ]"
 />
 
-平均 waiting time = (9 + 1 + 0 + 2) / 4 = 3 ms
+<div class="formula">
+
+$\text{average waiting time} = \dfrac{9 + 1 + 0 + 2}{4} = 3\ \text{ms}$
+
+</div>
 
 ---
 layout: quiz
