@@ -105,7 +105,32 @@ Note：
 
 ## 第 22 張　Acyclic-Graph Directory 的 Link
 
-講稿：步驟 2 的指令來自原講義的例子。步驟 3 是反例：檔案被刪除，link 還在，就成為 dangling pointer。
+講稿：
+
+- 步驟 1：count 只有一個路徑 /spell/count。
+- 步驟 2：ln -s 在 dict 底下建立 symbolic link。Link 本身是一個小檔案，內容是路徑，不是檔案的位置。
+- 步驟 3：開啟 /dict/count。OS 讀到 link，取出路徑 /spell/count，再從 root 經過 spell 找到檔案。
+- 步驟 4：反例。刪除檔案後 link 還在，再開啟就失敗，這是 dangling pointer。
+
+數字來源：2026-12-14 在 Debian 13（Linux 6.12.63）的暫存資料夾中實際執行。資料夾不是 root，所以 link 寫成相對路徑 ../spell/count：
+
+```text
+$ ln -s ../spell/count dict/count
+$ readlink dict/count
+../spell/count
+$ cat dict/count
+hi
+$ rm spell/count
+$ cat dict/count
+cat: dict/count: No such file or directory
+```
+
+被問到時：
+
+- ln -s 不檢查目標是否存在，指向不存在的檔案也會成功（同一天實測）。Link 的名稱已經存在時才會失敗：File exists。
+- 刪除後再建立同名的 /spell/count，link 又能使用，而且開到的是新的檔案（同一天實測）。
+- Hard link（ln，不加 -s）讓兩個 directory entry 指向同一個 inode，link count 變成 2。刪除其中一個名稱，檔案仍可由另一個名稱讀取，不會 dangling（同一天實測）。課本的 acyclic graph 兩種做法都有討論。
+- 內容以 / 開頭的 link 從 root 開始找，其他從 link 所在的 directory 開始找。
 
 ## 第 23 張　刪除有 Link 的檔案
 
@@ -137,7 +162,37 @@ Note：
 
 ## 第 28 張　Mount 前後的 Directory Tree
 
-講稿：步驟 1 是兩棵獨立的 tree。步驟 2 將另一顆磁碟上的 volume mount 到 /users，它的內容成為 /users 底下的檔案，圖右的 volume 與左下的 bill、fred、help 是同一份資料。原本 /users 若有檔案，mount 期間會被遮住。
+講稿：
+
+- 步驟 1：兩棵獨立的 tree。/users 底下有檔案 note，volume 的檔案從系統的 / 走不到。
+- 步驟 2：mount 之前 OS 會檢查 volume 上的 file system 與 mount point。成功後 volume 的 root 接在 /users，note 被遮住，沒有被刪除。
+- 步驟 3：開啟 /users/bill，先從 / 走到 users，OS 發現它是 mount point。
+- 步驟 4：改從 volume 的 root 繼續，找到 bill。檔案一直在 volume 上，沒有複製。
+- 步驟 5：umount 之後 note 又出現。
+
+數字來源：2026-12-14 在 Debian 13（Linux 6.12.63）以 unshare -rm 取得自己的 mount namespace，用 tmpfs 代替另一顆磁碟，不需要 root：
+
+```text
+$ ls tree/users
+note
+$ mount -t tmpfs volume tree/users
+$ touch tree/users/bill tree/users/fred tree/users/help
+$ ls tree/users
+bill
+fred
+help
+$ cat tree/users/note
+cat: tree/users/note: No such file or directory
+$ umount tree/users
+$ ls tree/users
+note
+```
+
+被問到時：
+
+- 失敗情況（同一天實測）：一般使用者執行 mount 得到 must be superuser to use mount，mount point 不存在得到 mount point does not exist，目前的工作 directory 在 volume 裡時 umount 得到 target is busy。
+- 檢查 file system 的步驟沒有實測，因為 tmpfs 沒有磁碟內容可以檢查。依課本，OS 請 device driver 讀取 device 的 directory，確認格式正確。
+- 課本提到有些系統不允許 mount 到非空的 directory，Linux 允許，原本的內容會被遮住。
 
 ## 第 29 張　Mount 的時機
 

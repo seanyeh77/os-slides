@@ -100,38 +100,41 @@ rows:
 ---
 layout: figure
 chapter: Ch 3 · Directory Structure
-clicks: 2
+clicks: 3
 takeaway: 有 link 之後，刪除檔案就必須決定其他 link 怎麼處理。
 ---
 
 # Acyclic-Graph Directory 的 Link
 
-<Dg :w="1400" :h="450" :steps="3" label="A symbolic link shares a file between two directories"
-  gloss="示意圖。root 根目錄、dict 與 spell 為 directory、words、count、list 為檔案、link 連結"
+<Dg draw :w="1400" :h="454" :steps="4" label="A symbolic link shares a file between two directories"
   :captions="[
     'count 原本只在 spell 底下，路徑為 /spell/count。',
-    '執行 ln -s /spell/count /dict/count：dict 多了一個指向同一個檔案的 link，檔案有兩個路徑。',
-    '若刪除檔案本身但留下 link，/dict/count 指向不存在的檔案，成為 dangling pointer。',
+    '執行 ln -s /spell/count /dict/count：dict 多了一個 symbolic link，它本身是一個小檔案，內容就是路徑 /spell/count。',
+    '開啟 /dict/count 時，OS 讀出 link 中的路徑，再從 root 依序經過 spell 找到檔案。同一個檔案有兩個路徑。',
+    '執行 rm /spell/count 後，檔案消失但 link 還在。再開啟 /dict/count 會得到 No such file or directory，這是 dangling pointer。',
   ]"
   :boxes="[
-    { x: 600, y: 0, w: 200, h: 64, c: 'node', t: 'root' },
+    { id: 'root', x: 600, y: 0, w: 200, h: 64, c: 'node', t: 'root' },
     { x: 200, y: 170, w: 200, h: 64, c: 'node', t: 'dict' },
-    { x: 1000, y: 170, w: 200, h: 64, c: 'node', t: 'spell' },
-    { x: 120, y: 380, w: 200, h: 64, c: 'svc', t: 'words' },
-    { x: 600, y: 380, w: 200, h: 64, c: 'svc', t: 'count', until: 2 },
-    { x: 1080, y: 380, w: 200, h: 64, c: 'svc', t: 'list' },
+    { id: 'spell', x: 1000, y: 170, w: 200, h: 64, c: 'node', t: 'spell' },
+    { x: 0, y: 370, w: 200, h: 84, c: 'svc', t: 'words' },
+    { id: 'link', x: 280, y: 370, w: 260, h: 84, c: 'plain', t: 'count\n/spell/count', from: 2, seq: 1 },
+    { id: 'count', x: 740, y: 370, w: 200, h: 84, c: 'svc', t: 'count', until: 3 },
+    { x: 1200, y: 370, w: 200, h: 84, c: 'svc', t: 'list' },
   ]"
   :lines="[
     { p: [[700, 64], [700, 117], [300, 117], [300, 166]] },
     { p: [[700, 64], [700, 117], [1100, 117], [1100, 166]] },
-    { p: [[220, 234], [220, 376]] },
-    { p: [[360, 234], [360, 412], [596, 412]], from: 2, dash: true, hl: [3] },
-    { p: [[1180, 234], [1180, 376]] },
-    { p: [[1040, 234], [1040, 412], [804, 412]], until: 2 },
+    { p: [[240, 234], [240, 302], [100, 302], [100, 366]] },
+    { p: [[360, 234], [360, 366]], from: 2 },
+    { p: [[540, 412], [736, 412]], from: 2, seq: 2, dash: true, hl: [4] },
+    { p: [[1160, 234], [1160, 302], [1300, 302], [1300, 366]] },
+    { p: [[1040, 234], [1040, 302], [840, 302], [840, 366]], until: 3 },
   ]"
   :labels="[
-    { x: 478, y: 398, t: 'link', from: 2, hl: [3] },
+    { x: 638, y: 396, t: 'symbolic link', from: 2, seq: 2, hl: [4] },
   ]"
+  :marks="[{ at: { 3: { 0: 'link', 1: 'root', 2: 'spell', 3: 'count' } }, until: 3 }]"
 />
 
 ---
