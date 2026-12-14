@@ -31,7 +31,7 @@ kind: TERM
 clicks: 1
 ---
 
-又稱 multiprocessor 或 tightly coupled system，有一顆以上的 CPU 或 core，通常透過 shared memory 溝通。目的是提高 throughput、比多台電腦省成本，以及提高 reliability。
+又稱 multiprocessor 或 tightly coupled system，有兩顆以上的 CPU 或 core，通常透過 shared memory 溝通。目的是提高 throughput、比多台電腦省成本，以及提高 reliability。
 
 ::example::
 
@@ -78,7 +78,7 @@ clicks: 1
 
 ::example::
 
-Blade server 的機箱插著多張處理器板，每張 blade 各自開機、執行自己的作業系統。
+一顆 8 core 的處理器：8 個 core 在同一顆晶片上，由同一個作業系統管理。
 
 ---
 layout: figure

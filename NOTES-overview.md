@@ -94,7 +94,7 @@
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
-講稿：又稱 multiprocessor 或 tightly coupled system，有一顆以上的 CPU 或 core，通常透過 shared memory 溝通。目的是提高 throughput、比多台電腦省成本，以及提高 reliability。例子：一台伺服器插兩顆各 32 core 的 CPU，共用同一組記憶體。
+講稿：又稱 multiprocessor 或 tightly coupled system，有兩顆以上的 CPU 或 core，通常透過 shared memory 溝通。目的是提高 throughput、比多台電腦省成本，以及提高 reliability。例子：一台伺服器插兩顆各 32 core 的 CPU，共用同一組記憶體。
 
 ## 第 20 張　Tightly Coupled 與 Loosely Coupled
 
@@ -108,7 +108,7 @@
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
-講稿：同一顆晶片（die）上有多個 core。晶片內的溝通比晶片之間快，一顆多核心晶片的耗電量也遠低於多顆單核心晶片。例子：Blade server 的機箱插著多張處理器板，每張 blade 各自開機、執行自己的作業系統。
+講稿：同一顆晶片（die）上有多個 core。晶片內的溝通比晶片之間快，一顆多核心晶片的耗電量也遠低於多顆單核心晶片。例子：一顆 8 core 的處理器：8 個 core 在同一顆晶片上，由同一個作業系統管理。
 
 ## 第 23 張　UMA 與 NUMA
 
