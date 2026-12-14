@@ -74,7 +74,7 @@ function place(n) {
 .ps-index div { transition: color .4s; }
 .ps-index .ps-cur { color: var(--accent-text); font-weight: 700; }
 .ps-stage { position: absolute; left: 480px; top: 0; width: 1280px; height: 620px; font-family: var(--font-mono); }
-.ps .ps-value { position: absolute; left: 0; top: 0; font-size: 72px; line-height: 90px; font-weight: 600; white-space: nowrap; transform-origin: 0 0; color: var(--accent-text); transform: translateY(500px); transition: opacity .35s, color .5s; }
+.ps .ps-value { position: absolute; left: 0; top: 0; font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 72px; line-height: 90px; font-weight: 600; white-space: nowrap; transform-origin: 0 0; color: var(--accent-text); transform: translateY(500px); transition: opacity .35s, color .5s; }
 .ps .ps-value.ps-in { transform: scale(.56); color: var(--ink); }
 
 /* Parts for the slot. Positions come from the slide; ps-off hides a part. */
