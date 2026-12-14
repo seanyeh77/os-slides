@@ -19,10 +19,10 @@ const clk = useClicks('compare:' + props.left + props.right)
           <div class="cmp-h b">{{ right }}</div>
           <template v-for="(r, i) in rows" :key="i">
             <div class="cmp-k" :class="{ z: i % 2 === 1 }">{{ r[0] }}</div>
-            <div v-if="r.length === 2" class="cmp-v same" :class="{ off: reveal && clk <= i, z: i % 2 === 1 }" v-html="r[1]" />
+            <div v-if="r.length === 2" class="cmp-v same" :class="{ z: i % 2 === 1 }"><div class="cmp-in" :class="{ wait: reveal && clk <= i }" v-html="r[1]" /></div>
             <template v-else>
-              <div class="cmp-v" :class="{ off: reveal && clk <= i, z: i % 2 === 1 }" v-html="r[1]" />
-              <div class="cmp-v" :class="{ off: reveal && clk <= i, z: i % 2 === 1 }" v-html="r[2]" />
+              <div class="cmp-v" :class="{ z: i % 2 === 1 }"><div class="cmp-in" :class="{ wait: reveal && clk <= i }" v-html="r[1]" /></div>
+              <div class="cmp-v" :class="{ z: i % 2 === 1 }"><div class="cmp-in" :class="{ wait: reveal && clk <= i }" v-html="r[2]" /></div>
             </template>
           </template>
         </div>

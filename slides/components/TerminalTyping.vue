@@ -38,7 +38,7 @@ const caret = '<span class="caret"></span>'
 // Each command may carry its own prompt (p), e.g. inside a container.
 const pOf = (i) => props.cmds[i]?.p ?? props.prompt
 const pAfter = (i) => props.cmds[i]?.after ?? (props.cmds[i + 1] ? pOf(i + 1) : pOf(i))
-const pr = (p) => `<span class="pr">${esc(p)}</span>`
+const pr = (p) => `<span class="term-pr">${esc(p)}</span>`
 // Finished command lines show a copy icon while the pointer is over that line,
 // for students following along on their own screen. Never in presenter or
 // print mode.

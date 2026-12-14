@@ -1,12 +1,12 @@
 <script setup>
 import { computed } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // Process states and the four moments a CPU scheduling decision can happen.
 // Step 1 shows the diagram; steps 2 to 5 highlight decision points 1 to 4.
 defineProps({ captions: Array })
-const { $clicks } = useSlideContext()
-const s = computed(() => Math.min($clicks.value, 4) + 1)
+const clk = useClicks('states')
+const s = computed(() => Math.min(clk.value, 4) + 1)
 const on = (k) => s.value === k + 1
 </script>
 
@@ -37,7 +37,7 @@ const on = (k) => s.value === k + 1
       <text x="770" y="198" text-anchor="middle">interrupt</text>
       <path d="M638 372H480V128" class="ln" :class="{ hl: on(3) }" marker-end="url(#ah-st)" />
       <text x="559" y="360" text-anchor="middle">I/O done</text>
-      <defs><marker id="ah-st" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333333" /></marker></defs>
+      <defs><marker id="ah-st" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" class="ah" /></marker></defs>
     </svg>
   </Stepper>
 </template>

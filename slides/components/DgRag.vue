@@ -26,8 +26,8 @@ const dots = (cx, cy, n) => Array.from({ length: n }, (_, i) => [cx + (i - (n - 
         <text :x="r[1] + 70" :y="r[2] + 40" text-anchor="middle" class="b">{{ r[0] }}</text>
         <circle v-for="(d, i) in dots(r[1] + 70, r[2] + 78, r[3])" :key="i" :cx="d[0]" :cy="d[1]" r="9" fill="#1a1a1a" />
       </g>
-      <path v-for="(e, i) in dead" :key="i" :d="e[0]" class="ln" :class="{ hl: s >= 2 && e[1] }" :marker-end="`url(#${s >= 2 && e[1] ? 'ah-rgh' : 'ah-rg'})`" />
-      <defs><marker id="ah-rg" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333333" /></marker><marker id="ah-rgh" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto"><path d="M0 0L10 5L0 10z" style="fill: var(--accent)" /></marker></defs>
+      <path v-for="(e, i) in dead" :key="i" :d="e[0]" class="ln" :class="{ hl: s >= 2 && e[1] }" marker-end="url(#ah-rg)" />
+      <defs><marker id="ah-rg" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" class="ah" /></marker></defs>
     </svg>
     <svg v-else viewBox="-4 -4 1312 616" role="img" aria-label="Resource-allocation graph with a cycle but no deadlock">
       <g v-for="p in [['P1', 100, 300], ['P3', 650, 300], ['P2', 1200, 85], ['P4', 1200, 515]]" :key="p[0]">
@@ -39,8 +39,8 @@ const dots = (cx, cy, n) => Array.from({ length: n }, (_, i) => [cx + (i - (n - 
         <text :x="r[1] + 70" :y="r[2] + 40" text-anchor="middle" class="b">{{ r[0] }}</text>
         <circle v-for="(d, i) in dots(r[1] + 70, r[2] + 78, r[3])" :key="i" :cx="d[0]" :cy="d[1]" r="9" fill="#1a1a1a" />
       </g>
-      <path v-for="(e, i) in safe" :key="i" :d="e[0]" class="ln" :class="{ hl: s >= 2 && e[1] }" :marker-end="`url(#${s >= 2 && e[1] ? 'ah-rg2h' : 'ah-rg2'})`" />
-      <defs><marker id="ah-rg2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333333" /></marker><marker id="ah-rg2h" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto"><path d="M0 0L10 5L0 10z" style="fill: var(--accent)" /></marker></defs>
+      <path v-for="(e, i) in safe" :key="i" :d="e[0]" class="ln" :class="{ hl: s >= 2 && e[1] }" marker-end="url(#ah-rg2)" />
+      <defs><marker id="ah-rg2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" class="ah" /></marker></defs>
     </svg>
   </Stepper>
 </template>

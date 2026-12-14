@@ -26,7 +26,7 @@ const cur = (i) => props.hl && clk.value - props.start > 0 && i >= upto(clk.valu
     </thead>
     <tbody>
       <tr v-for="(r, i) in rows" :key="i" :class="{ cur: cur(i) }">
-        <td v-for="(c, j) in r" :key="j" :class="{ hide: j >= keep && !shown(i), num: num.includes(j) }" v-html="c" />
+        <td v-for="(c, j) in r" :key="j" :class="{ num: num.includes(j) }"><div class="rt-in" :class="{ wait: j >= keep && !shown(i) }" v-html="c" /></td>
       </tr>
     </tbody>
   </table>

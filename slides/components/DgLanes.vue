@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // Lanes on a shared cycle axis. rows: [{ label, segs: [[text, start, end, kind]] }],
 // kind: run (green), stall (white), flush (gray), idle (white, no text).
@@ -11,8 +11,8 @@ const props = defineProps({
   captions: { type: Array, default: () => [] },
   unit: { type: String, default: 'cycle' },
 })
-const { $clicks } = useSlideContext()
-const s = computed(() => Math.min($clicks.value, props.show.length - 1))
+const clk = useClicks('lanes:' + props.captions.join('|'))
+const s = computed(() => Math.min(clk.value, props.show.length - 1))
 const LW = 220, X0 = LW + 20, W = 1320, RH = 84, GAP = 28, AX = 56
 const T = computed(() => Math.max(...props.rows.flatMap((r) => r.segs.map((g) => g[2]))))
 const x = (t) => X0 + (t / T.value) * W

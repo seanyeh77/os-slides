@@ -72,7 +72,7 @@ const scan = computed(() => Math.max(1, phase.value) - 1)
     <div class="fsi" :class="{ quick }">
       <div class="term big fsi-term" :class="{ off: layer }">
         <div class="term-bar"><i /><i /><i /></div>
-        <pre class="term-body"><div><span class="pr">$</span> ls -igo report.txt</div><div>3410789 -rw-rw-r-- 1 12000 Dec 14 16:38 report.txt</div><div><span class="pr">$</span> {{ CMD.slice(0, typed) }}<span v-if="typed < CMD.length" class="caret" /></div><div v-if="step === END" class="show">line 091: data on line 91 of report.txt</div><div v-if="step === END" class="show"><span class="pr">$</span> <span class="caret" /></div><div v-else-if="typed === CMD.length"><span class="caret" /></div></pre>
+        <pre class="term-body"><div><span class="term-pr">$</span> ls -igo report.txt</div><div>3410789 -rw-rw-r-- 1 12000 Dec 14 16:38 report.txt</div><div><span class="term-pr">$</span> {{ CMD.slice(0, typed) }}<span v-if="typed < CMD.length" class="caret" /></div><div v-if="step === END" class="show">line 091: data on line 91 of report.txt</div><div v-if="step === END" class="show"><span class="term-pr">$</span> <span class="caret" /></div><div v-else-if="typed === CMD.length"><span class="caret" /></div></pre>
       </div>
 
       <div class="fsi-in" :class="{ off: !layer }">

@@ -8,7 +8,6 @@ import { useClicks } from '../utils/clicks.js'
 const props = defineProps({ chapter: String, items: { type: Array, required: true }, numbered: Boolean })
 const clk = useClicks('focus:' + props.items.map((i) => i.title).join('|'))
 const cur = computed(() => Math.min(clk.value, props.items.length - 1))
-const item = computed(() => props.items[cur.value])
 </script>
 
 <template>
@@ -19,17 +18,18 @@ const item = computed(() => props.items[cur.value])
       <ol class="fc-index">
         <li v-for="(it, i) in items" :key="i" :class="{ on: i === cur, done: i < cur }">
           <span class="fc-n">{{ numbered ? i + 1 : String(i + 1).padStart(2, '0') }}</span>
-          <span class="fc-t">{{ it.title }}</span>
+          <span class="fc-t" :data-t="it.title">{{ it.title }}</span>
         </li>
       </ol>
-      <Transition name="fc-swap" mode="out-in">
-        <div :key="cur" class="fc-main">
-          <div v-if="item.label" class="fc-label">{{ item.label }}</div>
-          <div class="fc-title">{{ item.title }}</div>
-          <code v-if="item.code" class="fc-code">{{ item.code }}</code>
-          <div class="fc-text" v-html="item.text" />
+      <!-- Every item takes part in the layout, so the column is as high as the highest one on every click. -->
+      <div class="fc-stack mv-stack">
+        <div v-for="(it, i) in items" :key="i" class="fc-main mv-one" :class="{ cur: i === cur }">
+          <div v-if="it.label" class="fc-label">{{ it.label }}</div>
+          <div class="fc-title">{{ it.title }}</div>
+          <code v-if="it.code" class="fc-code">{{ it.code }}</code>
+          <div class="fc-text" v-html="it.text" />
         </div>
-      </Transition>
+      </div>
     </div>
   </div>
 </template>

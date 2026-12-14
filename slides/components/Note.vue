@@ -1,11 +1,11 @@
 <script setup>
 import { computed } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // One margin note per click step; the last one stays after the final click.
 const props = defineProps({ notes: { type: Array, required: true } })
-const { $clicks } = useSlideContext()
-const text = computed(() => props.notes[Math.min($clicks.value, props.notes.length - 1)])
+const clk = useClicks('note:' + props.notes.join('|'))
+const text = computed(() => props.notes[Math.min(clk.value, props.notes.length - 1)])
 </script>
 
 <template>

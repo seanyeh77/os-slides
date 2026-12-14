@@ -20,8 +20,8 @@ const s = computed(() => Math.min(clk.value, props.steps - 1) + 1)
     <slot :s="s" />
     <div v-if="steps > 1 || captions.length" class="sd-foot">
       <!-- Every caption takes part in the layout, so the height is that of the longest one at every step. -->
-      <div class="sd-caps">
-        <p v-for="(c, k) in captions" :key="k" class="sd-cap" :class="{ cur: k === s - 1 }">{{ c }}</p>
+      <div class="sd-caps mv-stack">
+        <p v-for="(c, k) in captions" :key="k" class="sd-cap mv-one" :class="{ cur: k === s - 1 }">{{ c }}</p>
       </div>
       <span v-if="steps > 1" class="sd-count">Step {{ s }} of {{ steps }}</span>
     </div>
@@ -30,7 +30,5 @@ const s = computed(() => Math.min(clk.value, props.steps - 1) + 1)
 </template>
 
 <style>
-.sd-caps { display: grid; flex: 1; }
-.sd-caps .sd-cap { grid-area: 1 / 1; visibility: hidden; }
-.sd-caps .sd-cap.cur { visibility: visible; }
+.sd-caps { flex: 1; }
 </style>
