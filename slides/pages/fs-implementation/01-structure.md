@@ -94,46 +94,49 @@ clicks: 4
 ---
 layout: figure
 chapter: Ch 1 · File-System Structure
-clicks: 4
+clicks: 5
 ---
 
 # open() 與 read() 的流程
 
-<Dg :w="1600" :h="520" :steps="5" label="Structures used by open and read"
-  gloss="User space 使用者空間、Kernel memory 核心記憶體、read in 讀入、copy 複製、Data blocks 資料 block"
+<Dg :w="1600" :h="520" :steps="6" label="Structures used by open and read"
   :captions="[
     'open(name)：先在記憶體中的 directory structure 搜尋檔名。',
     '記憶體中沒有時，從磁碟讀入 directory structure。',
-    '找到檔案後，把它的 FCB 複製到 system-wide open-file table。',
-    'Per-process table 新增一個 entry 指向它，entry 的編號就是回傳給程式的 file descriptor。',
-    'read(fd)：由 fd 找到 per-process entry，再到 system-wide table 取得 data block 的位置並讀取。',
+    '讀入檔案的 FCB，檢查呼叫者的權限。沒有權限時 open() 失敗，不會回傳 fd。',
+    '權限符合，才把 FCB 複製到 system-wide open-file table。',
+    'Per-process table 新增 entry 指向它，entry 的編號就是回傳的 file descriptor。',
+    'read(fd)：由 fd 找到兩張表的 entry，取得 data block 的位置，不再檢查檔案權限。',
   ]"
   :boxes="[
     { x: 0, y: 0, w: 300, h: 520, c: 'outer', t: 'User space', at: 'top' },
     { x: 30, y: 90, w: 240, h: 64, c: 'plain', t: 'open(name)', m: true, hl: [1] },
-    { x: 30, y: 370, w: 240, h: 64, c: 'plain', t: 'read(fd)', m: true, from: 5, hl: [5] },
+    { x: 30, y: 370, w: 240, h: 64, c: 'plain', t: 'read(fd)', m: true, from: 6, hl: [6] },
     { x: 400, y: 0, w: 760, h: 520, c: 'outer', t: 'Kernel memory', at: 'top' },
-    { x: 430, y: 90, w: 330, h: 64, c: 'node', t: 'Directory structure', hl: [1] },
-    { x: 800, y: 230, w: 330, h: 64, c: 'svc', t: 'System-wide table', from: 3, hl: [3] },
-    { x: 430, y: 370, w: 330, h: 64, c: 'svc', t: 'Per-process table', from: 4, hl: [4] },
+    { x: 430, y: 90, w: 300, h: 64, c: 'node', t: 'Directory structure', hl: [1] },
+    { x: 830, y: 230, w: 300, h: 64, c: 'plain', t: 'Permission check', from: 3, hl: [3] },
+    { x: 430, y: 230, w: 300, h: 64, c: 'svc', t: 'System-wide table', from: 4, hl: [4] },
+    { x: 430, y: 370, w: 300, h: 64, c: 'svc', t: 'Per-process table', from: 5, hl: [5] },
     { x: 1260, y: 0, w: 340, h: 520, c: 'outer', t: 'Disk', at: 'top' },
     { x: 1280, y: 90, w: 300, h: 64, c: 'bar', t: 'Directory structure', hl: [2] },
     { x: 1280, y: 230, w: 300, h: 64, c: 'bar', t: 'FCB', hl: [3] },
-    { x: 1280, y: 370, w: 300, h: 64, c: 'bar', t: 'Data blocks', hl: [5] },
+    { x: 1280, y: 370, w: 300, h: 64, c: 'bar', t: 'Data blocks', hl: [6] },
   ]"
   :lines="[
     { p: [[270, 122], [426, 122]], hl: [1] },
-    { p: [[1280, 122], [764, 122]], from: 2, hl: [2] },
+    { p: [[1280, 122], [734, 122]], from: 2, hl: [2] },
     { p: [[1280, 262], [1134, 262]], from: 3, hl: [3] },
-    { p: [[760, 402], [965, 402], [965, 298]], from: 4, hl: [4, 5] },
-    { p: [[430, 386], [340, 386], [340, 138], [274, 138]], from: 4, until: 4, hl: [4] },
-    { p: [[270, 402], [426, 402]], from: 5, hl: [5] },
-    { p: [[1130, 280], [1200, 280], [1200, 402], [1276, 402]], from: 5, hl: [5] },
+    { p: [[830, 262], [734, 262]], from: 4, hl: [4] },
+    { p: [[580, 370], [580, 298]], from: 5, hl: [5, 6] },
+    { p: [[430, 386], [340, 386], [340, 138], [274, 138]], from: 5, until: 5, hl: [5] },
+    { p: [[270, 402], [426, 402]], from: 6, hl: [6] },
+    { p: [[730, 280], [780, 280], [780, 402], [1276, 402]], from: 6, hl: [6] },
   ]"
   :labels="[
-    { x: 1020, y: 108, t: 'read in', from: 2 },
-    { x: 1205, y: 248, t: 'copy', from: 3 },
-    { x: 352, y: 268, t: 'fd', a: 'start', from: 4, until: 4, hl: [4] },
+    { x: 1005, y: 108, t: 'read in', from: 2 },
+    { x: 1205, y: 248, t: 'read in', from: 3 },
+    { x: 780, y: 248, t: 'allowed', from: 4 },
+    { x: 352, y: 268, t: 'fd', a: 'start', from: 5, until: 5, hl: [5] },
   ]"
 />
 

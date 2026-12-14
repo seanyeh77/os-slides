@@ -44,7 +44,11 @@ Note：
 
 ## 第 8 張　open() 與 read() 的流程
 
-講稿：步驟 1 到 4 是 open，步驟 5 是 read。重點是 open 只做一次搜尋，之後 read 直接透過 fd 找到 FCB，不再碰 directory。
+講稿：步驟 1 到 5 是 open，步驟 6 是 read。重點是 open 只做一次搜尋和一次權限檢查，之後 read 直接透過 fd 找到 FCB，不再碰 directory。
+
+步驟 3：FCB 記錄 owner、group 與權限，OS 用它比對呼叫者的身分和要求的開啟方式（讀或寫）。不符合就回傳錯誤，兩張 table 都不會新增 entry。路徑上的每一層 directory 也要有 execute 權限，才能往下搜尋。
+
+被問到時：開啟之後再把檔案改成 000，原本的 fd 仍然可以讀，重新 open() 才會得到 Permission denied（2026-12-14 在 Debian 13 實測）。read() 只確認這個 fd 當初是以可讀的方式開啟。
 
 ## 第 9 張　建立檔案的步驟
 

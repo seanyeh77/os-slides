@@ -82,7 +82,7 @@ chapter: Ch 1 · File Concept
 
 # open() 之後不必再搜尋 directory
 
-`open()` 找到檔案後，把它的資訊記在 open-file table，之後的 `read()`、`write()` 直接使用 table 中的資料。
+`open()` 找到檔案並確認權限後，把它的資訊記在 open-file table，之後的 `read()`、`write()` 直接使用 table 中的資料。
 
 ---
 layout: compare
