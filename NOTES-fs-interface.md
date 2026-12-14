@@ -45,7 +45,61 @@ Note：
 
 ## 第 9 張　兩個 Process 開啟同一個檔案
 
-講稿：步驟 1，P1 開檔，open count 為 1。步驟 2，P2 開同一個檔案，各自的 file pointer 不同，但 system-wide entry 只有一份，count 變成 2。步驟 3，P1 關檔，count 降為 1，entry 留給 P2。圖中的 FCB 是磁碟上記錄檔案資訊的結構，下一份簡報會詳細介紹。
+動畫：terminal 輸入指令後停住，畫面換成 OS 內部。左側的索引分成 P1 open()、P2 open()、P1 close() 三組，兩層 table 一直留在畫面上，每次點擊只處理一個 table。每個 call 完成後回到 terminal 顯示輸出。
+
+講稿：
+
+- 開始：foo.txt 只有一行，19 bytes，接下來有兩個 process 要開啟它。
+- 第 1 次點擊：two 建立 P1 與 P2，P1 先呼叫 open()。
+- 第 2 次點擊：OS 先找到檔案並檢查權限，通過後才在 system-wide table 新增 entry，open count 是 1。
+- 第 3 次點擊：P1 自己的 per-process table 新增 fd 3，file pointer 是 0，並指向剛才的 entry。
+- 第 4 次點擊：open() 回傳 3。P1 讀了 8 bytes，所以 file pointer 變成 8。接著換 P2 開啟同一個檔案，請聽眾先猜 P2 會從哪裡開始讀。
+- 第 5 次點擊：P2 同樣要通過權限檢查，但 foo.txt 已經有 entry，所以只把 open count 加到 2。
+- 第 6 次點擊：P2 的 table 也新增 fd 3，file pointer 從 0 開始，P1 的 8 不受影響。
+- 第 7 次點擊：P2 也得到 3，這兩個 3 屬於不同的 table。接著 P1 關閉檔案。
+- 第 8 次點擊：先移除 P1 的 fd 3。
+- 第 9 次點擊：再把 open count 降為 1。P2 還在使用，所以 entry 保留。
+- 第 10 次點擊：P1 已經關閉，P2 仍然讀得到，而且讀到開頭的 one，證明它有自己的 file pointer。P2 也關閉後，open count 降為 0，entry 才移除。
+
+數字來源：2026-12-14 在 Debian 13（Linux 6.12.63）以 uid 1000 實際執行的輸出，檔案放在 tmpfs 上。程式以 `gcc -w -o two two.c` 編譯，foo.txt 由 `printf 'one two three four\n' > foo.txt` 建立。Open count 是課本模型的欄位，由 open() 與 close() 的次數得出，不是量測的數字。
+
+```c
+// P1 and P2 open the same file. Every line is printed by the process that made the call.
+#include <fcntl.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <errno.h>
+static int toP1[2], toP2[2]; static char c;
+static void go(int *p) { write(p[1], "x", 1); }
+static void await(int *p) { read(p[0], &c, 1); }
+static int open_(const char *who, const char *f) { int fd = open(f, O_RDONLY); printf("%s open(\"%s\") = %d%s%s\n", who, f, fd, fd < 0 ? " " : "", fd < 0 ? strerror(errno) : ""); return fd; }
+static void read_(const char *who, int fd, int n) { char b[64] = {0}; int r = read(fd, b, n); printf("%s read(%d, \"%s\", %d) = %d\n", who, fd, b, n, r); }
+int main(int argc, char **argv) {
+  setvbuf(stdout, 0, _IONBF, 0);
+  pipe(toP1); pipe(toP2);
+  // keep the pipes away from fd 3, the number that a new open() gets in an ordinary program
+  for (int k = 0; k < 2; k++) { int a = fcntl(toP1[k], F_DUPFD, 10), b = fcntl(toP2[k], F_DUPFD, 10); close(toP1[k]); close(toP2[k]); toP1[k] = a; toP2[k] = b; }
+  if (fork() == 0) { // P2
+    await(toP2); int fd = open_("P2", argv[1]); go(toP1);
+    await(toP2); read_("P2", fd, 4); close(fd); return 0;
+  }
+  int fd = open_("P1", argv[1]); read_("P1", fd, 8); go(toP2); // P1
+  await(toP1); printf("P1 close(%d) = %d\n", fd, close(fd)); go(toP2);
+  wait(0); return 0;
+}
+```
+
+被問到時：
+
+- Linux 與課本的差別：課本把 file pointer 放在 per-process table，並讓兩次 open() 共用一個 system-wide entry。Linux 每次 open() 都建立一個新的 open file description，file offset 在其中，兩個 description 再指向同一個 inode。看到的結果相同：分別開啟時，各有自己的位置。
+- fork() 之後的 fd：子 process 繼承的 fd 共用同一個 offset。實測 parent 的位置是 8，child 用繼承的 fd 讀 4 bytes 後，parent 的位置變成 12（`/proc/self/fdinfo`）。投影片中的兩個 process 是在 fork() 之後各自呼叫 open()，所以不共用。
+- 權限不符：檔案權限為 000 時，兩個 process 的 open() 都回傳 -1（Permission denied）。檔案不存在時也回傳 -1（No such file or directory）。都不會得到 fd。
+- 重複關閉：對同一個 fd 呼叫第二次 close() 會得到 EBADF。
+- 開啟中的檔案被刪除：directory 的 entry 移除，已開啟的 fd 仍然可以讀取，最後一個使用者關閉後才釋放空間。
+
+以上的失敗與 fork() 的情況都在 2026-12-14 於同一台主機實測。
 
 ## 第 10 張　Open-File 屬性存放的位置
 
@@ -67,7 +121,55 @@ Note：
 
 ## 第 14 張　Index Access 的查詢過程
 
-講稿：三個步驟對應 index access 的定義：先搜尋 index，再取得 pointer，最後直接讀 block。檔案很大時 index 也會很大，可以再建一層 index。
+動畫：terminal 輸入指令後停住，畫面先進入 index file，框由 Baker 移到 Smith，得到 block 95。這個結果移到上方，成為讀取 relative file 的輸入，最後回到 terminal 顯示輸出。
+
+講稿：
+
+- 開始：資料檔 409600 bytes，也就是 100 個 block，index 只有 84 bytes。
+- 第 1 次點擊：用姓氏查兩個人，先看 Smith 的過程。
+- 第 2 次點擊：index 依姓氏排序，所以從中間的 Baker 開始比較。Smith 在後面，前半不必再看，下一個比較的就是 Smith，得到 block 95。
+- 第 3 次點擊：每個 block 是 4096 bytes，95 乘以 4096 是 389120，直接從這個位置讀一個 block。
+- 第 4 次點擊：輸出顯示資料檔只讀了 4096 bytes。Jones 不在 index 中，所以沒有讀取資料檔。
+
+檔案很大時 index 也會很大，可以再建一層 index，先查 primary index，再查 secondary index。
+
+數字來源：2026-12-14 在 Debian 13（Linux 6.12.63）以 uid 1000 實際執行的輸出，檔案放在 tmpfs 上。程式以 `gcc -w -o lookup lookup.c` 編譯。people.idx 有 7 筆，每筆 12 bytes（8 bytes 的姓氏與 4 bytes 的 block 編號），people.dat 的 block 12、27、31、40、58、95、97 存放這 7 筆資料，其餘為 0。人名與年齡是虛構的。比較順序 Baker、Smith 由同一個程式設定 TRACE=1 印出。
+
+```c
+// Index access: people.idx is sorted by name and read once, people.dat is read one block at a time.
+#include <stdlib.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+struct entry { char name[8]; int block; } e[64];
+int main(int argc, char **argv) {
+  setvbuf(stdout, 0, _IONBF, 0);
+  int idx = open("people.idx", O_RDONLY), dat = open("people.dat", O_RDONLY);
+  long n = pread(idx, e, sizeof e, 0);
+  printf("people.idx: %ld bytes read from byte 0\n", n);
+  for (int a = 1; a < argc; a++) {
+    int lo = 0, hi = n / sizeof *e - 1, at = -1;
+    while (lo <= hi) {
+      int mid = (lo + hi) / 2, d = strcmp(argv[a], e[mid].name);
+      if (getenv("TRACE")) fprintf(stderr, "  %s ? %s\n", argv[a], e[mid].name);
+      if (!d) { at = e[mid].block; break; }
+      if (d < 0) hi = mid - 1; else lo = mid + 1;
+    }
+    if (at < 0) { printf("%s: not in people.idx\n", argv[a]); continue; }
+    char b[4096]; long r = pread(dat, b, sizeof b, at * 4096L);
+    printf("people.dat: %ld bytes read from byte %ld\n%s\n", r, at * 4096L, b);
+  }
+}
+```
+
+被問到時：
+
+- 找不到時的比較順序：Jones 依序和 Baker、Smith、Davis 比較，三次之後確定不存在。
+- 不用 index 的做法：從 block 0 依序讀到 Smith，需要讀 96 個 block。
+- Index 放在哪裡：課本的做法是把 index 留在記憶體中。這個程式也只讀一次 people.idx，查第二個名字時不再讀取。
+- UNIX 與 Linux 的做法：kernel 把檔案視為一連串 bytes，不提供 index access。Index 由程式或資料庫自己維護，再用 pread() 或 lseek() 直接讀取指定的位置。
+- 資料更新時：新增或搬移資料後，index 也要一起更新，否則會指向錯誤的 block。
 
 ## 第 15 張　Sequential 與 Direct Access 的比較
 

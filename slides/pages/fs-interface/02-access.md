@@ -34,36 +34,19 @@ items:
 ---
 layout: figure
 chapter: Ch 2 · Access Methods
-clicks: 2
+clicks: 4
 takeaway: 檔案很大時 index 本身也會變大，可以再替 index 建一層 index。
 ---
 
 # Index Access 的查詢過程
 
-<Dg :w="1440" :h="430" :steps="3" label="Index access looks up a pointer then reads the record"
-  gloss="示意圖。Index file 索引檔、Relative file 以 block 編號存取的資料檔、pointer 指標"
+<IndexLookup
   :captions="[
-    '要找姓 Smith 的紀錄：先在依名字排序的 index file 中搜尋。',
-    'Index 中 Smith 那一列存的是 pointer，指向 relative file 的 block 95。',
-    '依 pointer 直接讀取 block 95，不必從頭掃過整個檔案。',
-  ]"
-  :boxes="[
-    { x: 0, y: 0, w: 440, h: 430, c: 'outer', t: 'Index file', at: 'top' },
-    { x: 20, y: 66, w: 400, h: 64, c: 'node', t: 'Adams      block 12', m: true },
-    { x: 20, y: 150, w: 400, h: 64, c: 'node', t: 'Arthur     block 27', m: true },
-    { x: 20, y: 234, w: 400, h: 64, c: 'node', t: 'Asher      block 31', m: true },
-    { x: 20, y: 318, w: 400, h: 64, c: 'node', t: 'Smith      block 95', m: true, hl: [1, 2] },
-    { x: 1000, y: 0, w: 440, h: 430, c: 'outer', t: 'Relative file', at: 'top' },
-    { x: 1020, y: 66, w: 400, h: 64, c: 'bar', t: 'block 12' },
-    { x: 1020, y: 150, w: 400, h: 64, c: 'bar', t: 'block 27' },
-    { x: 1020, y: 234, w: 400, h: 64, c: 'bar', t: 'block 31' },
-    { x: 1020, y: 318, w: 400, h: 64, c: 'bar', t: 'block 95', hl: [3] },
-  ]"
-  :lines="[
-    { p: [[420, 350], [1016, 350]], from: 2, hl: [2] },
-  ]"
-  :labels="[
-    { x: 718, y: 336, t: 'pointer', from: 2 },
+    'people.dat 有 100 個 4096 bytes 的 block，其中 7 個各存一個人的資料。people.idx 是它的 index。',
+    '用姓氏查詢 Smith 與 Jones，按下 Enter 後，先查 Smith。',
+    'Index 依姓氏排序，可以用 binary search，找到後取得指向資料的 block 編號。',
+    '資料檔是 relative file，由 block 編號算出位置，直接讀取 block 95，不必讀前面的 95 個 block。',
+    '查 Smith 只讀取資料檔的一個 block。Jones 不在 index 中，完全不必讀取資料檔。',
   ]"
 />
 

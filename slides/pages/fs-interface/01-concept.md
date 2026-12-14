@@ -104,32 +104,25 @@ rows:
 ---
 layout: figure
 chapter: Ch 1 · File Concept
-clicks: 2
+clicks: 10
 takeaway: 每個 process 有自己的 file pointer，disk location 與 open count 只在 system-wide table 存一份。
 ---
 
 # 兩個 Process 開啟同一個檔案
 
-<Dg :w="1500" :h="500" :steps="3" label="Two processes open the same file"
-  gloss="示意圖。Per-process table 每個 process 的表、System-wide table 全系統共用的表、FCB（file control block）記錄檔案的權限、大小與 data block 的位置"
+<TwoOpen
   :captions="[
-    'P1 開啟 foo.txt：P1 的 table 新增 fd 3，system-wide table 新增一個 entry，open count 為 1。',
-    'P2 也開啟 foo.txt：P2 有自己的 fd 3 與 file pointer，兩者指向同一個 system-wide entry，open count 為 2。',
-    'P1 關閉檔案：P1 的 entry 移除，open count 降為 1，system-wide entry 仍保留給 P2 使用。',
-  ]"
-  :boxes="[
-    { x: 0, y: 0, w: 460, h: 200, c: 'outer', t: 'P1 per-process table', at: 'top' },
-    { x: 20, y: 70, w: 420, h: 110, c: 'node', t: 'fd 3\nfile pointer 120', until: 2 },
-    { x: 0, y: 300, w: 460, h: 200, c: 'outer', t: 'P2 per-process table', at: 'top', from: 2 },
-    { x: 20, y: 370, w: 420, h: 110, c: 'node', t: 'fd 3\nfile pointer 0', from: 2 },
-    { x: 660, y: 120, w: 460, h: 260, c: 'outer', t: 'System-wide table', at: 'top' },
-    { x: 680, y: 190, w: 420, h: 170, c: 'svc', t: { 1: 'foo.txt\nopen count 1\ndisk location', 2: 'foo.txt\nopen count 2\ndisk location', 3: 'foo.txt\nopen count 1\ndisk location' }, hl: [1, 2, 3] },
-    { x: 1300, y: 190, w: 200, h: 170, c: 'bar', t: 'FCB\non disk' },
-  ]"
-  :lines="[
-    { p: [[440, 125], [560, 125], [560, 240], [676, 240]], until: 2 },
-    { p: [[440, 425], [560, 425], [560, 310], [676, 310]], from: 2 },
-    { p: [[1100, 275], [1296, 275]] },
+    'foo.txt 有 19 bytes，接下來由兩個 process 各自開啟它。',
+    'two 建立 P1 與 P2，每一行由呼叫的 process 印出。P1 先呼叫 open()，停下來等待 OS。',
+    'OS 找到檔案並確認權限後，在 system-wide table 新增 entry，open count 為 1。',
+    'P1 的 per-process table 新增 fd 3，file pointer 從 0 開始，並指向 system-wide entry。',
+    'P1 用 fd 3 讀取 8 bytes，它的 file pointer 移到 8。接著換 P2 呼叫 open()。',
+    '權限檢查通過後，foo.txt 已有 entry，不再新增，只把 open count 加到 2。',
+    'P2 的 table 也新增 fd 3，file pointer 從 0 開始，與 P1 的 8 無關。',
+    '兩個 fd 都是 3，各屬於自己的 process。接著 P1 呼叫 close()。',
+    'P1 的 fd 3 移除，它不再指向 system-wide entry。',
+    'Open count 降為 1，P2 還在使用，所以 entry 保留。降為 0 時才會移除。',
+    'P1 關閉檔案後，P2 仍然可以讀取，而且從自己的位置 0 開始。',
   ]"
 />
 
