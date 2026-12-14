@@ -54,7 +54,7 @@ clicks: 3
 
 # Child 執行 ls，Parent 等它結束
 
-```c {all|2-4|5-8|all}
+```c {all|2-3|4|5-8}
 int main() {
     pid_t A = fork();
     if (A == 0) {                      /* child */
@@ -81,7 +81,7 @@ clicks: 3
 rows:
   - [記憶體與檔案, Address space 的複本、開啟的 file descriptor, 無]
   - [身分, UID、GID、環境變數、目前的 directory, 新的 PID，CPU 使用時間歸 0]
-  - [進行中的事, Signal 的處理設定, Pending signal、lock、timer、asynchronous I/O]
+  - [進行中的事, Signal 的處理設定, Pending signal、record lock、timer、asynchronous I/O]
 ---
 
 # fork() 繼承的內容
@@ -141,7 +141,7 @@ clicks: 3
 <div class="deflist">
   <div v-click="1"><b>正常結束</b><span>執行完最後一個敘述或呼叫 exit()，作業系統回收記憶體、開啟的檔案與 I/O buffer。</span></div>
   <div v-click="2"><b>Abort</b><span>Parent 可以終止 child，例如 child 用的資源超過分配量，或交給它的工作已經不需要。</span></div>
-  <div v-click="3"><b>Cascading termination</b><span>Parent 結束時，它所有的 child 也跟著被結束。</span></div>
+  <div v-click="3"><b>Cascading termination</b><span>有些系統在 parent 結束時，也會結束它所有的 child。UNIX 則不會，child 改由 init 接管。</span></div>
 </div>
 
 ---

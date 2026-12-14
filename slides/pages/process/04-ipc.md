@@ -50,7 +50,7 @@ clicks: 2
 
 # Producer 與 Consumer 共用一個 Buffer
 
-```c {all|2-3|8-9}
+```c {all|2-3|7-8}
 while (1) {                                    /* producer */
     while (((in + 1) % BUFFER_SIZE) == out) ;  /* full: wait */
     buffer[in] = nextProduced;

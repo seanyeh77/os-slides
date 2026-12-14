@@ -131,7 +131,7 @@ Note：
 
 ## 第 22 張　fork() 繼承的內容
 
-講稿：逐列比較。記憶體與檔案方面，Child 繼承為 Address space 的複本、開啟的 file descriptor，Child 不繼承為無。身分方面，Child 繼承為 UID、GID、環境變數、目前的 directory，Child 不繼承為新的 PID，CPU 使用時間歸 0。進行中的事方面，Child 繼承為 Signal 的處理設定，Child 不繼承為 Pending signal、lock、timer、asynchronous I/O。
+講稿：逐列比較。記憶體與檔案方面，Child 繼承為 Address space 的複本、開啟的 file descriptor，Child 不繼承為無。身分方面，Child 繼承為 UID、GID、環境變數、目前的 directory，Child 不繼承為新的 PID，CPU 使用時間歸 0。進行中的事方面，Child 繼承為 Signal 的處理設定，Child 不繼承為 Pending signal、record lock、timer、asynchronous I/O。
 
 ## 第 23 張　繼承是 fork 當下複製一份，之後各自獨立
 
@@ -153,7 +153,7 @@ Note：
 
 ## 第 26 張　Process Termination
 
-講稿：逐項點開：正常結束，執行完最後一個敘述或呼叫 exit()，作業系統回收記憶體、開啟的檔案與 I/O buffer。Abort，Parent 可以終止 child，例如 child 用的資源超過分配量，或交給它的工作已經不需要。Cascading termination，Parent 結束時，它所有的 child 也跟著被結束。
+講稿：逐項點開：正常結束，執行完最後一個敘述或呼叫 exit()，作業系統回收記憶體、開啟的檔案與 I/O buffer。Abort，Parent 可以終止 child，例如 child 用的資源超過分配量，或交給它的工作已經不需要。Cascading termination，有些系統在 parent 結束時，也會結束它所有的 child。UNIX 則不會，child 改由 init 接管。
 
 ## 第 27 張　Q2．迴圈執行 3 次 fork()，最後共有幾個 process？
 

@@ -38,7 +38,7 @@ clicks: 3
   :head="['Scheduler', '又稱', '負責', '執行頻率']"
   :rows="[
     ['Long-term', 'Job scheduler', '選擇哪些 process 載入記憶體，從 new 到 ready', '低，每幾分鐘一次'],
-    ['Short-term', 'CPU scheduler', '選擇下一個執行的 process，從 ready 到 running', '高，每 100 ms 一次'],
+    ['Short-term', 'CPU scheduler', '選擇下一個執行的 process，從 ready 到 running', '<span style=white-space:nowrap>高，至少每 100 ms 一次</span>'],
     ['Medium-term', '無', '選擇哪些 process swap out 或 swap in', '需要釋放記憶體時'],
   ]"
 />
