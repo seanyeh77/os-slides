@@ -46,69 +46,78 @@ Data area 的大小通常是 512 bytes、1 KB 或 4 KB。
 ---
 layout: figure
 chapter: Ch 3 · Disk Management
-clicks: 3
+clicks: 4
 takeaway: ROM 裡只放最小的 bootstrap，完整的 bootstrap 放在 boot disk 的 boot block，方便更新。
 ---
 
 # 從磁碟開機
 
-<Dg :w="1620" :h="200" :steps="4" label="Boot sequence from ROM to the boot sector"
-  gloss="Bootstrap in ROM 存在 ROM 的開機程式、MBR boot code 主開機紀錄中的開機程式、Partition table 分割表、Boot sector 開機磁區"
+<Dg :w="1700" :h="520" :steps="5" label="Boot sequence from ROM to the kernel"
   :captions="[
-    '執行 ROM 中的 bootstrap code，初始化 CPU、register、device controller 與記憶體。',
-    '讀取 boot disk 第一個 sector 的 MBR，執行其中的 boot code。',
-    'MBR 中的 partition table 指出哪一個是 boot partition。',
-    '讀取 boot partition 的 boot sector，繼續載入 OS。',
+    '開機後 CPU 先執行 ROM 中的 bootstrap，檢查並初始化 CPU、記憶體與 device controller。',
+    'Bootstrap 把第一個 sector 的 MBR（master boot record）讀入記憶體，結尾是 55 AA 才執行。',
+    'MBR 的 boot code 在 partition table 中找出標示為 active 的 boot partition。找不到時，開機停止。',
+    '把 boot partition 的第一個 sector，也就是 boot sector，讀入記憶體並執行。',
+    'Boot sector 的程式繼續載入 kernel。Kernel 開始執行後，掛載 file system 並建立第一個 process。',
   ]"
   :boxes="[
-    { x: 0, y: 60, w: 330, h: 80, c: 'node', t: 'Bootstrap in ROM', hl: [1] },
-    { x: 430, y: 60, w: 330, h: 80, c: 'svc', t: 'MBR boot code', hl: [2] },
-    { x: 860, y: 60, w: 330, h: 80, c: 'svc', t: 'Partition table', hl: [3] },
-    { x: 1290, y: 60, w: 330, h: 80, c: 'bar', t: 'Boot sector', hl: [4] },
+    { x: 0, y: 0, w: 340, h: 170, c: 'outer', t: 'ROM', at: 'top' },
+    { x: 20, y: 66, w: 300, h: 84, c: 'node', t: 'Bootstrap', hl: [1] },
+    { x: 440, y: 0, w: 1260, h: 170, c: 'outer', t: 'Memory', at: 'top' },
+    { x: 460, y: 66, w: 300, h: 84, c: 'svc', t: 'MBR boot code', from: 2, hl: [2, 3] },
+    { x: 1150, y: 66, w: 300, h: 84, c: 'svc', t: 'Boot sector code', from: 4, hl: [4] },
+    { x: 1470, y: 66, w: 200, h: 84, c: 'svc', t: 'Kernel', from: 5, hl: [5] },
+    { x: 440, y: 300, w: 1260, h: 220, c: 'outer', t: 'Boot disk', at: 'top' },
+    { x: 460, y: 370, w: 300, h: 130, c: 'bar', t: 'MBR\nboot code\npartition table', hl: [2] },
+    { x: 780, y: 370, w: 160, h: 130, c: 'node', t: 'Partition 1' },
+    { x: 960, y: 370, w: 720, h: 130, c: 'node', t: { 1: 'Partition 2', 3: 'Partition 2, active' }, at: 'top', hl: [3] },
+    { x: 1200, y: 425, w: 200, h: 60, c: 'bar', t: 'Boot sector', hl: [4] },
+    { x: 1480, y: 425, w: 180, h: 60, c: 'bar', t: 'Kernel file', hl: [5] },
   ]"
   :lines="[
-    { p: [[330, 100], [426, 100]], from: 2, hl: [2] },
-    { p: [[760, 100], [856, 100]], from: 3, hl: [3] },
-    { p: [[1190, 100], [1286, 100]], from: 4, hl: [4] },
+    { p: [[610, 370], [610, 154]], from: 2, hl: [2] },
+    { p: [[1300, 425], [1300, 154]], from: 4, hl: [4] },
+    { p: [[1570, 425], [1570, 154]], from: 5, hl: [5] },
   ]"
 />
 
 ---
 layout: figure
 chapter: Ch 3 · Disk Management
-clicks: 3
+clicks: 5
 ---
 
 # Sector Sparing：以備用 Sector 取代 Bad Block
 
-<Dg :w="1640" :h="440" :steps="4" label="Sector sparing remaps a bad block to a spare sector"
-  gloss="示意圖。spare 備用 sector、bad 損壞、remap 重新對應、error 錯誤回報"
+<Dg :w="1640" :h="440" :steps="6" label="Sector sparing remaps a bad block to a spare sector"
   :captions="[
-    'OS 要求讀取 block 87。',
-    'Disk controller 發現 block 87 是 bad block，回報 OS 發生錯誤。',
-    '下次開機時，controller 把 block 87 對應到一個備用的 spare sector。',
-    'OS 再要求 block 87，controller 改讀 spare sector，OS 不必知道發生過替換。',
+    'OS 要求讀取 block 87，disk controller 讀出這個 sector 的資料與 ECC。',
+    'Controller 重新計算 ECC，與 sector 中的不符，而且無法更正，判定 block 87 損壞。',
+    'Controller 向 OS 回報錯誤，不會傳回資料。',
+    '下次開機時，OS 以特殊指令要求 controller 用備用的 spare sector 取代 block 87。',
+    '原本的資料已經遺失，要從備份寫回。寫入 block 87 時，controller 改寫到 spare sector。',
+    '之後 OS 仍然讀取 block 87，controller 轉換成 spare sector 的位置，OS 使用的編號不變。',
   ]"
   :boxes="[
-    { x: 0, y: 180, w: 260, h: 80, c: 'node', t: 'OS' },
-    { x: 440, y: 180, w: 320, h: 80, c: 'svc', t: 'Disk controller' },
-    { x: 940, y: 0, w: 700, h: 440, c: 'outer', t: 'Disk', at: 'top' },
-    { x: 970, y: 100, w: 190, h: 80, c: 'bar', t: 'block 86' },
-    { x: 1190, y: 100, w: 190, h: 80, c: { 1: 'bar', 2: 'plain' }, t: { 1: 'block 87', 2: 'bad 87' }, hl: [2] },
-    { x: 1410, y: 100, w: 190, h: 80, c: 'bar', t: 'block 88' },
-    { x: 1190, y: 320, w: 190, h: 80, c: { 1: 'node', 3: 'bar' }, t: { 1: 'spare', 3: 'block 87' }, hl: [3, 4] },
+    { x: 0, y: 140, w: 280, h: 160, c: 'node', t: 'OS' },
+    { x: 540, y: 140, w: 320, h: 160, c: 'svc', t: { 1: 'Disk controller', 4: 'Disk controller\nblock 87 at spare' }, hl: [2, 4] },
+    { x: 1000, y: 0, w: 640, h: 440, c: 'outer', t: 'Disk', at: 'top' },
+    { x: 1030, y: 100, w: 180, h: 80, c: 'bar', t: 'block 86' },
+    { x: 1230, y: 100, w: 180, h: 80, c: { 1: 'bar', 2: 'plain' }, t: { 1: 'block 87', 2: 'bad 87' }, hl: [2] },
+    { x: 1430, y: 100, w: 180, h: 80, c: 'bar', t: 'block 88' },
+    { x: 1230, y: 320, w: 180, h: 80, c: { 1: 'node', 5: 'bar' }, t: { 1: 'spare', 5: 'block 87' }, hl: [5] },
   ]"
   :lines="[
-    { p: [[260, 210], [436, 210]], hl: [1, 4] },
-    { p: [[760, 200], [860, 200], [860, 56], [1285, 56], [1285, 96]], until: 3, hl: [1] },
-    { p: [[440, 240], [264, 240]], from: 2, until: 2, hl: [2] },
-    { p: [[1285, 180], [1285, 316]], from: 3, dash: true, hl: [3] },
-    { p: [[760, 240], [900, 240], [900, 360], [1186, 360]], from: 4, hl: [4] },
+    { p: [[280, 190], [536, 190]], until: 1, hl: [1] },
+    { p: [[540, 250], [284, 250]], from: 3, until: 3, hl: [3] },
+    { p: [[280, 190], [536, 190]], from: 4, hl: [4, 5, 6] },
+    { p: [[860, 190], [930, 190], [930, 60], [1320, 60], [1320, 96]], until: 1, hl: [1] },
+    { p: [[860, 250], [930, 250], [930, 360], [1226, 360]], from: 5, hl: [5, 6] },
   ]"
   :labels="[
-    { x: 348, y: 196, t: 'read 87' },
-    { x: 348, y: 276, t: 'error', from: 2, until: 2 },
-    { x: 1300, y: 256, t: 'remap', a: 'start', from: 3 },
+    { x: 408, y: 174, t: 'read 87', until: 1 },
+    { x: 408, y: 286, t: 'error', from: 3, until: 3 },
+    { x: 408, y: 174, t: { 4: 'replace 87', 5: 'write 87', 6: 'read 87' }, from: 4 },
   ]"
 />
 
