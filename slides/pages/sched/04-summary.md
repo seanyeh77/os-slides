@@ -12,7 +12,7 @@ Non-preemptive 只在 process 進入 waiting 或結束時換；preemptive 在 in
 Completion − arrival − burst。
 </Tile>
 <Tile label="最佳" value="SJF">
-平均 waiting time 最小，preemptive 版又稱 SRTF。
+同時到達時平均 waiting time 最小，preemptive 版又稱 SRTF。
 </Tile>
 <Tile label="Starvation" value="Aging">
 Priority scheduling 用 aging 避免 starvation。

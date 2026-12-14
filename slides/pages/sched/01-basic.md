@@ -148,11 +148,11 @@ kind: TERM
 clicks: 1
 ---
 
-把 CPU 交給 scheduler 選中的 process：先做 context switch，把舊 process 的 register 等執行狀態存起來、載入新 process 的狀態，再跳到該程式應繼續執行的位置。
+把 CPU 交給 scheduler 選中的 process：先做 context switch，把舊 process 的 register 等執行狀態存起來、載入新 process 的狀態，再切換到 user mode，跳到該程式應繼續執行的位置。
 
 ::example::
 
-Dispatch latency 是停掉一個 process、啟動另一個 process 所花的時間，包含選擇 process、重新開啟 interrupt 與 context switch 的時間。
+Dispatch latency 是停掉一個 process、啟動另一個 process 所花的時間，不含 scheduler 選擇 process 的時間。
 
 ---
 layout: reference

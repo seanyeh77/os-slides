@@ -144,13 +144,13 @@ takeaway: T3 在 15 ms 做完 5 ms，趕上 deadline 20 ms。
   :info="{ head: ['項目', 'T1', 'T2', 'T3'], rows: [['Period (ms)', 4, 5, 20], ['Execution (ms)', 1, 2, 5], ['Priority', '最高', '中', '最低']] }"
   unit="ms"
   :segs="[['T1', 0, 1], ['T2', 1, 3], ['T3', 3, 4], ['T1', 4, 5], ['T2', 5, 7], ['T3', 7, 8], ['T1', 8, 9], ['T3', 9, 10], ['T2', 10, 12], ['T1', 12, 13], ['T3', 13, 15], ['T2', 15, 16], ['T1', 16, 17], ['T2', 17, 18], ['idle', 18, 20]]"
-  :show="[3, 6, 10, 12, 15]"
+  :show="[3, 6, 8, 11, 15]"
   :colors="{ T1: '#6eea9e', T2: '#adf0c7', T3: '#e7e7e7' }"
   :captions="[
     '0 ms 三個 task 同時釋放：依 priority 執行 T1、T2，剩下的時間給 T3。',
     '4 ms 與 5 ms T1、T2 再次釋放，立刻搶走 CPU，T3 只能用空檔。',
     '8 ms T1 釋放並執行。9 ms 時 T2 的上一個 job 已做完、下一個要到 10 ms 才釋放，只剩 T3 可執行。',
-    '12 ms T1 釋放並執行，13 到 15 ms T3 做完最後 2 ms。',
+    '10 ms T2 執行，12 ms T1 執行，13 到 15 ms T3 做完最後 2 ms。',
     '15 ms 之後只剩 T1、T2 的新 job，18 到 20 ms CPU 閒置。',
   ]"
 />
@@ -219,7 +219,7 @@ clicks: 3
   :rows="[
     ['Solaris', 'Priority-based multilevel feedback queue，六種 class', 'Priority 越高，time slice 越小'],
     ['Windows XP', 'Multilevel feedback queue，priority 0 到 31，同層 RR', 'Real-time class 以外 priority 會動態改變'],
-    ['Linux', 'Preemptive priority，只有 user mode 可被搶', '數字越小越高，priority 越高則 quantum 越長'],
+    ['Linux', 'Preemptive priority，2.6 版起 kernel mode 也可被搶', '數字越小越高；O(1) scheduler 中 priority 越高則 quantum 越長'],
   ]"
 />
 
@@ -232,7 +232,7 @@ right: 其他 task
 reveal: true
 clicks: 2
 rows:
-  - [Priority 範圍, 0 到 99, 100 到 140]
+  - [Priority 範圍, 0 到 99, 100 到 139]
   - [Priority 類型, Static, 依 interactivity 動態調整]
 ---
 

@@ -139,7 +139,7 @@ kind: Shortest-Job-First
 clicks: 1
 ---
 
-每次選下一個 CPU burst 最短的 process 執行。SJF 的平均 waiting time 是所有演算法中最小的。
+每次選下一個 CPU burst 最短的 process 執行。所有 process 同時到達時，SJF 的平均 waiting time 最小；到達時間不同時，preemptive SJF 最小。
 
 ::example::
 
@@ -417,7 +417,7 @@ clicks: 3
 
 ::note::
 
-<Note :notes="['新的 job 一律進入 Q0。', '短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。', '用不完 quantum 的 CPU-bound process 逐漸往下沉。', 'Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。']" />
+<Note :notes="['新的 job 一律進入 Q0。', '短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。', '用完 quantum 仍沒做完的 CPU-bound process 逐漸往下沉。', 'Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。']" />
 
 ---
 layout: reference

@@ -101,8 +101,8 @@
 
 講稿：
 
-- Dispatcher：把 CPU 交給 scheduler 選中的 process：先做 context switch，把舊 process 的 register 等執行狀態存起來、載入新 process 的狀態，再跳到該程式應繼續執行的位置。
-- 例子：Dispatch latency 是停掉一個 process、啟動另一個 process 所花的時間，包含選擇 process、重新開啟 interrupt 與 context switch 的時間。
+- Dispatcher：把 CPU 交給 scheduler 選中的 process：先做 context switch，把舊 process 的 register 等執行狀態存起來、載入新 process 的狀態，再切換到 user mode，跳到該程式應繼續執行的位置。
+- 例子：Dispatch latency 是停掉一個 process、啟動另一個 process 所花的時間，不含 scheduler 選擇 process 的時間。
 
 ## 第 13 張：Scheduling Criteria
 
@@ -204,7 +204,7 @@ NOTE 欄：
 
 講稿：
 
-- SJF：每次選下一個 CPU burst 最短的 process 執行。SJF 的平均 waiting time 是所有演算法中最小的。
+- SJF：每次選下一個 CPU burst 最短的 process 執行。所有 process 同時到達時，SJF 的平均 waiting time 最小；到達時間不同時，preemptive SJF 最小。
 - 例子：Non-preemptive SJF 執行到 burst 結束才換人，preemptive SJF 在新 process 的 burst 比目前 process 剩下的時間還短時立刻搶走 CPU，又稱 SRTF (shortest-remaining-time-first)。
 
 ## 第 25 張：範例資料
@@ -330,12 +330,12 @@ NOTE 欄：
 
 - 第 0 次點擊：新的 job 一律進入 Q0。
 - 第 1 次點擊：短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。
-- 第 2 次點擊：用不完 quantum 的 CPU-bound process 逐漸往下沉。
+- 第 2 次點擊：用完 quantum 仍沒做完的 CPU-bound process 逐漸往下沉。
 - 第 3 次點擊：Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。
 
 講稿：
 
-- 逐列說明：Queue，Algorithm，沒做完時；Q0，FCFS，quantum 8 ms，降到 Q1；Q1，FCFS，quantum 16 ms，降到 Q2；Q2，FCFS，留在 Q2；新的 job 一律進入 Q0。，短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。，用不完 quantum 的 CPU-bound process 逐漸往下沉。，Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。
+- 逐列說明：Queue，Algorithm，沒做完時；Q0，FCFS，quantum 8 ms，降到 Q1；Q1，FCFS，quantum 16 ms，降到 Q2；Q2，FCFS，留在 Q2；新的 job 一律進入 Q0。，短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。，用完 quantum 仍沒做完的 CPU-bound process 逐漸往下沉。，Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。
 
 ## 第 39 張：定義 Multilevel Feedback Queue 的參數
 
@@ -429,7 +429,7 @@ NOTE 欄：
 - 步驟 1：0 ms 三個 task 同時釋放：依 priority 執行 T1、T2，剩下的時間給 T3。
 - 步驟 2：4 ms 與 5 ms T1、T2 再次釋放，立刻搶走 CPU，T3 只能用空檔。
 - 步驟 3：8 ms T1 釋放並執行。9 ms 時 T2 的上一個 job 已做完、下一個要到 10 ms 才釋放，只剩 T3 可執行。
-- 步驟 4：12 ms T1 釋放並執行，13 到 15 ms T3 做完最後 2 ms。
+- 步驟 4：10 ms T2 執行，12 ms T1 執行，13 到 15 ms T3 做完最後 2 ms。
 - 步驟 5：15 ms 之後只剩 T1、T2 的新 job，18 到 20 ms CPU 閒置。
 - 結論：T3 在 15 ms 做完 5 ms，趕上 deadline 20 ms。
 
@@ -464,20 +464,20 @@ NOTE 欄：
 
 講稿：
 
-- | 系統 | 做法 | Priority 與 time quantum |；| --- | --- | --- |；| Solaris | Priority-based multilevel feedback queue，六種 class | Priority 越高，time slice 越小 |；| Windows XP | Multilevel feedback queue，priority 0 到 31，同層 RR | Real-time class 以外 priority 會動態改變 |；| Linux | Preemptive priority，只有 user mode 可被搶 | 數字越小越高，priority 越高則 quantum 越長 |
+- | 系統 | 做法 | Priority 與 time quantum |；| --- | --- | --- |；| Solaris | Priority-based multilevel feedback queue，六種 class | Priority 越高，time slice 越小 |；| Windows XP | Multilevel feedback queue，priority 0 到 31，同層 RR | Real-time class 以外 priority 會動態改變 |；| Linux | Preemptive priority，2.6 版起 kernel mode 也可被搶 | 數字越小越高；O(1) scheduler 中 priority 越高則 quantum 越長 |
 
 ## 第 55 張：Linux Scheduler 的兩個 Priority 範圍
 
 講稿：
 
-- Priority 範圍：Real-time task 0 到 99；其他 task 100 到 140
+- Priority 範圍：Real-time task 0 到 99；其他 task 100 到 139
 - Priority 類型：Real-time task Static；其他 task 依 interactivity 動態調整
 
 ## 第 56 張：重點整理
 
 講稿：
 
-- Non-preemptive 只在 process 進入 waiting 或結束時換；preemptive 在 interrupt 或 I/O 完成時也能換。；Completion − arrival − burst。；平均 waiting time 最小，preemptive 版又稱 SRTF。；Priority scheduling 用 aging 避免 starvation。；太大等於 FCFS，太小 overhead 高。
+- Non-preemptive 只在 process 進入 waiting 或結束時換；preemptive 在 interrupt 或 I/O 完成時也能換。；Completion − arrival − burst。；同時到達時平均 waiting time 最小，preemptive 版又稱 SRTF。；Priority scheduling 用 aging 避免 starvation。；太大等於 FCFS，太小 overhead 高。
 
 ## 第 57 張：Process Scheduling
 
