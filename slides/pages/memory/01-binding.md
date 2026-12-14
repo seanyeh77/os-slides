@@ -65,7 +65,7 @@ reveal: true
 clicks: 3
 rows:
   - [產生者, CPU，又稱 virtual address, 記憶體模組實際看到的位址]
-  - [Compile time 與 load time binding, 兩者相同]
+  - [Compile time 與 load time binding, Logical 與 physical address 相同]
   - [Execution time binding, 兩者不同，user program 只看得到 logical address]
 ---
 
