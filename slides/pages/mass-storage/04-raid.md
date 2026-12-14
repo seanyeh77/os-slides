@@ -125,10 +125,10 @@ takeaway: 第一層通常由 controller 控制，多顆磁碟故障時 RAID 1+0 
     { x: 590, y: 0, w: 300, h: 64, c: 'node', t: { 1: 'Mirror', 2: 'Stripe' } },
     { x: 0, y: 140, w: 700, h: 260, c: 'outer', t: { 1: 'Stripe set A', 2: 'Mirror pair A' }, at: 'top' },
     { x: 780, y: 140, w: 700, h: 260, c: 'outer', t: { 1: 'Stripe set B', 2: 'Mirror pair B' }, at: 'top' },
-    { x: 30, y: 220, w: 300, h: 140, c: 'bar', t: { 1: 'Disk 1\nA1, A3', 2: 'Disk 1\nA1, A2' }, hl: [1, 2] },
-    { x: 370, y: 220, w: 300, h: 140, c: 'bar', t: { 1: 'Disk 2\nA2, A4', 2: 'Disk 2\nA1, A2 copy' } },
-    { x: 810, y: 220, w: 300, h: 140, c: 'bar', t: { 1: 'Disk 3\nA1, A3 copy', 2: 'Disk 3\nA3, A4' }, hl: [2] },
-    { x: 1150, y: 220, w: 300, h: 140, c: 'bar', t: { 1: 'Disk 4\nA2, A4 copy', 2: 'Disk 4\nA3, A4 copy' } },
+    { x: 30, y: 220, w: 300, h: 140, c: 'bar', t: { 1: 'Disk 1\nA1, A3', 2: 'Disk 1\nA1, A3' }, hl: [1, 2] },
+    { x: 370, y: 220, w: 300, h: 140, c: 'bar', t: { 1: 'Disk 2\nA2, A4', 2: 'Disk 2\nA1, A3 copy' } },
+    { x: 810, y: 220, w: 300, h: 140, c: 'bar', t: { 1: 'Disk 3\nA1, A3 copy', 2: 'Disk 3\nA2, A4' }, hl: [2] },
+    { x: 1150, y: 220, w: 300, h: 140, c: 'bar', t: { 1: 'Disk 4\nA2, A4 copy', 2: 'Disk 4\nA2, A4 copy' } },
   ]"
   :lines="[
     { p: [[740, 64], [740, 100], [350, 100], [350, 136]] },
