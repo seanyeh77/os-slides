@@ -169,7 +169,59 @@ Note：
 
 ## 第 33 張　硬體檢查位址的流程
 
-講稿：步驟 1，CPU 產生的位址先比對 base，再比對 base + limit。以 base = 300040、limit = 120900 為例，合法範圍是 300040 到 420939。步驟 2，位址 300040 等於 base，兩個比較都通過，送到記憶體。步驟 3，位址 420940 等於 base + limit，第二個比較不通過，trap 到作業系統。結論：User mode 產生的每一個位址都要通過兩個比較，任一個失敗就 trap 到作業系統。
+動畫：terminal 輸入指令後停住，畫面換成硬體內部。每次點擊進入下一個結構，上方是收到的資料，下方是結果，結果再成為下一步收到的資料。
+
+講稿：
+
+- 開始：load.c 設定 base 與 limit，合法範圍是 300040 到 420939，共 120900 bytes。
+- 第 1 次點擊：load 讀取兩個位址，第一個是範圍的第一個 byte。檢查由硬體在每次存取時完成，如果交給 OS，每次存取都要 trap，速度會慢到無法使用。
+- 第 2 次點擊：300040 等於 base，不小於 base，所以通過。
+- 第 3 次點擊：硬體再比對 base + limit，也就是 420940，300040 比它小，通過。
+- 第 4 次點擊：兩個比較都通過後，位址才送到記憶體，讀到 A。最後一個合法位址是 420939。
+- 第 5 次點擊：load 接著讀取 420940，請聽眾先判斷是否合法。
+- 第 6 次點擊：420940 通過第一個比較，但是等於 base + limit，第二個比較不通過，位址不會送到記憶體，硬體 trap 到 OS。
+- 第 7 次點擊：OS 收到 trap 後終止 load，其他程式不受影響。
+
+數字來源：2026-12-14，Debian 13（Linux 6.12.63），uid 1000、Intel i5-13500H 上實際執行的輸出。現代的 64-bit 程式以 page table 保護記憶體，不使用 base 與 limit register。為了得到真實的檢查結果，load 是 32-bit 程式，用 modify_ldt() 設定一個 base 為 300040、limit 為 120900 bytes 的 x86 segment，再透過它讀取，由 CPU 檢查。Register 的內容是程式設定的值，不是從硬體讀出來的。這些位址在 page table 中全部允許存取，不經過 segment 時 300039 與 420940 都讀取成功，所以擋下它們的是 segment 的檢查。
+
+load.c 以 `gcc -m32 -O1 -nostdlib -ffreestanding -static -fno-pic -no-pie -fno-stack-protector -w -o load load.c` 編譯：
+
+```c
+// Reads the byte at each address given, through a segment with base 300040 and limit 120900.
+#define BASE 300040
+#define LIMIT 120900
+static int sc3(int n, int a, int b, int c) {
+    int r; asm volatile("int $0x80" : "=a"(r) : "a"(n), "b"(a), "c"(b), "d"(c) : "memory"); return r;
+}
+static void out(const char *s, int n) { sc3(4, 1, (int)s, n); }
+static int len(const char *s) { int n = 0; while (s[n]) n++; return n; }
+struct desc { unsigned entry, base, limit, flags; };
+__attribute__((used)) static void run(int *sp) {
+    int argc = sp[0]; char **argv = (char **)(sp + 1);
+    // ordinary memory around the range, so that paging allows every address used here
+    unsigned map[6] = { 290816, 139264, 3, 0x32, -1u, 0 };
+    if (sc3(90, (int)map, 0, 0) != 290816) { out("mmap failed\n", 12); sc3(1, 1, 0, 0); }
+    for (unsigned a = 290816; a < 290816 + 139264; a++) *(char *)a = 'A' + a % 26;
+    struct desc d = { 0, BASE, LIMIT - 1, 1 | 0x40 }; // 32-bit data segment, limit in bytes, usable
+    if (sc3(123, 1, (int)&d, sizeof d)) { out("modify_ldt failed\n", 18); sc3(1, 1, 0, 0); }
+    asm volatile("mov %w0, %%fs" : : "r"(0x7));
+    for (int i = 1; i < argc; i++) {
+        unsigned a = 0; for (char *s = argv[i]; *s; s++) a = a * 10 + *s - '0';
+        out("load ", 5); out(argv[i], len(argv[i])); out(": ", 2);
+        char c[2] = { 0, '\n' };
+        asm volatile("movb %%fs:(%1), %0" : "=q"(c[0]) : "r"(a - BASE));
+        out(c, 2);
+    }
+    sc3(1, 0, 0, 0);
+}
+asm(".globl _start\n_start: mov %esp, %eax\n push %eax\n call run\n");
+```
+
+被問到時：
+
+- 位址小於 base 時會怎樣？第一個比較不通過，同樣 trap。實際執行 `./load 300039` 得到 Segmentation fault，`./load 420939` 讀到 Z。
+- 投影片與 x86 的差異？課本用完整的位址比較兩次。x86 的 segment 收到的是從 base 算起的 offset，只比較 offset 與 limit，再加上 base。load 先算出位址減 base，位址小於 base 時得到很大的正數，也會超出 limit，所以兩種檢查的結果相同。
+- 作業系統也受這個範圍限制嗎？課本的模型中，kernel mode 可以存取所有記憶體，也只有 kernel mode 能載入這兩個 register。
 
 ## 第 34 張　CPU Protection
 
