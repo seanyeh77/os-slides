@@ -1,4 +1,5 @@
 node_modules/
 dist/
 slides/public/motion/
+slides/check-sample-*.md
 .DS_Store

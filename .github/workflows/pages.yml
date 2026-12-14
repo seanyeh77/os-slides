@@ -6,10 +6,16 @@ on:
     paths:
       - 'slides/**'
       - 'motion/**'
+      - 'FACTS-*.json'
+      - 'NOTES-*.md'
+      - 'OUTLINE-*.md'
       - '.github/workflows/pages.yml'
   pull_request:
     paths:
       - 'slides/**'
+      - 'FACTS-*.json'
+      - 'NOTES-*.md'
+      - 'OUTLINE-*.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -37,11 +43,12 @@ jobs:
           cache: npm
           cache-dependency-path: slides/package-lock.json
       - run: npm ci
+      - run: node --test scripts/pick.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: OUT=$RUNNER_TEMP/check PY=python scripts/check-all.sh
+      - run: OUT=$RUNNER_TEMP/check PY=python scripts/check-all.sh --all
       - if: always()
         uses: actions/upload-artifact@v4
         with:

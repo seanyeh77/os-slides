@@ -1,0 +1,40 @@
+{
+  "slides": [
+    {"n": 9, "title": "兩個 Process 開啟同一個檔案", "items": [
+      {"say": "Each process has its own open-file table, where the descriptor is an index.", "kind": "step", "must": true, "any": ["per-process", "每個 process 各自", "file descriptor", "fd", "檔案描述子", "各自的表"]},
+      {"say": "A system-wide table keeps process-independent information such as location on disk, dates and size, once for the file.", "kind": "step", "must": true, "any": ["system-wide", "全系統", "共用一", "location", "inode", "磁碟位置"]},
+      {"say": "Each open keeps its own current file position, so one reader does not move the other.", "kind": "step", "must": true, "any": ["offset", "file pointer", "file position", "current position", "f_pos", "讀寫位置", "位移"]},
+      {"say": "The second open raises the open count instead of loading the file information again.", "kind": "step", "must": true, "any": ["open count", "reference count", "開啟次數", "開啟計數", "count = 2", "計數", "count: 2"]},
+      {"say": "Each open records its own access mode.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["access mode", "access rights", "O_RDONLY", "O_RDWR", "存取模式", "存取權限"]},
+      {"say": "close() removes the process's entry and decrements the count.", "kind": "step", "must": true, "any": ["close(", "close", "關閉", "減 1", "decrement", "count = 1"]},
+      {"say": "Only when the count reaches zero is the system-wide entry removed.", "kind": "check", "must": true, "any": ["歸零", "count = 0", "變成 0", "降到 0", "到 0", "為 0", "last close", "最後一個"]}
+    ]},
+    {"n": 14, "title": "Index Access 的查詢過程", "items": [
+      {"say": "The index holds keys with pointers to blocks of the data (relative) file.", "kind": "step", "must": true, "any": ["pointer", "指標", "key", "logical record number", "索引檔", "鍵值", "指向資料的 block"]},
+      {"say": "The index is searched first, for example by binary search, because it is sorted by key.", "kind": "step", "must": true, "any": ["binary search", "二分搜尋", "二元搜尋", "sorted", "排序", "搜尋索引"]},
+      {"say": "The pointer found is used to read the data block directly.", "kind": "step", "must": true, "any": ["relative file", "直接讀", "direct access", "直接存取", "讀取該 block", "block number", "資料區塊"]},
+      {"say": "The wanted record is then found inside that block.", "kind": "step", "must": false, "reason": "open, see audit", "any": ["record", "紀錄", "記錄", "block 內", "區塊內"]},
+      {"say": "The index is kept in memory so that the lookup costs few disk reads.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["in memory", "記憶體", "disk read", "磁碟讀取", "一次 I/O", "I/O 次數"]},
+      {"say": "A large index gets its own index (master index to secondary index).", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["master index", "secondary index", "主索引", "次索引", "多層", "ISAM", "第二層"]},
+      {"say": "If the key is not present, the lookup ends with not found.", "kind": "failure", "must": false, "reason": "optional in the blind ledger", "any": ["not found", "找不到", "不存在", "查無", "沒有這"]}
+    ]},
+    {"n": 22, "title": "Acyclic-Graph Directory 的 Link", "items": [
+      {"say": "Two directory entries can refer to the same single file, not to copies.", "kind": "step", "must": true, "any": ["shared", "共用", "共享", "同一個 inode", "不是複製", "alias", "別名"]},
+      {"say": "A hard link is another directory entry to the same inode.", "kind": "step", "must": true, "any": ["hard link", "硬連結", "ln", "same inode", "同一個 inode"]},
+      {"say": "A symbolic link stores a path name that is resolved when it is used.", "kind": "step", "must": true, "any": ["symbolic link", "symlink", "soft link", "符號連結", "軟連結", "ln -s"]},
+      {"say": "The link (reference) count rises with each hard link and falls with each unlink.", "kind": "step", "must": true, "any": ["link count", "reference count", "連結數", "參考計數", "nlink", "i_nlink", "count"]},
+      {"say": "The file's space is freed only when the count reaches zero.", "kind": "check", "must": false, "reason": "open, see audit", "any": ["歸零", "count = 0", "變成 0", "降到 0", "為 0", "到 0", "釋放"]},
+      {"say": "Deleting the target of a symbolic link leaves a dangling pointer, and use of it fails.", "kind": "failure", "must": true, "any": ["dangling", "懸空", "失效", "ENOENT", "No such file", "斷掉"]},
+      {"say": "Links to directories are restricted (or ignored in traversal) so that no cycle is formed.", "kind": "check", "must": false, "reason": "open, see audit", "any": ["cycle", "循環", "迴圈", "環", "EPERM", "不能對目錄"]}
+    ]},
+    {"n": 28, "title": "Mount 前後的 Directory Tree", "items": [
+      {"say": "Before the mount, the volume's tree is separate and not reachable from the root tree.", "kind": "step", "must": true, "any": ["unmounted", "未掛載", "尚未掛載", "獨立", "無法存取", "看不到"]},
+      {"say": "The OS is given the device and the mount point.", "kind": "step", "must": true, "any": ["mount point", "掛載點", "/dev/", "mount -t", "裝置名稱"]},
+      {"say": "The OS verifies that the device contains a valid file system.", "kind": "check", "must": true, "any": ["valid file system", "有效的", "superblock", "驗證", "確認", "檢查", "wrong fs type"]},
+      {"say": "After the mount, the root of the volume appears at the mount point and its files are reached by paths through it.", "kind": "step", "must": true, "any": ["掛載後", "after mount", "root directory", "根目錄", "接到", "接上", "路徑", "root 接在"]},
+      {"say": "Existing content of the mount-point directory is hidden (or the mount is refused on some systems).", "kind": "failure", "must": true, "any": ["hidden", "隱藏", "遮住", "遮蔽", "蓋住", "obscured", "空目錄"]},
+      {"say": "Unmounting detaches the volume and makes the original directory content visible again.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["umount", "unmount", "卸載", "恢復", "重新出現"]},
+      {"say": "Path traversal notices that a directory is a mount point and switches to the other file system.", "kind": "check", "must": false, "reason": "optional in the blind ledger", "any": ["mount table", "掛載表", "flag", "切換", "switch", "vfsmount"]}
+    ]}
+  ]
+}

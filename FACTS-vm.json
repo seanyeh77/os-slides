@@ -1,0 +1,14 @@
+{
+  "slides": [
+    {"n": 7, "title": "處理 Page Fault 的步驟", "items": [
+      {"say": "A reference to a page whose valid bit is i causes a trap to the OS.", "kind": "step", "must": true, "any": ["trap", "invalid", "valid bit", "valid–invalid", "陷入", "有效位元", "MMU"]},
+      {"say": "The OS checks an internal table to decide whether the reference was valid.", "kind": "check", "must": true, "any": ["internal table", "PCB", "內部表", "合法", "legal", "VMA", "vm_area"]},
+      {"say": "An invalid reference terminates the process.", "kind": "failure", "must": true, "any": ["terminate", "abort", "終止", "SIGSEGV", "segmentation fault", "非法"]},
+      {"say": "The OS finds a free frame.", "kind": "step", "must": true, "any": ["free frame", "free-frame", "空閒 frame", "可用頁框", "空的 frame", "空閒頁框"]},
+      {"say": "If no frame is free, a victim is chosen and written out if it is dirty.", "kind": "failure", "must": false, "reason": "optional in the blind ledger", "any": ["victim", "page replacement", "置換", "替換", "犧牲", "dirty", "page out"]},
+      {"say": "The page is read from the backing store into the frame while the process waits.", "kind": "step", "must": true, "any": ["backing store", "swap", "secondary storage", "磁碟", "disk", "page in", "讀入"]},
+      {"say": "The page table is updated with the frame and the bit is set to valid.", "kind": "step", "must": true, "any": ["reset page table", "更新 page table", "更新分頁表", "update", "設為 v", "改為 v", "修改 page table", "set valid"]},
+      {"say": "The interrupted instruction is restarted.", "kind": "step", "must": true, "any": ["restart", "重新執行", "重啟", "re-execute", "重新開始", "重跑"]}
+    ]}
+  ]
+}

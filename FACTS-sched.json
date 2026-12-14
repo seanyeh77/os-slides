@@ -1,0 +1,13 @@
+{
+  "slides": [
+    {"n": 9, "title": "Scheduling 的四個時機", "items": [
+      {"say": "A process switches from running to waiting, for example for I/O or wait().", "kind": "step", "must": true, "any": ["running → waiting", "running to waiting", "waiting", "等待 I/O", "wait(", "I/O request", "I/O 請求"]},
+      {"say": "A process switches from running to ready, for example on an interrupt.", "kind": "step", "must": true, "any": ["running → ready", "running to ready", "interrupt", "中斷", "timer", "時間到"]},
+      {"say": "A process switches from waiting to ready, for example on I/O completion.", "kind": "step", "must": true, "any": ["waiting → ready", "waiting to ready", "I/O completion", "I/O 完成", "完成 I/O"]},
+      {"say": "A process terminates.", "kind": "step", "must": true, "any": ["terminate", "終止", "exit", "結束"]},
+      {"say": "In cases 1 and 4 there is no choice but to select a new process: nonpreemptive scheduling.", "kind": "check", "must": true, "any": ["nonpreemptive", "non-preemptive", "cooperative", "不可搶占", "非搶占", "不可搶先", "非先佔", "自願"]},
+      {"say": "In cases 2 and 3 there is a choice, so scheduling there is preemptive.", "kind": "check", "must": true, "any": ["preemptive", "可搶占", "搶占式", "可搶先", "先佔", "強制"]},
+      {"say": "Preemption can cause race conditions on shared data.", "kind": "failure", "must": false, "reason": "optional in the blind ledger", "any": ["race condition", "競爭條件", "共享資料", "共用資料", "不一致", "mutex"]}
+    ]}
+  ]
+}
