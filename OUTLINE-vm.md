@@ -14,7 +14,7 @@
 | 4 | Virtual Memory | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 5 | Demand Paging | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 6 | Swapper 與 Pager | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 7 | 處理 Page Fault 的步驟 | animated | 分步圖，每一步加入或標示一個元素 | 5 | 保留多步：機制的過程，一步一個動作 | figure |
+| 7 | 處理 Page Fault 的步驟 | animated | 跟著 load 依序讀取三個位址的一次執行：terminal 輸入指令後進入硬體與 OS，一次一個結構，每一步的結果移到上方成為下一步的輸入，最後 terminal 顯示 page fault 次數與不合法參照的 Segmentation fault | 10 | 保留多步：每一步查詢或修改的結構不同，順序就是重點，最後兩步是不合法參照的對照，不會讀取磁碟 | figure |
 | 8 | Effective Access Time | animated | 重點逐點出現 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | textbook |
 | 9 | 效能下降 10% 以內，每 399,990 次存取只能有 1 次 Page Fault | static: 只有一句結論與它的計算，沒有可以拆開的步驟 |  | 0 |  | statement |
 | 10 | Q1．Page fault 處理完之後，process 從哪裡繼續執行？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
@@ -46,3 +46,12 @@
 | 36 | Q3．WSS 為 20、30、40 個 page，記憶體只有 80 個 frame，該怎麼做？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 37 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
 | 38 | Virtual Memory Management | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+
+## 過程頁
+
+### 第 7 張　處理 Page Fault 的步驟
+
+- 跟著的例子：load 讀取 data.txt 的 page 2，page 一開始只在磁碟上，再讀取一次，最後讀取範圍外的位址
+- 哪次執行：2026-12-14，Debian 13（Linux 6.12.63），uid 1000，ext4，指令 `./load data.txt 0x10002010 0x10002010 0x10005010`
+- 什麼變成什麼：load 0x10002010 → page fault → data.txt 的 page 2 → frame f → frame f 存放 page 2 → page table entry 為 valid → 重新執行 load，讀到 C。第三個位址：page fault → 不合法的參照
+- 檢查與失敗：位址不在任何範圍內或 access 不允許時終止 process，兩種都實際得到 Segmentation fault。沒有空的 frame 時先做 page replacement，這一點只寫在 caption

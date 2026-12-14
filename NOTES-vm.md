@@ -32,7 +32,62 @@
 
 ## 第 7 張　處理 Page Fault 的步驟
 
-講稿：步驟 1，Process 執行 load M，參照的 page table entry 為 invalid。步驟 2，硬體 trap 到作業系統，作業系統確認這次參照合法，只是 page 不在記憶體中。步驟 3，作業系統在 backing store 找到這個 page，並取得一個空的 frame。步驟 4，把 page 從磁碟讀進 free frame。步驟 5，更新 page table，把 valid-invalid bit 設為 1。步驟 6，重新執行 load M，這次參照成功。結論：處理完 page fault 後，重新執行的是引發 page fault 的那個指令。
+動畫：terminal 輸入指令後停住，畫面換成硬體與 OS 內部。每次點擊進入下一個結構，上方是收到的資料，下方是結果，結果再成為下一步收到的資料。
+
+講稿：
+
+- 開始：data.txt 有 16384 bytes，也就是 4 個 page。load 把它對應到 0x10000000 起的位址，這時只登記範圍，沒有讀取內容。
+- 第 1 次點擊：load 讀取三個位址，前兩個相同，第三個超出 data.txt 的範圍。請聽眾先猜各有幾次 page fault。
+- 第 2 次點擊：0x10002010 在 page 0x10002，entry 的 valid bit 為 0，硬體 trap 到 OS，這就是 page fault。此時硬體還不知道參照是否合法。
+- 第 3 次點擊：OS 查 process 的位址範圍，找到 data.txt，而且允許讀取，所以參照合法，要載入的是 data.txt 的 page 2。
+- 第 4 次點擊：OS 從 free-frame list 取得 frame f。沒有空的 frame 時，要先選出 victim，之後的 Page Replacement 一章會說明。
+- 第 5 次點擊：發出磁碟讀取後，process 進入 waiting，CPU 交給其他 process。讀取完成時由 interrupt 通知 OS。
+- 第 6 次點擊：先填入 frame number，再把 valid bit 改成 1，page table 才指向正確的內容。
+- 第 7 次點擊：回到同一個 load 指令重新執行，不是下一個指令，因為它當初沒有完成。這次轉換成功，讀到 C。
+- 第 8 次點擊：第一次讀取是 1 次 major page fault，表示需要讀取磁碟。第二次讀取沒有 page fault，因為 entry 已經是 valid。
+- 第 9 次點擊：0x10005010 同樣引發 page fault，但是 OS 找不到包含它的範圍，所以不會取得 frame，也不會讀取磁碟。
+- 第 10 次點擊：OS 終止 load。Valid bit 為 0 有兩種意義，由 OS 區分：page 不在記憶體中就載入，參照不合法就終止。
+
+數字來源：2026-12-14，Debian 13（Linux 6.12.63），uid 1000、ext4、4 KB page 上實際執行的輸出。位址範圍由同一個程式的 /proc/<pid>/maps 取得，只列出三個，其餘省略，stack 的位址每次執行都不同。Linux 不讓一般使用者看到 frame number，所以寫成 f。data.txt 的四個 page 依序填滿 A、B、C、D。
+
+load.c 以 `gcc -static -w -o load load.c` 編譯。posix_fadvise() 先把 data.txt 移出 page cache，madvise() 關閉預先讀取：
+
+```c
+#define _GNU_SOURCE
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/mman.h>
+#include <sys/resource.h>
+
+int main(int argc, char **argv) {
+    struct rusage a, b;
+    int fd = open(argv[1], O_RDONLY);
+    if (!getenv("KEEP")) posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
+    char *m = mmap((void *)0x10000000, 4 * 4096, PROT_READ, MAP_PRIVATE | MAP_FIXED, fd, 0);
+    madvise(m, 4 * 4096, MADV_RANDOM);
+    if (getenv("MAPS")) system("cat /proc/$PPID/maps");
+    if (getenv("WRITE")) *m = 'x';
+    for (int i = 2; i < argc; i++) {
+        char *p = (char *)strtoul(argv[i], 0, 16);
+        printf("load %p: ", p);
+        fflush(stdout);
+        getrusage(RUSAGE_SELF, &a);
+        char c = *(volatile char *)p;
+        getrusage(RUSAGE_SELF, &b);
+        printf("%c, page faults: %ld major, %ld minor\n", c, b.ru_majflt - a.ru_majflt, b.ru_minflt - a.ru_minflt);
+    }
+}
+```
+
+KEEP、WRITE、MAPS 三個環境變數只用於下面的測試。檔案剛寫入時要先執行 `sync data.txt`，否則不能移出 page cache。
+
+被問到時：
+
+- Minor page fault 是什麼？Page 已經在記憶體中，只是 page table 還沒有對應，不必讀取磁碟。設定 KEEP=1 保留 page cache 時，第一次讀取變成 0 major、1 minor。
+- Access 不允許時會怎樣？設定 WRITE=1 寫入唯讀的 data.txt 範圍，得到 Segmentation fault。
+- 課本與 Linux 的差異？課本查的是 PCB 中的 internal table，再從 backing store 讀取。Linux 查的是 process 的 VMA，而且先查 page cache，沒有才讀取磁碟。VMA 以樹狀結構儲存，不是逐列比對，投影片為了容易理解才逐列標示。
+- 每次 page fault 只讀一個 page 嗎？Linux 通常會預先讀取附近的 page，這個程式用 madvise() 關閉了。
 
 ## 第 8 張　Effective Access Time
 
