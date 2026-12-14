@@ -92,7 +92,7 @@ clicks: 4
   :head="['步驟', '計算', '結果']"
   :rows="[
     ['1', '0x448 = 010 001001000，8 個 segment 需要 3 bit', 'Segment 2，offset 72'],
-    ['2', '查 segment 2，72 小於 limit', 'Linear address 010111110'],
+    ['2', '查 segment 2：base 為 118，72 小於 limit，118 + 72 = 190', 'Linear address 010111110'],
     ['3', 'Page size 32 B 需要 5 bit offset', 'Page 5，offset 30'],
     ['4', '查 page table，page 5 放在 frame 2', 'Physical address 001011110'],
   ]"

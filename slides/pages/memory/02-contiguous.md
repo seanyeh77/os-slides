@@ -18,7 +18,7 @@ kind: TERM
 clicks: 1
 ---
 
-把 process 換出到 backing store，之後再搬回記憶體繼續執行，由 medium-term scheduler 使用。Backing store 是磁碟上一塊獨立於 file system 的空間。
+把 process 換出到 backing store，之後再搬回記憶體繼續執行，由 medium-term scheduler 使用。Backing store 是磁碟上存放換出內容的空間，常用獨立的 partition，也可以是檔案。
 
 ::example::
 

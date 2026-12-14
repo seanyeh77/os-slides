@@ -38,7 +38,7 @@
 
 ## 第 8 張　Dynamic Loading 與 Dynamic Linking
 
-講稿：逐列比較。做法方面，Dynamic loading 為 Routine 被呼叫時才載入記憶體，Dynamic linking 為 Library 的 linking 延後到執行時，透過 stub 載入。記憶體中的 library 方面，Dynamic loading 為每個程式各自一份，Dynamic linking 為所有程式共用一份。需要 OS 支援方面，Dynamic loading 為不需要，程式透過 dlopen() 等 API 自己做，Dynamic linking 為需要，例如 Windows 的 DLL。
+講稿：逐列比較。做法方面，Dynamic loading 為 Routine 被呼叫時才載入記憶體，Dynamic linking 為 Library 的 linking 延後到執行時，透過 stub 載入。記憶體中的 library 方面，Dynamic loading 為 routine 屬於程式自己時各自一份，以 dlopen() 載入 shared library 時仍可共用，Dynamic linking 為所有程式共用一份。需要 OS 支援方面，Dynamic loading 為不需要，程式透過 dlopen() 等 API 自己做，Dynamic linking 為需要，例如 Windows 的 DLL。
 
 ## 第 9 張　執行時才載入 Math Library
 
@@ -60,7 +60,7 @@ Note：
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
-講稿：把 process 換出到 backing store，之後再搬回記憶體繼續執行，由 medium-term scheduler 使用。Backing store 是磁碟上一塊獨立於 file system 的空間。例子：Roll out、roll in：把 priority 低的 process 換出去，讓 priority 高的 process 進來。
+講稿：把 process 換出到 backing store，之後再搬回記憶體繼續執行，由 medium-term scheduler 使用。Backing store 是磁碟上存放換出內容的空間，常用獨立的 partition，也可以是檔案。例子：Roll out、roll in：把 priority 低的 process 換出去，讓 priority 高的 process 進來。
 
 ## 第 13 張　Swapping 的限制
 

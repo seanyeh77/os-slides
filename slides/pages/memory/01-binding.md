@@ -37,7 +37,7 @@ clicks: 3
   :rows="[
     ['Compile time', 'Absolute code，以 .BASE 0x1000 編譯', '0x1018', '重新編譯'],
     ['Load time', 'Relocatable code，寫成起始位址加 0x18', '載入到 0x2000 後為 0x2018', '重新載入'],
-    ['Execution time', 'Logical address 0x18', '每次存取時由 MMU 轉換', '不必做任何事'],
+    ['Execution time', 'Logical address 0x18', '每次存取時由 MMU 轉換', '程式不必修改，OS 更新 relocation register'],
   ]"
 />
 
@@ -81,7 +81,7 @@ reveal: true
 clicks: 3
 rows:
   - [做法, Routine 被呼叫時才載入記憶體, Library 的 linking 延後到執行時，透過 stub 載入]
-  - [記憶體中的 library, 每個程式各自一份, 所有程式共用一份]
+  - [記憶體中的 library, Routine 屬於程式自己時各自一份，以 dlopen() 載入 shared library 時仍可共用, 所有程式共用一份]
   - [需要 OS 支援, 不需要，程式透過 dlopen() 等 API 自己做, 需要，例如 Windows 的 DLL]
 ---
 
@@ -97,7 +97,7 @@ clicks: 2
 
 ```c {all|2|3-4}
 double (*cosine)(double);
-void *handle = dlopen("/lib/libm.so.6", RTLD_LAZY);
+void *handle = dlopen("libm.so.6", RTLD_LAZY);
 cosine = dlsym(handle, "cos");
 printf("%f\n", (*cosine)(2.0));      /* -0.416147 */
 ```
