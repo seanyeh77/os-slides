@@ -17,8 +17,8 @@ OUT=${OUT:-${XDG_CACHE_HOME:-$HOME/.cache}/slides-check}
 mkdir -p "$OUT" && chmod 700 "$OUT"
 [ -O "$OUT" ] || { echo "$OUT is not owned by you; refusing to use it"; exit 2; }
 # The checker is code this script runs: pinned to a commit and to its sha256, downloaded again on any mismatch.
-CHECKER_REF=${CHECKER_REF:-164f448870ba621bf561239da818400da113574c}   # teaching-materials-style 1.22.0
-CHECKER_SHA256=${CHECKER_SHA256:-519151338d65111c35477800b922a351b56eb47838d40e924436f48cebfe246f}
+CHECKER_REF=${CHECKER_REF:-a57126d494a7915d50391e3cb6273ff31819fdc8}   # teaching-materials-style 1.23.0
+CHECKER_SHA256=${CHECKER_SHA256:-ce37b3716d25c55c9dd20a9c7c2c314e922b943e89de4711d9340b50fbef7df6}
 if [ -z "${CHECKER:-}" ]; then
   CHECKER=$OUT/check_slides-$CHECKER_REF.py
   if ! echo "$CHECKER_SHA256  $CHECKER" | sha256sum -c --status 2>/dev/null; then
