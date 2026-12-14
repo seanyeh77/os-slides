@@ -1,10 +1,12 @@
 <script setup>
 import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { useIsSlideActive, useNav, useSlideContext } from '@slidev/client'
+import { useIsSlideActive, useNav } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 import { esc, hlShell } from '../utils/hl.js'
 
 // cmds: [{ c: 'command', o: 'output html' }]. Each click types the next command.
 // keep: how many finished commands stay above the one being typed.
+// big: 40 px instead of 29 px, only for a terminal that fills the slide.
 // all: show every command at once, no typing (for checkpoint slides).
 // dir: working directory shown in the title bar. A command may set its own
 // dir (where it runs) and to (where it leaves you, for cd).
@@ -17,7 +19,7 @@ const props = defineProps({
   big: Boolean,
   dir: { type: String, default: '' },
 })
-const { $clicks } = useSlideContext()
+const clk = useClicks('term:' + props.start + props.cmds.map((x) => x.c).join('|'))
 const active = useIsSlideActive()
 const html = ref('')
 const title = ref('')
@@ -80,7 +82,7 @@ async function show(step, animate) {
 // Fit the longest line of any step into the box: shrink the font instead of
 // letting text run past the frame. Geist Mono advances 0.6em per character.
 const root = ref(null)
-const size = ref(props.big ? 44 : 29)
+const size = ref(props.big ? 40 : 29)
 const plain = (s) => s.replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, 'x')
 const longest = () => Math.max(
   ...props.cmds.map((x, i) => pOf(i).length + x.c.length + 2),
@@ -90,12 +92,12 @@ function fit() {
   const el = root.value
   if (!el) return
   const pad = props.big ? 84 : 68
-  const base = props.big ? 44 : 29
+  const base = props.big ? 40 : 29
   size.value = Math.min(base, Math.floor(((el.clientWidth - pad) / (longest() * 0.62)) * 10) / 10)
 }
 let ro = null
 onMounted(() => {
-  show($clicks.value, false)
+  show(clk.value, false)
   fit()
   ro = new ResizeObserver(fit)
   ro.observe(root.value)
@@ -117,7 +119,7 @@ async function copy(e) {
   b.classList.add('done')
   setTimeout(() => { b.innerHTML = ICON_COPY; b.classList.remove('done') }, 1200)
 }
-watch($clicks, (n, o) => show(n, active.value && n === o + 1))
+watch(clk, (n, o) => show(n, active.value && n === o + 1))
 </script>
 
 <template>
