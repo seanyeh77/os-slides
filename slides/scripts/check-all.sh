@@ -15,12 +15,12 @@ OUT=${OUT:-${XDG_CACHE_HOME:-$HOME/.cache}/slides-check}
 mkdir -p "$OUT" && chmod 700 "$OUT"
 [ -O "$OUT" ] || { echo "$OUT is not owned by you; refusing to use it"; exit 2; }
 # The checker is code this script runs: pinned to a commit and to its sha256, downloaded again on any mismatch.
-CHECKER_REF=${CHECKER_REF:-190197853dd9dd1528936c8a49b39b9179fd99c9}   # teaching-materials-style 1.16.0
-CHECKER_SHA256=${CHECKER_SHA256:-c2210632dacd61e81da8e18f97ce1e4f21dbc6448d1dd5376ed468d4b58e0f35}
+CHECKER_REF=${CHECKER_REF:-164f448870ba621bf561239da818400da113574c}   # teaching-materials-style 1.22.0
+CHECKER_SHA256=${CHECKER_SHA256:-519151338d65111c35477800b922a351b56eb47838d40e924436f48cebfe246f}
 if [ -z "${CHECKER:-}" ]; then
   CHECKER=$OUT/check_slides-$CHECKER_REF.py
   if ! echo "$CHECKER_SHA256  $CHECKER" | sha256sum -c --status 2>/dev/null; then
-    curl -fsSL "https://raw.githubusercontent.com/seanyeh77/agent-skills/$CHECKER_REF/plugins/teaching-materials-style/skills/teaching-materials-style/scripts/check_slides.py" -o "$CHECKER" || exit 2
+    curl -fsSL "https://raw.githubusercontent.com/seanyeh77/agent-skills/$CHECKER_REF/plugins/teaching-materials-style/skills/slidev-decks/scripts/check_slides.py" -o "$CHECKER" || exit 2
     echo "$CHECKER_SHA256  $CHECKER" | sha256sum -c --status || { echo "check_slides.py does not match the pinned sha256"; rm -f "$CHECKER"; exit 2; }
   fi
 fi
