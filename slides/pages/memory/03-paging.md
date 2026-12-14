@@ -32,36 +32,22 @@ clicks: 3
 ---
 layout: figure
 chapter: Ch 3 · Paging
-clicks: 3
-takeaway: Page number 換成 frame number，offset 不變。
+clicks: 8
 ---
 
 # Paging 的位址轉換
 
-<Dg :w="1640" :h="440" :steps="4" label="Paging address translation"
-  gloss="p 為 page number，d 為 page offset，f 為 frame number，Page table 為頁表，Memory 為實體記憶體"
+<PageAddr
   :captions="[
-    'CPU 產生的 logical address 切成兩部分：page number p 與 page offset d。',
-    'p 當作 page table 的 index，查出這個 page 放在 frame f。',
-    'f 取代 p，與原本的 d 組成 physical address。',
-    'Physical address 指向實體記憶體中 frame f 裡的第 d 個 byte。',
-  ]"
-  :boxes="[
-    { x: 0, y: 60, w: 180, h: 90, c: 'svc', t: 'CPU' },
-    { x: 260, y: 60, w: 130, h: 90, c: 'node', t: 'p', hl: [1, 2] },
-    { x: 390, y: 60, w: 130, h: 90, c: 'node', t: 'd', hl: [1] },
-    { x: 600, y: 260, w: 300, h: 100, c: 'node', t: 'Page table', from: 2, hl: [2] },
-    { x: 980, y: 60, w: 130, h: 90, c: 'node', t: 'f', from: 3, hl: [3] },
-    { x: 1110, y: 60, w: 130, h: 90, c: 'node', t: 'd', from: 3 },
-    { x: 1340, y: 0, w: 300, h: 440, c: 'outer', t: 'Memory', at: 'top', from: 4 },
-    { x: 1360, y: 230, w: 260, h: 90, c: 'bar', t: 'frame f', from: 4, hl: [4] },
-  ]"
-  :lines="[
-    { p: [[180, 105], [256, 105]] },
-    { p: [[325, 150], [325, 310], [596, 310]], from: 2, hl: [2] },
-    { p: [[900, 310], [1045, 310], [1045, 154]], from: 3, hl: [3] },
-    { p: [[455, 60], [455, 24], [1175, 24], [1175, 56]], from: 3 },
-    { p: [[1240, 105], [1290, 105], [1290, 275], [1356, 275]], from: 4, hl: [4] },
+    'nm 列出變數 data 的 logical address。Page size 是 4 KB，也就是 0x1000。',
+    'load 讀取兩個位址。每次讀取都由 MMU 轉換位址，不經過 OS。',
+    '4 KB 等於 2 的 12 次方，所以最後 12 bit（3 個十六進位數字）是 offset，其餘是 page number。',
+    'MMU 以 page number 查 page table。Entry 的 valid bit 為 1，而且 access 允許讀取，才取出 frame number。Linux 不讓一般使用者看到 frame number，這裡寫成 f。',
+    'Frame number 取代 page number，offset 不變，組成 physical address。',
+    'Physical address 指向 frame f 裡 offset 為 0x0d0 的 byte。',
+    '第一個位址讀到 data 的內容 A，load 接著讀取 0x3a40d0。',
+    'Page 0x3a4 的 valid bit 為 0，沒有 frame number 可用，MMU 發出 trap，不會存取記憶體。',
+    'OS 確認 load 不能使用這個位址，終止 load，terminal 顯示 Segmentation fault。',
   ]"
 />
 
