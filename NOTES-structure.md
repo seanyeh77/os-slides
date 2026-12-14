@@ -24,7 +24,7 @@
 
 ## 第 6 張　兩種 User Interface
 
-講稿：逐列比較。全名方面，CLI 為 Command line interface，GUI 為 Graphic user interface。操作方式方面，CLI 為 Shell 讀取使用者輸入的指令並執行，例如 bash，GUI 為用滑鼠、鍵盤與螢幕操作，以 icon 代表檔案與程式。
+講稿：逐列比較。全名方面，CLI 為 Command line interface，GUI 為 Graphical user interface。操作方式方面，CLI 為 Shell 讀取使用者輸入的指令並執行，例如 bash，GUI 為用滑鼠、鍵盤與螢幕操作，以 icon 代表檔案與程式。
 
 ## 第 7 張　兩種 Communication Model
 
@@ -187,7 +187,7 @@ Note：
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
-講稿：在 user mode 與 kernel mode 執行結果不同、在 user mode 執行時卻不會 trap 的指令。Guest OS 實際跑在 user mode，這類指令無法被攔截，是虛擬機難以實作的原因。例子：Guest kernel 以為自己在 kernel mode，執行一個修改 mode 的指令，硬體卻沒有 trap，hypervisor 也就不知道要模擬它。
+講稿：在 user mode 與 kernel mode 執行結果不同、在 user mode 執行時卻不會 trap 的指令。Guest OS 實際跑在 user mode，這類指令無法被攔截，是虛擬機難以實作的原因。例子：Guest kernel 以為自己在 kernel mode，執行 x86 的 popf 關閉 interrupt，硬體忽略這項修改卻沒有 trap，hypervisor 也就不知道要模擬它。
 
 ## 第 31 張　Virtual Machine 的用途
 
@@ -197,7 +197,7 @@ Note：
 
 動畫：三種做法逐個面向比較。
 
-講稿：逐列說明：Guest OS 要修改、虛擬化的對象、位置、例子。
+講稿：逐列說明：Guest OS 要修改、虛擬化的對象、位置、例子。位置以表中的例子為準：VMware Workstation 以應用程式形式跑在 host OS 上，同樣是 full virtualization 的 VMware ESXi 則直接在硬體上執行。
 
 ## 第 33 張　Java Virtual Machine
 

@@ -47,7 +47,7 @@ right: GUI
 reveal: true
 clicks: 2
 rows:
-  - [全名, Command line interface, Graphic user interface]
+  - [全名, Command line interface, Graphical user interface]
   - [操作方式, Shell 讀取使用者輸入的指令並執行，例如 bash, 用滑鼠、鍵盤與螢幕操作，以 icon 代表檔案與程式]
 ---
 
