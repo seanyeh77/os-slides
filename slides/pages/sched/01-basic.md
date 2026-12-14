@@ -92,13 +92,22 @@ clicks: 4
 
 # Scheduling 的四個時機
 
-<DgStates :captions="[
-  'Process 在五個 state 之間移動，scheduler 負責 Ready 到 Running 的選擇。',
-  '時機 1：Running 轉為 Waiting，例如發出 I/O request。',
-  '時機 2：Running 轉為 Ready，例如發生 interrupt，或用完系統每次分給它的 CPU 時間。',
-  '時機 3：Waiting 轉為 Ready，例如 I/O 完成。',
-  '時機 4：Process 結束。',
-]" />
+<DgStates :steps="5"
+  :captions="[
+    'P1 正在 running，其他 process 在 ready 等待。Scheduler 負責 ready 到 running 的選擇，有四個時機會執行。',
+    '時機 1：Running 轉為 waiting，例如 P1 發出 I/O request。CPU 空出來，必須選下一個。',
+    '時機 2：Running 轉為 ready。接手的 P2 用完系統每次分給它的 CPU 時間，timer interrupt 把它換下來。',
+    '時機 3：Waiting 轉為 ready，例如 P1 的 I/O 完成。CPU 可能還有人在用，要不要換成 P1 由 scheduler 決定。',
+    '時機 4：Process 結束，例如 P2 再次拿到 CPU 並做完。CPU 空出來，必須選下一個。',
+  ]"
+  :lines="{ 'I/O wait': [2, 0], interrupt: [3, 2], 'I/O done': [4, 1], exit: [5, 2] }"
+  :marks="[
+    { t: 'P1', at: { 1: 'running', 2: { 1: 'waiting' } }, until: 2 },
+    { t: 'P2', at: { 3: { 1: 'running', 3: 'ready' } }, until: 3 },
+    { t: 'P1', at: { 4: { 0: 'waiting', 2: 'ready' } }, until: 4 },
+    { t: 'P2', at: { 5: { 1: 'running', 3: 'terminated' } } },
+  ]"
+/>
 
 ---
 layout: compare

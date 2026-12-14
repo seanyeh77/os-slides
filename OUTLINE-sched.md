@@ -16,7 +16,7 @@
 | 6 | CPU-I/O Burst Cycle | animated | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure |
 | 7 | 兩種 Process | animated | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 8 | CPU Scheduler | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 9 | Scheduling 的四個時機 | animated | 分步圖，每一步加入或標示一個元素 | 4 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |
+| 9 | Scheduling 的四個時機 | animated | 分步圖：畫出轉換的箭頭，標記由原本的 state 移到新的 state（appear、move） | 4 | 保留多步：四個時機各一步 | figure |
 | 10 | Non-preemptive 與 Preemptive | animated | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 11 | Preemptive Scheduling 的問題 | animated | 左側索引逐項前進，一次講一個項目 | 1 | 只有一步 | focus |
 | 12 | Dispatcher | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
@@ -65,3 +65,7 @@
 | 55 | Linux Scheduler 的兩個 Priority 範圍 | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 56 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
 | 57 | Process Scheduling | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+
+## 過程頁
+
+- 第 9 張：P1 因 I/O 離開 running，P2 接手後用完 CPU 時間，P1 的 I/O 完成，P2 再次執行並結束。時機 1 與 4 的 CPU 空出來，必須選下一個，時機 2 與 3 由 scheduler 決定要不要換。編號與課本相同。這是模型，不放 terminal。

@@ -66,11 +66,19 @@
 
 講稿：
 
-- 步驟 1：Process 在五個 state 之間移動，scheduler 負責 Ready 到 Running 的選擇。
-- 步驟 2：時機 1：Running 轉為 Waiting，例如發出 I/O request。
-- 步驟 3：時機 2：Running 轉為 Ready，例如發生 interrupt，或用完系統每次分給它的 CPU 時間。
-- 步驟 4：時機 3：Waiting 轉為 Ready，例如 I/O 完成。
-- 步驟 5：時機 4：Process 結束。
+- 步驟 1：P1 正在 running。Scheduler 的工作是從 ready 中選一個交給 CPU，問題是什麼時候要選。
+- 步驟 2：時機 1，P1 發出 I/O request 進入 waiting。CPU 空出來，必須選下一個。
+- 步驟 3：時機 2，接手的 P2 用完 CPU 時間，timer interrupt 把它換回 ready。
+- 步驟 4：時機 3，P1 的 I/O 完成，從 waiting 回到 ready。這時 CPU 上可能有別的 process，換不換由 scheduler 決定。
+- 步驟 5：時機 4，P2 再次拿到 CPU 並做完。CPU 空出來，必須選下一個。
+
+例子來源：課本（Silberschatz）的四個時機，編號相同。P1 與 P2 的順序是說明用的例子，不是實際執行的輸出。
+
+被問到時：
+
+- 只在時機 1 與 4 換 process 是 non-preemptive，時機 2 與 3 也會換就是 preemptive，下一張比較兩者。
+- 時機 2 的 interrupt 不一定來自 timer。Interrupt 處理完後，也可能讓原本的 process 繼續執行。
+- 新的 process 進入 ready 時，preemptive scheduler 也可能重新選擇，課本的四個時機沒有單獨列出。
 
 ## 第 10 張：Non-preemptive 與 Preemptive
 
