@@ -28,9 +28,10 @@ FACTS_SHA256=${FACTS_SHA256:-7c453a6b795d02da41c836930916959bc8c1c07a1888f830d60
 # pinned <file> <sha256>: download a script of the skill at the pinned commit, unless the right one is there; prints its path
 pinned() {
   local path=$OUT/${1%.py}-$CHECKER_REF.py
-  if ! echo "$2  $path" | sha256sum -c --status 2>/dev/null; then
+  # Only the path may reach stdout: some versions of sha256sum name a missing file there, even with --status.
+  if ! echo "$2  $path" | sha256sum -c --status >/dev/null 2>&1; then
     curl -fsSL "https://raw.githubusercontent.com/seanyeh77/agent-skills/$CHECKER_REF/plugins/teaching-materials-style/skills/slidev-decks/scripts/$1" -o "$path" || return 1
-    echo "$2  $path" | sha256sum -c --status || { echo "$1 does not match the pinned sha256" >&2; rm -f "$path"; return 1; }
+    echo "$2  $path" | sha256sum -c --status >/dev/null || { echo "$1 does not match the pinned sha256" >&2; rm -f "$path"; return 1; }
   fi
   echo "$path"
 }
