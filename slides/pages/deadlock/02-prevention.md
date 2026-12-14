@@ -53,7 +53,7 @@ clicks: 1
 
 ::example::
 
-要使用 printer 的 process，必須先要 tape drive 與 disk drive，再要 printer。
+同時需要 tape drive 與 printer 的 process，必須先要 tape drive，再要 printer。
 
 ---
 layout: textbook

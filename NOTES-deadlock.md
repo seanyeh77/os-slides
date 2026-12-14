@@ -149,7 +149,7 @@
 講稿：
 
 - Total Ordering：給每種資源一個編號，例如 F(tape drive) = 1、F(disk drive) = 5、F(printer) = 12。Process 只能依編號遞增的順序要求資源。
-- 例子：要使用 printer 的 process，必須先要 tape drive 與 disk drive，再要 printer。
+- 例子：同時需要 tape drive 與 printer 的 process，必須先要 tape drive，再要 printer。
 
 ## 第 18 張：證明：遞增順序不會形成 Circular Wait
 
