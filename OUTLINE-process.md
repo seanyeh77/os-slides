@@ -14,7 +14,7 @@
 | 4 | Program 與 Process | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 5 | Process 的組成 | animated | 分組揭示表格的值，分組見「多步驟分析」 | 2 | 合併為 2 步：text、data、heap、stack 都在 address space 中，一起出現，再出現不在 address space 的兩項 | reference |
 | 6 | Thread | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 7 | Process 的五種 State | animated | 分步圖，每一步加入或標示一個元素 | 3 | 保留多步：機制的過程，一步一個動作 | figure |
+| 7 | Process 的五種 State | animated | 分步圖：畫出轉換的箭頭，標記 P 移到新的 state（appear、move） | 6 | 保留多步：六種轉換各一步，順序就是重點 | figure |
 | 8 | PCB | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 9 | Context Switch | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 10 | Mode Switch 與 Context Switch | animated | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
@@ -52,3 +52,7 @@
 | 42 | Q3．傳送大量資料、速度要快，適合哪一種 IPC？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 43 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
 | 44 | Process Concept | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+
+## 過程頁
+
+- 第 7 張：跟著一個 process P 走過六種轉換：admitted、dispatch、I/O wait、I/O done、interrupt、exit。第 6、7 步 P 必須先再次被 dispatch，標記因此先移到 running。這是模型，OS 不會逐步印出這些轉換，所以不放 terminal。

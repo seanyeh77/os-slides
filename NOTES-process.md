@@ -32,7 +32,24 @@
 
 ## 第 7 張　Process 的五種 State
 
-講稿：步驟 1，新建立的 process 先到 ready，被 scheduler dispatch 後才 running，做完就 terminated。步驟 2，Running 的 process 要等 I/O 或某個事件時進入 waiting。步驟 3，I/O 完成後回到 ready，等待下一次被 dispatch，不會直接回到 running。步驟 4，Time slice 用完等 interrupt 發生時，running 的 process 被換下來，回到 ready。結論：Waiting 結束後回到 ready，要再被 dispatch 才能執行。
+講稿：
+
+- 步驟 1：P 正在建立，state 是 new。
+- 步驟 2：OS 接受後放進 ready queue，只等 CPU。
+- 步驟 3：scheduler 選中 P，dispatch 之後才是 running。
+- 步驟 4：P 要等 I/O 或某個事件，例如等 child 結束，進入 waiting。
+- 步驟 5：等待的事件發生後回到 ready，不會直接 running。
+- 步驟 6：P 先再次被 dispatch，用完 time slice 後被 interrupt 換下來，回到 ready。
+- 步驟 7：P 再次被 dispatch，做完後進入 terminated。
+- 結論：Waiting 結束後回到 ready，要再被 dispatch 才能執行。
+
+例子來源：課本（Silberschatz）的五種 state 與六種轉換，不是實際執行的輸出。課本的 scheduler dispatch、I/O or event wait、I/O or event completion 在圖上縮寫成 dispatch、I/O wait、I/O done。
+
+被問到時：
+
+- 圖上沒有 ready 到 waiting，因為只有正在執行的 process 才能發出 I/O request。也沒有 waiting 到 running，因為 CPU 要由 scheduler 分配。
+- Process 也可能被其他 process 強制結束。五種 state 的圖沒有畫這條線，Linux 的做法是先喚醒它，讓它在 kernel 中自行結束。
+- Linux 把 ready 與 running 都記成 TASK_RUNNING，waiting 再分成可中斷與不可中斷的 sleep，terminated 對應 zombie 與 dead。
 
 ## 第 8 張　PCB
 

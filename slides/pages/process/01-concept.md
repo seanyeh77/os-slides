@@ -65,43 +65,24 @@ clicks: 1
 ---
 layout: figure
 chapter: Ch 1 · Process Concept
-clicks: 3
+clicks: 6
 takeaway: Waiting 結束後回到 ready，要再被 dispatch 才能執行。
 ---
 
 # Process 的五種 State
 
-<Dg :w="1500" :h="420" :steps="4" label="Five process states and their transitions"
-  gloss="admitted 為建立完成，dispatch 為被選中執行，interrupt 為被中斷，I/O wait 為等待 I/O，I/O done 為 I/O 完成，exit 為結束"
+<DgStates :steps="7"
   :captions="[
-    '新建立的 process 先到 ready，被 scheduler dispatch 後才 running，做完就 terminated。',
-    'Running 的 process 要等 I/O 或某個事件時進入 waiting。',
-    'I/O 完成後回到 ready，等待下一次被 dispatch，不會直接回到 running。',
-    'Time slice 用完等 interrupt 發生時，running 的 process 被換下來，回到 ready。',
+    'New：OS 正在建立 process P，還沒有放進 ready queue。',
+    'OS 接受後（admitted），P 進入 ready：什麼都不缺，只等 CPU。',
+    'Scheduler 選中 P，把 CPU 交給它（dispatch），P 才是 running。',
+    'P 要等 I/O 或某個事件時，交出 CPU，進入 waiting。',
+    'I/O 完成或事件發生後，P 回到 ready，不會直接回到 running。',
+    'P 再次被 dispatch。Time slice 用完等 interrupt 發生時，P 被換下來，又回到 ready。',
+    'P 再次被 dispatch，做完後結束（exit），進入 terminated。',
   ]"
-  :boxes="[
-    { x: 0, y: 40, w: 220, h: 84, c: 'node', t: 'New' },
-    { x: 420, y: 40, w: 220, h: 84, c: 'svc', t: 'Ready', hl: [3] },
-    { x: 880, y: 40, w: 220, h: 84, c: 'bar', t: 'Running' },
-    { x: 1280, y: 40, w: 220, h: 84, c: 'node', t: 'Terminated' },
-    { x: 640, y: 330, w: 220, h: 84, c: 'node', t: 'Waiting', from: 2, hl: [2] },
-  ]"
-  :lines="[
-    { p: [[222, 82], [416, 82]] },
-    { p: [[642, 82], [876, 82]] },
-    { p: [[1102, 82], [1276, 82]] },
-    { p: [[1040, 126], [1040, 372], [864, 372]], from: 2, hl: [2] },
-    { p: [[638, 372], [480, 372], [480, 128]], from: 3, hl: [3] },
-    { p: [[940, 126], [940, 210], [600, 210], [600, 128]], from: 4, hl: [4] },
-  ]"
-  :labels="[
-    { x: 319, y: 66, t: 'admitted', a: 'middle', size: 22 },
-    { x: 759, y: 66, t: 'dispatch', a: 'middle', size: 22 },
-    { x: 1189, y: 66, t: 'exit', a: 'middle', size: 22 },
-    { x: 952, y: 360, t: 'I/O wait', a: 'middle', from: 2, size: 22 },
-    { x: 559, y: 360, t: 'I/O done', a: 'middle', from: 3, size: 22 },
-    { x: 770, y: 198, t: 'interrupt', a: 'middle', from: 4, size: 22 },
-  ]"
+  :lines="{ admitted: [2, 0], dispatch: [3, 0], 'I/O wait': [4, 0], 'I/O done': [5, 0], interrupt: [6, 1], exit: [7, 1] }"
+  :marks="[{ t: 'P', at: { 1: 'new', 2: { 1: 'ready' }, 3: { 1: 'running' }, 4: { 1: 'waiting' }, 5: { 1: 'ready' }, 6: { 0: 'running', 2: 'ready' }, 7: { 0: 'running', 2: 'terminated' } } }]"
 />
 
 ---
