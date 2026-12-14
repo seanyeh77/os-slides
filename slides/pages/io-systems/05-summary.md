@@ -11,7 +11,7 @@ chapter: Summary
 <Tile label="Interrupt" value="六個步驟">IRQ、檢查、保存、vector table、handler、恢復</Tile>
 <Tile label="DMA" value="C 為 0 才中斷">CPU 不必逐一搬移資料</Tile>
 <Tile variant="accent" label="Kernel services" value="六種">Scheduling、buffering、caching、spooling、error handling、protection</Tile>
-<Tile label="Blocking" value="等到完成">Nonblocking 立即回傳已處理的 byte 數</Tile>
+<Tile label="Blocking" value="等到完成">Nonblocking 立即回傳目前能讀寫的 byte 數，可能少於要求</Tile>
 <Tile label="Interface" value="ioctl()" mono>Back-door interface，使用 driver 的任何功能</Tile>
 
 ---

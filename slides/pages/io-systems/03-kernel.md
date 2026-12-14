@@ -71,12 +71,16 @@ right: Nonblocking I/O
 reveal: true
 clicks: 3
 rows:
-  - [行為, Process 暫停，直到 I/O 完成, 立即回傳，回傳值為已讀寫的 byte 數]
+  - [行為, Process 暫停，直到 I/O 完成, 立即回傳目前能讀寫的 byte 數，可能少於要求，沒有資料時回傳錯誤]
   - [優缺點, 容易使用與理解，但有些情況不夠用, 可以邊等 I/O 邊做其他事，常以 multi-threading 實作]
-  - [用於, Synchronous 的通訊與 I/O, Asynchronous 的通訊與 I/O]
+  - [用於, Synchronous 的通訊與 I/O, 同時處理多個輸入來源，例如搭配 select()]
 ---
 
 # Blocking 與 Nonblocking I/O
+
+::foot::
+
+<p v-click="3">Asynchronous I/O 不同：呼叫後立即返回，整個傳輸完成後才通知 process。</p>
 
 ---
 layout: figure

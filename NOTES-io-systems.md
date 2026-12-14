@@ -162,7 +162,7 @@ int main(void) {
 
 ## 第 22 張　Blocking 與 Nonblocking I/O
 
-講稿：Blocking 簡單，nonblocking 讓 process 不必停下來等待。
+講稿：Blocking 簡單，nonblocking 讓 process 不必停下來等待，只回傳目前能讀寫的資料，可能少於要求，沒有資料時回傳錯誤（EAGAIN）。Asynchronous I/O 不同，呼叫後立即返回，整個傳輸在背景完成後才通知 process。
 
 ## 第 23 張　一個 I/O Request 的生命週期
 
