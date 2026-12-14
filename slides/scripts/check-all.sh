@@ -22,16 +22,12 @@ OUT=${OUT:-${XDG_CACHE_HOME:-$HOME/.cache}/slides-check}
 mkdir -p "$OUT" && chmod 700 "$OUT"
 [ -O "$OUT" ] || { echo "$OUT is not owned by you; refusing to use it"; exit 2; }
 # The checker is code this script runs: pinned to a commit and to its sha256, downloaded again on any mismatch.
-CHECKER_REF=${CHECKER_REF:-a57126d494a7915d50391e3cb6273ff31819fdc8}   # teaching-materials-style 1.23.0
+CHECKER_REF=${CHECKER_REF:-2974e57ed6672402046ed8ed92f17ff50b6909b3}   # teaching-materials-style 1.24.0
 CHECKER_SHA256=${CHECKER_SHA256:-ce37b3716d25c55c9dd20a9c7c2c314e922b943e89de4711d9340b50fbef7df6}
-# TODO(coordinator): check_facts.py is not released yet. After the release of teaching-materials-style 1.24.0 set CHECKER_REF to that
-# commit, CHECKER_SHA256 to the hash of its check_slides.py, and FACTS_SHA256 to the hash of its check_facts.py. Until then
-# this script, and CI, stop here unless FACTS_CHECKER is set.
-FACTS_SHA256=${FACTS_SHA256:-UNRELEASED}
+FACTS_SHA256=${FACTS_SHA256:-7c453a6b795d02da41c836930916959bc8c1c07a1888f830d60d900f058a4eb5}
 # pinned <file> <sha256>: download a script of the skill at the pinned commit, unless the right one is there; prints its path
 pinned() {
   local path=$OUT/${1%.py}-$CHECKER_REF.py
-  [ "$2" != UNRELEASED ] || { echo "$1 has no pin yet: set FACTS_CHECKER to a local copy" >&2; return 1; }
   if ! echo "$2  $path" | sha256sum -c --status 2>/dev/null; then
     curl -fsSL "https://raw.githubusercontent.com/seanyeh77/agent-skills/$CHECKER_REF/plugins/teaching-materials-style/skills/slidev-decks/scripts/$1" -o "$path" || return 1
     echo "$2  $path" | sha256sum -c --status || { echo "$1 does not match the pinned sha256" >&2; rm -f "$path"; return 1; }

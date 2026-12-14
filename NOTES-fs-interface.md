@@ -229,6 +229,7 @@ cat: dict/count: No such file or directory
 
 被問到時：
 
+- 怎麼保證沒有 cycle？系統會限制對 directory 建立 link，避免形成 cycle。Linux 不允許對 directory 建立 hard link，symbolic link 可以，但走訪時會限制次數。
 - ln -s 不檢查目標是否存在，指向不存在的檔案也會成功（同一天實測）。Link 的名稱已經存在時才會失敗：File exists。
 - 刪除後再建立同名的 /spell/count，link 又能使用，而且開到的是新的檔案（同一天實測）。
 - Hard link（ln，不加 -s）讓兩個 directory entry 指向同一個 inode，link count 變成 2。刪除其中一個名稱，檔案仍可由另一個名稱讀取，不會 dangling（同一天實測）。課本的 acyclic graph 兩種做法都有討論。

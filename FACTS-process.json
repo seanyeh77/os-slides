@@ -7,7 +7,7 @@
       {"say": "An I/O or event wait moves running to waiting.", "kind": "step", "must": true, "any": ["I/O or event wait", "event wait", "等待 I/O", "等待事件", "等 I/O", "waiting"]},
       {"say": "Completion of the I/O or event moves waiting to ready, never directly to running.", "kind": "step", "must": true, "any": ["I/O or event completion", "completion", "I/O 完成", "事件完成", "事件發生", "回到 ready"]},
       {"say": "A running process that exits becomes terminated.", "kind": "step", "must": true, "any": ["terminated", "exit", "終止", "結束", "zombie"]},
-      {"say": "Only one process can be running on a core at a time while many may be ready or waiting.", "kind": "check", "must": false, "reason": "open, see audit", "any": ["一個 core", "每個 core", "一個 CPU", "同一時間", "only one", "同時只", "每顆"]}
+      {"say": "Only one process can be running on a core at a time while many may be ready or waiting.", "kind": "check", "must": true, "any": ["一個 core", "每個 core", "一個 CPU", "同一時間", "only one", "同時只", "每顆"]}
     ]}
   ]
 }
