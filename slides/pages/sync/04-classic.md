@@ -159,7 +159,7 @@ reveal: true
 clicks: 2
 rows:
   - [對應, Monitor, Mutex lock]
-  - [Lock, 呼叫 method 的物件, 指定的物件，只鎖住一個區塊]
+  - [Lock, 被呼叫的 method 所屬的物件, 指定的物件，只鎖住一個區塊]
 ---
 
 # Java 的同步工具
@@ -203,7 +203,7 @@ items:
     text: 每次 write 先在 stable storage 記下 transaction、資料名稱、舊值與新值，以及 Ti starts、Ti commits。故障後用 undo 回到舊值、redo 套用新值。
   - label: 縮短 Recovery
     title: Checkpoint
-    text: 定期把 log 與修改過的資料寫入 stable storage，再寫一筆 checkpoint 記錄。Recovery 只需處理最後一個 checkpoint 之後的 transaction。
+    text: 定期把 log 與修改過的資料寫入 stable storage，再寫一筆 checkpoint 記錄。Recovery 只需處理最後一個 checkpoint 時尚未完成，以及之後才開始的 transaction。
 ---
 
 # Log-Based Recovery

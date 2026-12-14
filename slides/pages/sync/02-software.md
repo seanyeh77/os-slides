@@ -18,7 +18,7 @@ clicks: 3
 
 # 以 turn 輪流進入
 
-```c {all|2|4|5}
+```c {all|1|3|5}
 /* Process i; shared int turn = 0; j is the other process */
 do {
     while (turn != i) ;      /* entry: wait for my turn */
@@ -198,7 +198,7 @@ clicks: 3
   :head="['步驟', '狀態', '結果']"
   :rows="[
     ['1', '目前最大號碼是 5，P1 與 P4 同時拿號碼', 'num[1] 與 num[4] 都將是 6'],
-    ['2', 'P4 先寫入 6，此時 num[1] 仍是 0', 'P4 認為 P1 不想進入，進入 CS'],
+    ['2', 'P4 先寫入 6，號碼 5 的 process 已離開，<br>此時 num[1] 仍是 0', 'P4 認為 P1 不想進入，進入 CS'],
     ['3', 'P1 接著寫入 6，比較 (6, 1) 小於 (6, 4)', 'P1 不用等 P4，也進入 CS'],
   ]"
 />

@@ -221,7 +221,7 @@ NOTE 欄：
 
 講稿：
 
-- 逐列說明：步驟，狀態，結果；1，目前最大號碼是 5，P1 與 P4 同時拿號碼，num[1] 與 num[4] 都將是 6；2，P4 先寫入 6，此時 num[1] 仍是 0，P4 認為 P1 不想進入，進入 CS；3，P1 接著寫入 6，比較 (6, 1) 小於 (6, 4)，P1 不用等 P4，也進入 CS；有 choosing 時，P4 會等 P1 拿完號碼，兩者都是 6 之後才依 (num, i) 決定順序。
+- 逐列說明：步驟，狀態，結果；1，目前最大號碼是 5，P1 與 P4 同時拿號碼，num[1] 與 num[4] 都將是 6；2，P4 先寫入 6，號碼 5 的 process 已離開，此時 num[1] 仍是 0，P4 認為 P1 不想進入，進入 CS；3，P1 接著寫入 6，比較 (6, 1) 小於 (6, 4)，P1 不用等 P4，也進入 CS；有 choosing 時，P4 會等 P1 拿完號碼，兩者都是 6 之後才依 (num, i) 決定順序。
 
 ## 第 24 張：Bakery：P0 先到，P1 與 P2 同時到
 
@@ -523,7 +523,7 @@ NOTE 欄：
 講稿：
 
 - 對應：Synchronized method Monitor；Synchronized statement Mutex lock
-- Lock：Synchronized method 呼叫 method 的物件；Synchronized statement 指定的物件，只鎖住一個區塊
+- Lock：Synchronized method 被呼叫的 method 所屬的物件；Synchronized statement 指定的物件，只鎖住一個區塊
 
 ## 第 56 張：Q5．沒有 process 在等待時呼叫 monitor 的 x.signal()，會怎樣？
 
@@ -545,7 +545,7 @@ NOTE 欄：
 講稿：
 
 - Write-ahead Logging：每次 write 先在 stable storage 記下 transaction、資料名稱、舊值與新值，以及 Ti starts、Ti commits。故障後用 undo 回到舊值、redo 套用新值。
-- Checkpoint：定期把 log 與修改過的資料寫入 stable storage，再寫一筆 checkpoint 記錄。Recovery 只需處理最後一個 checkpoint 之後的 transaction。
+- Checkpoint：定期把 log 與修改過的資料寫入 stable storage，再寫一筆 checkpoint 記錄。Recovery 只需處理最後一個 checkpoint 時尚未完成，以及之後才開始的 transaction。
 
 ## 第 59 張：重點整理
 
