@@ -132,7 +132,19 @@ open("grades.txt", O_RDONLY);
 
 ## 第 19 張　Linked Allocation
 
-講稿：步驟 1 依序走過 9、16、1、10、25。步驟 2 是反例：中間一個 block 損壞，後面全部找不到。
+講稿：
+
+- 步驟 1：先看 directory entry，它只記錄 start 9 與 end 25。每個 block 除了資料，還存放 next。
+- 步驟 2 到 5：每讀出一個 block，才知道下一個在哪裡。要讀第 4 個 block，前面 3 個都要先讀，總共 4 次 disk I/O。
+- 步驟 6：block 25 的 next 是 -1，檔案到此結束。
+- 步驟 7：反例。Block 1 損壞，next 一起遺失，從 start 讀不到後面的 block。
+
+數字來源：課本（Silberschatz）linked allocation 的例子，不是實際執行的輸出。
+
+被問到時：
+
+- 步驟 7 的 directory 還記得 end 25，所以 block 25 找得到，但沒有任何地方記錄 block 10，中間的內容接不起來。課本提到的補救方式是 doubly linked list，或在每個 block 存放檔名與相對編號，兩者都要付出額外空間。
+- 步驟 5 的 4 次 disk I/O 假設這些 block 都不在記憶體中。
 
 ## 第 20 張　Linked Allocation 的問題
 
@@ -142,7 +154,20 @@ open("grades.txt", O_RDONLY);
 
 ## 第 21 張　FAT：把所有指標集中在一張表
 
-講稿：每一步查一格 FAT，右邊依序出現讀到的 block。重點是查表不必讀 data block，FAT 又可以放在記憶體，所以 random access 變快。
+講稿：
+
+- 步驟 1：directory 只記錄 start 9。FAT 每個 block 對應一個 entry，內容是下一個 block 的編號。
+- 步驟 2 到 5：查到的值就是下一個要查的格子，右邊依序出現檔案的 block。
+- 步驟 6：查到 EOF，檔案結束。5 個 block 的位置都由查表得到，沒有讀取任何 data block，所以 FAT 快取在記憶體時 random access 變快。
+
+數字來源：沿用第 19 張課本例子的編號，不是實際執行的輸出。
+
+被問到時：
+
+- 找第 n 個 block 仍然要在表中走 n 步，只是每一步不必讀磁碟。
+- 真正的 FAT file system 以 cluster 為單位，entry 的寬度隨版本不同：FAT12 是 12 位元，FAT16 是 16 位元，FAT32 的 entry 佔 32 位元，其中 28 位元用來存編號。第 0 與第 1 格保留，第一個 data cluster 的編號是 2，所以實際的檔案不會用到第 1 格。
+- 沒有使用的 block，entry 的值為 0。
+- FAT 通常存兩份，其中一份損壞時可以用另一份復原。
 
 ## 第 22 張　Q2．FAT 主要改善了 linked allocation 的哪一個問題？
 
@@ -162,7 +187,29 @@ open("grades.txt", O_RDONLY);
 
 ## 第 26 張　Combined Scheme：UNIX Inode
 
-講稿：先說明假設：block 4 KB、指標 4 bytes，一個 index block 存 1024 個指標。接著逐步計算：direct 48 KB、single indirect 4 MB、double indirect 4 GB、triple indirect 4 TB。小檔案只用 direct pointer，不必多讀 index block。
+講稿：先說明假設：block 4 KB、指標 4 bytes，一個 index block 存 1024 個指標。
+
+- 步驟 1：inode 有 15 個指標，前 12 個直接指向 data block，共 48 KB。小檔案只用 direct pointer，不必多讀 index block。
+- 步驟 2：single indirect 經過 1 個 index block，共 4 MB。
+- 步驟 3：double indirect 經過 2 層，共 4 GB。
+- 步驟 4：triple indirect 經過 3 層，共 4 TB。加總為 (12 + 1024 + 1024² + 1024³) × 4 KB = 4402345721856 bytes，約 4 TB。
+
+數字來源：2026-12-14 在 Debian 13（Linux 6.12.63）以 mke2fs 1.47.2 建立 block 為 4 KB 的 ext2 映像檔，放入 5000000 bytes 的檔案，再以 debugfs 查看，不需要 root：
+
+```text
+$ mke2fs -q -t ext2 -b 4096 -d src img
+$ debugfs -R 'stat /f5m' img
+(0-11):973-984, (IND):985, (12-1035):986-2009, (DIND):2010, (IND):2011, (1036-1220):2012-2196
+TOTAL: 1224
+```
+
+第 0 到 11 個 block 使用 12 個 direct pointer，第 12 到 1035 個共 1024 個 block 使用 single indirect，之後使用 double indirect。1221 個 data block 加上 3 個 index block，共 1224。
+
+被問到時：
+
+- 多讀幾個 index block，假設它們都不在 page cache 中，inode 已在記憶體中。
+- Linux 的 ext2 與 ext3 使用這種結構，ext4 預設改用 extent。
+- 4 TB 是指標能表示的上限，實際的 file system 可能因為其他欄位的寬度而有更小的上限，例如下一張的 file pointer。
 
 ## 第 27 張　32 位元的 file pointer 只能表示 4 GB
 

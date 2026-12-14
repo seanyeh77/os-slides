@@ -26,14 +26,14 @@
 | 16 | Contiguous Allocation | animated | 分步圖，每一步加入或標示一個元素 | 2 | 保留多步：機制的過程，一步一個動作 | figure |
 | 17 | Contiguous Allocation 的優缺點 | animated | 先講 directory entry 與優點，再逐一揭曉兩個問題 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
 | 18 | Extent | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 19 | Linked Allocation | animated | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |
+| 19 | Linked Allocation | animated | 分步圖：畫出指標，標記移到下一個 block（appear、move） | 6 | 保留多步：讀出一個 block 才知道下一個，次數本身就是重點，最後一步是反例 | figure |
 | 20 | Linked Allocation 的問題 | animated | 問題逐一說明 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
-| 21 | FAT：把所有指標集中在一張表 | animated | 分步圖，每一步加入或標示一個元素 | 5 | 保留多步：機制的過程，一步一個動作 | figure |
+| 21 | FAT：把所有指標集中在一張表 | animated | 分步圖：標記在 FAT 中移動，每查一格就多知道一個 block（move、appear） | 5 | 保留多步：查出的值就是下一步要查的格子 | figure |
 | 22 | Q2．FAT 主要改善了 linked allocation 的哪一個問題？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 23 | Indexed Allocation | animated | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |
 | 24 | Indexed Allocation 的優缺點 | animated | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 25 | Index Block 不夠大時 | animated | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |
-| 26 | Combined Scheme：UNIX Inode | animated | 分步圖，每一步加入或標示一個元素 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |
+| 26 | Combined Scheme：UNIX Inode | animated | 分步圖：標記往下移一格，接著依序畫出經過的 index 與 data（move、appear） | 3 | 保留多步：每一步多一層 index | figure |
 | 27 | 32 位元的 file pointer 只能表示 4 GB | static: 只有一句結論與它的計算，沒有可以拆開的步驟 |  | 0 |  | statement |
 | 28 | Q3．依下表的設定，single indirect 能多表示多少資料？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 29 | Free-Space Management | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
@@ -45,3 +45,9 @@
 | 35 | Q4．依下表的設定，bit vector 需要多少空間？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 36 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
 | 37 | File System Implementation | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+
+## 過程頁
+
+- 第 19 張：讀取 jeep 的 5 個 block。每一步收到一個 block 編號，讀出那個 block，交出它的 next，也就是下一步的編號。失敗情況是 block 1 損壞，next 一起遺失。例子是課本的編號，不是實際執行。
+- 第 21 張：同一個檔案改用 FAT。Directory 的 start 9 是第一個 index，查到的 next 是下一個 index，遇到 EOF 停止。例子是課本的編號，不是實際執行。
+- 第 26 張：四種指標依序多經過 0、1、2、3 層 index block。12 個 direct pointer 與每個 index block 1024 個指標，以 ext2 映像檔和 debugfs 確認，輸出在 NOTES。
