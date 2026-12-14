@@ -22,9 +22,9 @@ clicks: 4
 <RevealTable
   :head="['名詞', '意義', '例子']"
   :rows="[
-    ['Partition', '磁碟的一部分，也可以由多顆磁碟組成', '一顆硬碟切成 C 槽與 D 槽'],
+    ['Partition', '一顆磁碟中的一段區域', '一顆硬碟切成 C 槽與 D 槽'],
     ['Raw partition', '沒有建立 file system 的 partition', 'UNIX 的 swap space、部分資料庫'],
-    ['Volume', '已建立 file system 的 partition', '格式化成 ext4 的 <code>/dev/sda1</code>'],
+    ['Volume', '已建立 file system 的空間，通常是一個 partition，也可以跨越多顆磁碟', '格式化成 ext4 的 <code>/dev/sda1</code>'],
     ['Directory', '記錄 volume 中所有檔案資訊的結構', '檔名、位置、大小'],
   ]"
 />

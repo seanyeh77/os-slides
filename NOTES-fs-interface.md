@@ -187,7 +187,7 @@ int main(int argc, char **argv) {
 
 動畫：三個名詞逐一說明並舉例。
 
-講稿：重點是 volume 等於建立了 file system 的 partition。Raw partition 沒有 file system，例如 swap space 由 OS 直接管理。
+講稿：重點是 volume 是已建立 file system 的空間，通常是一個 partition，也可以跨越多顆磁碟。Partition 則只是一顆磁碟中的一段區域。Raw partition 沒有 file system，例如 swap space 由 OS 直接管理。
 
 ## 第 19 張　Directory Operations
 
