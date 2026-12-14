@@ -16,8 +16,8 @@
 | 6 | Deadlock 的四個必要條件 | animated | 左側索引逐項前進，一次講一個項目 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | focus |
 | 7 | 四個條件必須同時成立，才可能發生 Deadlock | static: 只有一句結論，四個條件已在上一張逐一出現 |  | 0 |  | statement |
 | 8 | Resource-Allocation Graph | animated | 分組揭示表格的值，分組見「多步驟分析」 | 2 | 合併為 2 步：先講兩種節點，再講兩種邊，每列的畫法只有幾個字 | reference |
-| 9 | 有 Cycle 且 Deadlock | animated | 先讓聽眾在圖上找 cycle，點擊後標出 cycle | 1 | 只有一步 | figure |
-| 10 | 有 Cycle 但沒有 Deadlock | animated | 先讓聽眾在圖上找 cycle，點擊後標出 cycle | 1 | 只有一步 | figure |
+| 9 | 有 Cycle 且 Deadlock | animated | 先讓聽眾找 cycle，再由 accent 沿著 edge 依序畫過（appear） | 3 | 保留多步：一步說明一個 process 在等誰 | figure |
+| 10 | 有 Cycle 但沒有 Deadlock | animated | 先讓聽眾找 cycle，再沿著 cycle 畫過，接著 P4 釋放、P3 取得 instance（appear） | 3 | 保留多步：找到 cycle、釋放、重新分配，順序就是重點 | figure |
 | 11 | 從 Graph 判斷 Deadlock | animated | 先列出三種情況，讓聽眾判斷，再逐列揭曉結論 | 3 | 保留多步：每一步都是先讓聽眾判斷的問題 | reference |
 | 12 | 處理 Deadlock 的方式 | animated | 四種方式逐一說明 | 4 | 保留多步：步驟有先後或因果，順序本身就是重點 | reference |
 | 13 | Q1．Graph 有 cycle，且某些資源有多個 instance，結論為何？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
@@ -47,3 +47,9 @@
 | 37 | Q4．Detection algorithm 用哪個量取代 safety algorithm 的 Need？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 38 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
 | 39 | Deadlocks | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+
+## 過程頁
+
+- 第 9 張：P1 等 R1（P2 持有），P2 等 R3（P3 持有），P3 等 R2（P1、P2 持有）。沒有任何 process 可以先完成。
+- 第 10 張：P4 完成並釋放 R2 的 instance，P3 的 request edge 變成 assignment edge，cycle 消失，P3 完成後 P1 也能繼續。
+- 兩張圖都是課本的例子，edge 已用 deadlock detection 演算法檢查，結果在 NOTES。Graph 是 OS 內部的模型，不放 terminal。

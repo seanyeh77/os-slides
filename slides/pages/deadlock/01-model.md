@@ -90,24 +90,34 @@ clicks: 2
 ---
 layout: figure
 chapter: Ch 1 · Deadlock Characterization
-takeaway: 每種資源只有 1 個 instance 的部分形成 cycle，P1、P2、P3 都在等別人：deadlock。
-clicks: 1
+takeaway: R2 雖然有 2 個 instance，但持有者 P1 與 P2 也都在 cycle 上等待：deadlock。
+clicks: 3
 ---
 
 # 有 Cycle 且 Deadlock
 
-<DgRag kind="dead" :steps="2" :captions="['先在圖上找出 cycle。', 'P1 等 R1 (在 P2 手上)，P2 等 R3 (在 P3 手上)，P3 等 R2 (在 P1 與 P2 手上)。']" />
+<DgRag kind="dead" :captions="[
+  '圓形指向方形是 request，點指向圓形是 assignment。先找出 cycle。',
+  'P1 等待 R1，R1 在 P2 手上。',
+  'P2 等待 R3，R3 在 P3 手上。',
+  'P3 等待 R2，兩個 instance 在 P1 與 P2 手上。P1、P2、P3 都在等待，沒有人能釋放資源。',
+]" />
 
 ---
 layout: figure
 chapter: Ch 1 · Deadlock Characterization
-takeaway: P2 與 P4 不等任何人，做完後釋放 R1 與 R2，P1 與 P3 就能繼續：沒有 deadlock。
-clicks: 1
+takeaway: P2 與 P4 不在 cycle 上，也不等待任何資源，做完就會釋放 R1 與 R2：沒有 deadlock。
+clicks: 3
 ---
 
 # 有 Cycle 但沒有 Deadlock
 
-<DgRag kind="safe" :steps="2" :captions="['先在圖上找出 cycle。', 'Cycle 為 P1、R1、P3、R2、P1，但 R1 與 R2 都各有 2 個 instance。']" />
+<DgRag kind="safe" :captions="[
+  'R1 與 R2 各有 2 個 instance。先在圖上找出 cycle。',
+  'P1 等 R1，其中一個在 P3 手上。P3 等 R2，其中一個在 P1 手上：這是 cycle。',
+  'P4 不等待任何資源，做完後釋放 R2 的一個 instance。',
+  '這個 instance 分給 P3，cycle 消失。P3 做完後釋放 R1，P1 也能繼續。',
+]" />
 
 ---
 layout: reference
