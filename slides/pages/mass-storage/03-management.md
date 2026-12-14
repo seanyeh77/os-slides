@@ -52,7 +52,7 @@ takeaway: ROM 裡只放最小的 bootstrap，完整的 bootstrap 放在 boot dis
 
 # 從磁碟開機
 
-<Dg :w="1700" :h="520" :steps="5" label="Boot sequence from ROM to the kernel"
+<Dg draw :w="1700" :h="520" :steps="5" label="Boot sequence from ROM to the kernel"
   :captions="[
     '開機後 CPU 先執行 ROM 中的 bootstrap，檢查並初始化 CPU、記憶體與 device controller。',
     'Bootstrap 把第一個 sector 的 MBR（master boot record）讀入記憶體，結尾是 55 AA 才執行。',
@@ -64,9 +64,9 @@ takeaway: ROM 裡只放最小的 bootstrap，完整的 bootstrap 放在 boot dis
     { x: 0, y: 0, w: 340, h: 170, c: 'outer', t: 'ROM', at: 'top' },
     { x: 20, y: 66, w: 300, h: 84, c: 'node', t: 'Bootstrap', hl: [1] },
     { x: 440, y: 0, w: 1260, h: 170, c: 'outer', t: 'Memory', at: 'top' },
-    { x: 460, y: 66, w: 300, h: 84, c: 'svc', t: 'MBR boot code', from: 2, hl: [2, 3] },
-    { x: 1150, y: 66, w: 300, h: 84, c: 'svc', t: 'Boot sector code', from: 4, hl: [4] },
-    { x: 1470, y: 66, w: 200, h: 84, c: 'svc', t: 'Kernel', from: 5, hl: [5] },
+    { x: 460, y: 66, w: 300, h: 84, c: 'svc', t: 'MBR boot code', from: 2, seq: 1, hl: [2, 3] },
+    { x: 1150, y: 66, w: 300, h: 84, c: 'svc', t: 'Boot sector code', from: 4, seq: 1, hl: [4] },
+    { x: 1470, y: 66, w: 200, h: 84, c: 'svc', t: 'Kernel', from: 5, seq: 1, hl: [5] },
     { x: 440, y: 300, w: 1260, h: 220, c: 'outer', t: 'Boot disk', at: 'top' },
     { x: 460, y: 370, w: 300, h: 130, c: 'bar', t: 'MBR\nboot code\npartition table', hl: [2] },
     { x: 780, y: 370, w: 160, h: 130, c: 'node', t: 'Partition 1' },
@@ -89,7 +89,7 @@ clicks: 5
 
 # Sector Sparing：以備用 Sector 取代 Bad Block
 
-<Dg :w="1640" :h="440" :steps="6" label="Sector sparing remaps a bad block to a spare sector"
+<Dg draw :w="1640" :h="440" :steps="6" label="Sector sparing remaps a bad block to a spare sector"
   :captions="[
     'OS 要求讀取 block 87，disk controller 讀出這個 sector 的資料與 ECC。',
     'Controller 重新計算 ECC，與 sector 中的不符，而且無法更正，判定 block 87 損壞。',
@@ -110,9 +110,11 @@ clicks: 5
   :lines="[
     { p: [[280, 190], [536, 190]], until: 1, hl: [1] },
     { p: [[540, 250], [284, 250]], from: 3, until: 3, hl: [3] },
-    { p: [[280, 190], [536, 190]], from: 4, hl: [4, 5, 6] },
+    { p: [[280, 190], [536, 190]], from: 4, until: 5, hl: [4, 5] },
+    { p: [[280, 190], [536, 190]], from: 6, hl: [6] },
     { p: [[860, 190], [930, 190], [930, 60], [1320, 60], [1320, 96]], until: 1, hl: [1] },
-    { p: [[860, 250], [930, 250], [930, 360], [1226, 360]], from: 5, hl: [5, 6] },
+    { p: [[860, 250], [930, 250], [930, 360], [1226, 360]], from: 5, until: 5, hl: [5] },
+    { p: [[860, 250], [930, 250], [930, 360], [1226, 360]], from: 6, seq: 1, hl: [6] },
   ]"
   :labels="[
     { x: 408, y: 174, t: 'read 87', until: 1 },
