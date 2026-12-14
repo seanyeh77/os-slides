@@ -29,13 +29,13 @@
 | 19 | Directory Operations | animated | 重點逐點出現 | 6 | 保留多步：每一步是不同的概念，各自需要解說 | textbook |
 | 20 | 五種 Directory 結構 | animated | 左側索引逐項前進，一次講一個項目 | 4 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus |
 | 21 | Tree-Structured Directory 的兩種路徑 | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 22 | Acyclic-Graph Directory 的 Link | animated | 分步圖，每一步加入或標示一個元素 | 2 | 保留多步：機制的過程，一步一個動作 | figure |
+| 22 | Acyclic-Graph Directory 的 Link | animated | 分步圖：畫出 link，標記沿著路徑移動，最後檔案淡出（appear、move） | 3 | 保留多步：建立、使用、刪除後失效，順序就是重點 | figure |
 | 23 | 刪除有 Link 的檔案 | animated | 先列出三種做法，再逐列揭曉結果 | 3 | 保留多步：每一步都是先讓聽眾判斷的問題 | reference |
 | 24 | General Graph 的 Cycle | animated | 重點逐點出現 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |
 | 25 | Q3．在 general graph 中，為什麼 reference count 無法正確回收空間？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 26 | Mounting and Sharing | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 27 | Mount Point | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 28 | Mount 前後的 Directory Tree | animated | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |
+| 28 | Mount 前後的 Directory Tree | animated | 分步圖：畫出 mount 的連線，標記沿著 /users/bill 移動，最後 umount（appear、move） | 4 | 保留多步：遮住、走進 volume、恢復，順序就是重點 | figure |
 | 29 | Mount 的時機 | animated | 分組揭示表格的值，分組見「多步驟分析」 | 1 | 只有一步 | reference |
 | 30 | 多使用者的 File Sharing | animated | 重點逐點出現 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |
 | 31 | Access-Control List 的兩種做法 | animated | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
@@ -61,3 +61,6 @@
 - 範例與執行：自編的 `lookup.c`，`./lookup Smith Jones`，2026-12-14，Debian 13，uid 1000。
 - 資料的變化：Smith → index file 的 block 95 → byte 389120 → Smith, John, 45。
 - 檢查與失敗：Jones 不在 index 中，程式不讀取資料檔，顯示在同一次執行的最後一行。
+
+- 第 22 張：ln -s 建立的 link 內容是路徑 /spell/count。開啟 /dict/count 時讀出這個路徑，再從 root 走到檔案。失敗情況是刪除檔案後再開啟 link，得到 No such file or directory。依實際執行的結果畫成圖，指令在 NOTES。
+- 第 28 張：mount 前先檢查 file system 與 mount point，mount 後 /users 的 note 被遮住，路徑 /users/bill 走到 users 後改從 volume 的 root 繼續，umount 後 note 恢復。失敗情況是 target is busy。依實際執行的結果畫成圖，指令在 NOTES。

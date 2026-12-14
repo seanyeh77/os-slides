@@ -63,21 +63,41 @@
 
 ## 第 9 張：有 Cycle 且 Deadlock
 
-動畫：先讓聽眾在圖上找 cycle，點擊後標出 cycle。
+動畫：先讓聽眾在圖上找 cycle，接著 accent 沿著 edge 畫過，一步說明一個 process 在等誰。
 
 講稿：
 
-- 步驟 1：P1 等 R1 (在 P2 手上)，P2 等 R3 (在 P3 手上)，P3 等 R2 (在 P1 與 P2 手上)。
-- 結論：每種資源只有 1 個 instance 的部分形成 cycle，P1、P2、P3 都在等別人：deadlock。
+- 步驟 1：圓形指向方形是 request，點指向圓形是 assignment。請聽眾先找 cycle。
+- 步驟 2：P1 等 R1，R1 在 P2 手上。
+- 步驟 3：P2 等 R3，R3 在 P3 手上。
+- 步驟 4：P3 等 R2，兩個 instance 在 P1 與 P2 手上。三個 process 都在等待。
+- 結論：R2 雖然有 2 個 instance，但持有者 P1 與 P2 也都在 cycle 上等待：deadlock。
+
+例子來源：課本（Silberschatz）的 resource-allocation graph，省略沒有 edge 的 R4。以 deadlock detection 演算法檢查這些 edge：沒有任何 process 可以完成，P1、P2、P3 都 deadlock。
+
+被問到時：
+
+- 圖上有兩個 cycle：P1、R1、P2、R3、P3、R2、P1，以及 P2、R3、P3、R2、P2。
+- R2 有 2 個 instance，所以不能只憑「有 cycle」就下結論，要看持有者是否都在等待。
 
 ## 第 10 張：有 Cycle 但沒有 Deadlock
 
-動畫：先讓聽眾在圖上找 cycle，點擊後標出 cycle。
+動畫：先讓聽眾在圖上找 cycle，接著 accent 沿著 cycle 畫過，最後 P4 釋放 instance，P3 取得它。
 
 講稿：
 
-- 步驟 1：Cycle 為 P1、R1、P3、R2、P1，但 R1 與 R2 都各有 2 個 instance。
-- 結論：P2 與 P4 不等任何人，做完後釋放 R1 與 R2，P1 與 P3 就能繼續：沒有 deadlock。
+- 步驟 1：R1 與 R2 各有 2 個 instance。請聽眾先找 cycle。
+- 步驟 2：cycle 為 P1、R1、P3、R2、P1。
+- 步驟 3：P4 不等任何資源，做完後釋放 R2 的一個 instance。
+- 步驟 4：這個 instance 分給 P3，request edge 變成 assignment edge，cycle 消失。P3 做完後釋放 R1，P1 也能繼續。
+- 結論：P2 與 P4 不在 cycle 上，也不等待任何資源，做完就會釋放 R1 與 R2：沒有 deadlock。
+
+例子來源：課本（Silberschatz）的例子。以 deadlock detection 演算法檢查這些 edge：P4、P3、P2、P1 依序可以完成。
+
+被問到時：
+
+- P2 先做完也可以：它釋放 R1 的一個 instance，P1 取得後不再等待，cycle 同樣消失。
+- 前提是 P2 與 P4 之後不再要求其他資源。
 
 ## 第 11 張：從 Graph 判斷 Deadlock
 

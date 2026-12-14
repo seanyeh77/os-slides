@@ -96,33 +96,38 @@ clicks: 1
 ---
 layout: figure
 chapter: Ch 2 · Allocation Methods
-clicks: 1
+clicks: 6
 takeaway: 讀取第 n 個 block 必須從頭依序讀過前面所有 block，只適合 sequential access。
 ---
 
 # Linked Allocation
 
-<Dg :w="1400" :h="296" :steps="2" label="Linked allocation chains the blocks of one file"
-  gloss="示意圖。start 起點、end 終點、next 下一個 block、lost 遺失"
+<Dg draw :w="1400" :h="296" :steps="7" label="Linked allocation chains the blocks of one file"
   :captions="[
-    'jeep 的 directory entry 記錄第一個與最後一個 block。每個 block 存放下一個 block 的編號，依序為 9、16、1、10、25。',
-    '若 block 1 損壞，它存放的指標也遺失，block 10 與 25 就再也找不到：一個指標遺失會使整個檔案損毀。',
+    'jeep 的 directory entry 記錄第一個與最後一個 block：start 9、end 25。每個 block 除了資料，還存放下一個 block 的編號 next。',
+    '由 start 找到 block 9，讀出後才知道下一個是 block 16。',
+    '讀出 block 16，才知道下一個是 block 1。',
+    '讀出 block 1，才知道下一個是 block 10。',
+    '讀出 block 10，下一個是 block 25。讀到第 4 個 block 要 4 次 disk I/O。',
+    'Block 25 的 next 為 -1，表示檔案到此結束。',
+    '若 block 1 損壞，它的 next 也遺失，就不知道下一個是 block 10。',
   ]"
   :boxes="[
-    { x: 0, y: 0, w: 520, h: 64, c: 'node', t: 'jeep   start 9   end 25', m: true },
-    { x: 0, y: 200, w: 200, h: 96, c: 'svc', t: 'block 9\nnext 16' },
-    { x: 300, y: 200, w: 200, h: 96, c: 'svc', t: 'block 16\nnext 1' },
-    { x: 600, y: 200, w: 200, h: 96, c: 'svc', t: { 1: 'block 1\nnext 10', 2: 'block 1\nnext lost' }, hl: [2] },
-    { x: 900, y: 200, w: 200, h: 96, c: 'svc', t: 'block 10\nnext 25' },
-    { x: 1200, y: 200, w: 200, h: 96, c: 'svc', t: 'block 25\nend' },
+    { id: 'dir', x: 0, y: 0, w: 520, h: 64, c: 'node', t: 'jeep   start 9   end 25', m: true },
+    { id: 'b9', x: 0, y: 200, w: 200, h: 96, c: 'svc', t: 'block 9\nnext 16' },
+    { id: 'b16', x: 300, y: 200, w: 200, h: 96, c: 'svc', t: 'block 16\nnext 1' },
+    { id: 'b1', x: 600, y: 200, w: 200, h: 96, c: 'svc', t: { 1: 'block 1\nnext 10', 7: 'block 1\ndamaged' } },
+    { id: 'b10', x: 900, y: 200, w: 200, h: 96, c: 'svc', t: 'block 10\nnext 25' },
+    { id: 'b25', x: 1200, y: 200, w: 200, h: 96, c: 'svc', t: 'block 25\nnext -1' },
   ]"
   :lines="[
-    { p: [[100, 64], [100, 196]] },
-    { p: [[200, 248], [296, 248]] },
-    { p: [[500, 248], [596, 248]] },
-    { p: [[800, 248], [896, 248]], until: 1 },
-    { p: [[1100, 248], [1196, 248]] },
+    { p: [[100, 64], [100, 196]], from: 2 },
+    { p: [[200, 248], [296, 248]], from: 3 },
+    { p: [[500, 248], [596, 248]], from: 4 },
+    { p: [[800, 248], [896, 248]], from: 5, until: 6 },
+    { p: [[1100, 248], [1196, 248]], from: 6 },
   ]"
+  :marks="[{ at: { 1: 'dir', 2: { 1: 'b9' }, 3: { 1: 'b16' }, 4: { 1: 'b1' }, 5: { 1: 'b10' }, 6: { 1: 'b25' }, 7: { 1: 'b1' } } }]"
 />
 
 ---
@@ -138,7 +143,7 @@ clicks: 3
   :rows="[
     ['只適合 sequential access', '指標存在 data block 內，每走一步都是一次 disk I/O'],
     ['指標佔用空間', 'Block 512 bytes、指標 4 bytes 時佔 0.78%，以多個 block 組成的 cluster 為單位可降低比例，但會增加 internal fragmentation'],
-    ['可靠度', '一個指標遺失，後面的 block 全部找不到'],
+    ['可靠度', '一個指標遺失，就無法再依序找到後面的 block'],
   ]"
 />
 
@@ -151,35 +156,35 @@ takeaway: FAT 可以快取在記憶體中，找任何一個 block 都只需要�
 
 # FAT：把所有指標集中在一張表
 
-<Dg :w="1600" :h="532" :steps="6" label="Following the file allocation table for one file"
-  gloss="示意圖。index 為 block 編號、next 為下一個 block、EOF 為檔案結尾、Blocks of jeep 為 jeep 依序讀到的 block"
+<Dg draw :w="1600" :h="532" :steps="6" label="Following the file allocation table for one file"
   :captions="[
-    'Directory 只記錄起點 block 9。FAT 位於 partition 開頭，每個 block 對應一個 32 位元的 entry。',
-    'FAT 第 9 格的值為 16：下一個 block 是 16。',
-    'FAT 第 16 格的值為 1：下一個 block 是 1。',
-    'FAT 第 1 格的值為 10：下一個 block 是 10。',
-    'FAT 第 10 格的值為 25：下一個 block 是 25。',
-    'FAT 第 25 格為 EOF：檔案結束。讀取順序為 9、16、1、10、25。',
+    'Directory 只記錄起點 block 9。FAT 位於 partition 開頭，每個 block 對應一個 entry，內容是下一個 block 的編號。',
+    '查 FAT 第 9 格，值為 16：下一個 block 是 16。',
+    '查 FAT 第 16 格，值為 1：下一個 block 是 1。',
+    '查 FAT 第 1 格，值為 10：下一個 block 是 10。',
+    '查 FAT 第 10 格，值為 25：下一個 block 是 25。',
+    'FAT 第 25 格為 EOF：檔案結束。找出這 5 個 block 沒有讀取任何 data block。',
   ]"
   :boxes="[
-    { x: 0, y: 56, w: 380, h: 64, c: 'node', t: 'jeep   start 9', m: true, hl: [1] },
+    { id: 'dir', x: 0, y: 56, w: 380, h: 64, c: 'node', t: 'jeep   start 9', m: true },
     { x: 520, y: 0, w: 560, h: 532, c: 'outer', t: 'FAT', at: 'top' },
     { x: 540, y: 56, w: 520, h: 64, c: 'node', t: 'index        next', m: true },
-    { x: 540, y: 132, w: 520, h: 64, c: 'plain', t: '1             10', m: true, hl: [4] },
-    { x: 540, y: 208, w: 520, h: 64, c: 'plain', t: '9             16', m: true, hl: [2] },
-    { x: 540, y: 284, w: 520, h: 64, c: 'plain', t: '10            25', m: true, hl: [5] },
-    { x: 540, y: 360, w: 520, h: 64, c: 'plain', t: '16             1', m: true, hl: [3] },
-    { x: 540, y: 436, w: 520, h: 64, c: 'plain', t: '25            EOF', m: true, hl: [6] },
+    { id: 'f1', x: 540, y: 132, w: 520, h: 64, c: 'plain', t: '1             10', m: true },
+    { id: 'f9', x: 540, y: 208, w: 520, h: 64, c: 'plain', t: '9             16', m: true },
+    { id: 'f10', x: 540, y: 284, w: 520, h: 64, c: 'plain', t: '10            25', m: true },
+    { id: 'f16', x: 540, y: 360, w: 520, h: 64, c: 'plain', t: '16             1', m: true },
+    { id: 'f25', x: 540, y: 436, w: 520, h: 64, c: 'plain', t: '25            EOF', m: true },
     { x: 1220, y: 0, w: 380, h: 532, c: 'outer', t: 'Blocks of jeep', at: 'top' },
     { x: 1240, y: 56, w: 340, h: 64, c: 'bar', t: 'block 9' },
-    { x: 1240, y: 132, w: 340, h: 64, c: 'bar', t: 'block 16', from: 2 },
-    { x: 1240, y: 208, w: 340, h: 64, c: 'bar', t: 'block 1', from: 3 },
-    { x: 1240, y: 284, w: 340, h: 64, c: 'bar', t: 'block 10', from: 4 },
-    { x: 1240, y: 360, w: 340, h: 64, c: 'bar', t: 'block 25', from: 5 },
+    { x: 1240, y: 132, w: 340, h: 64, c: 'bar', t: 'block 16', from: 2, seq: 2 },
+    { x: 1240, y: 208, w: 340, h: 64, c: 'bar', t: 'block 1', from: 3, seq: 1 },
+    { x: 1240, y: 284, w: 340, h: 64, c: 'bar', t: 'block 10', from: 4, seq: 1 },
+    { x: 1240, y: 360, w: 340, h: 64, c: 'bar', t: 'block 25', from: 5, seq: 1 },
   ]"
   :lines="[
-    { p: [[380, 88], [450, 88], [450, 240], [536, 240]], hl: [1] },
+    { p: [[380, 88], [450, 88], [450, 240], [536, 240]], from: 2 },
   ]"
+  :marks="[{ at: { 1: 'dir', 2: { 1: 'f9' }, 3: 'f16', 4: 'f1', 5: 'f10', 6: 'f25' } }]"
 />
 
 ---
@@ -280,44 +285,44 @@ takeaway: 假設 block 4 KB、指標 4 bytes，一個 index block 可以存 1024
 
 # Combined Scheme：UNIX Inode
 
-<Dg :w="1680" :h="460" :steps="4" label="Direct and indirect pointers of a UNIX inode"
-  gloss="Direct 直接指向、single、double、triple indirect 經過一層、兩層、三層 index、mode, owners, size 權限、擁有者、大小"
+<Dg draw :w="1680" :h="460" :steps="4" label="Direct and indirect pointers of a UNIX inode"
   :captions="[
-    '12 個 direct pointer 直接指向 data block：12 乘以 4 KB，共 48 KB。',
-    'Single indirect 指向一個 index block，其中 1024 個指標指向 data block：1024 乘以 4 KB，共 4 MB。',
-    'Double indirect 多一層 index：1024 乘以 1024 個 block，共 4 GB。',
-    'Triple indirect 再多一層：1024 的 3 次方個 block，共 4 TB。總計約 4 TB。',
+    'Inode 除了權限、擁有者與大小，還有 15 個指標。前 12 個 direct pointer 直接指向 data block：12 乘以 4 KB，共 48 KB。',
+    'Single indirect 先指向一個 index block，其中 1024 個指標各指向一個 data block：1024 乘以 4 KB，共 4 MB。讀資料前要多讀 1 個 index block。',
+    'Double indirect 經過兩層 index：1024 乘以 1024 個 block，共 4 GB。要多讀 2 個 index block。',
+    'Triple indirect 經過三層 index：1024 的 3 次方個 block，共 4 TB。要多讀 3 個 index block。四種相加約 4 TB。',
   ]"
   :boxes="[
     { x: 0, y: 0, w: 440, h: 460, c: 'outer', t: 'inode', at: 'top' },
     { x: 20, y: 56, w: 400, h: 64, c: 'node', t: 'mode, owners, size' },
-    { x: 20, y: 136, w: 400, h: 64, c: 'node', t: 'direct blocks 12', hl: [1] },
-    { x: 20, y: 216, w: 400, h: 64, c: 'node', t: 'single indirect', hl: [2] },
-    { x: 20, y: 296, w: 400, h: 64, c: 'node', t: 'double indirect', hl: [3] },
-    { x: 20, y: 376, w: 400, h: 64, c: 'node', t: 'triple indirect', hl: [4] },
+    { id: 'direct', x: 20, y: 136, w: 400, h: 64, c: 'node', t: 'direct blocks 12' },
+    { id: 'single', x: 20, y: 216, w: 400, h: 64, c: 'node', t: 'single indirect' },
+    { id: 'double', x: 20, y: 296, w: 400, h: 64, c: 'node', t: 'double indirect' },
+    { id: 'triple', x: 20, y: 376, w: 400, h: 64, c: 'node', t: 'triple indirect' },
     { x: 560, y: 136, w: 220, h: 64, c: 'bar', t: 'data' },
-    { x: 560, y: 216, w: 220, h: 64, c: 'svc', t: 'index', from: 2 },
-    { x: 860, y: 216, w: 220, h: 64, c: 'bar', t: 'data', from: 2 },
-    { x: 560, y: 296, w: 220, h: 64, c: 'svc', t: 'index', from: 3 },
-    { x: 860, y: 296, w: 220, h: 64, c: 'svc', t: 'index', from: 3 },
-    { x: 1160, y: 296, w: 220, h: 64, c: 'bar', t: 'data', from: 3 },
-    { x: 560, y: 376, w: 220, h: 64, c: 'svc', t: 'index', from: 4 },
-    { x: 860, y: 376, w: 220, h: 64, c: 'svc', t: 'index', from: 4 },
-    { x: 1160, y: 376, w: 220, h: 64, c: 'svc', t: 'index', from: 4 },
-    { x: 1460, y: 376, w: 220, h: 64, c: 'bar', t: 'data', from: 4 },
+    { x: 560, y: 216, w: 220, h: 64, c: 'svc', t: 'index', from: 2, seq: 2 },
+    { x: 860, y: 216, w: 220, h: 64, c: 'bar', t: 'data', from: 2, seq: 4 },
+    { x: 560, y: 296, w: 220, h: 64, c: 'svc', t: 'index', from: 3, seq: 2 },
+    { x: 860, y: 296, w: 220, h: 64, c: 'svc', t: 'index', from: 3, seq: 4 },
+    { x: 1160, y: 296, w: 220, h: 64, c: 'bar', t: 'data', from: 3, seq: 6 },
+    { x: 560, y: 376, w: 220, h: 64, c: 'svc', t: 'index', from: 4, seq: 2 },
+    { x: 860, y: 376, w: 220, h: 64, c: 'svc', t: 'index', from: 4, seq: 4 },
+    { x: 1160, y: 376, w: 220, h: 64, c: 'svc', t: 'index', from: 4, seq: 6 },
+    { x: 1460, y: 376, w: 220, h: 64, c: 'bar', t: 'data', from: 4, seq: 8 },
   ]"
   :lines="[
-    { p: [[420, 168], [556, 168]], hl: [1] },
-    { p: [[420, 248], [556, 248]], from: 2, hl: [2] },
-    { p: [[780, 248], [856, 248]], from: 2, hl: [2] },
-    { p: [[420, 328], [556, 328]], from: 3, hl: [3] },
-    { p: [[780, 328], [856, 328]], from: 3, hl: [3] },
-    { p: [[1080, 328], [1156, 328]], from: 3, hl: [3] },
-    { p: [[420, 408], [556, 408]], from: 4, hl: [4] },
-    { p: [[780, 408], [856, 408]], from: 4, hl: [4] },
-    { p: [[1080, 408], [1156, 408]], from: 4, hl: [4] },
-    { p: [[1380, 408], [1456, 408]], from: 4, hl: [4] },
+    { p: [[420, 168], [556, 168]] },
+    { p: [[420, 248], [556, 248]], from: 2, seq: 1 },
+    { p: [[780, 248], [856, 248]], from: 2, seq: 3 },
+    { p: [[420, 328], [556, 328]], from: 3, seq: 1 },
+    { p: [[780, 328], [856, 328]], from: 3, seq: 3 },
+    { p: [[1080, 328], [1156, 328]], from: 3, seq: 5 },
+    { p: [[420, 408], [556, 408]], from: 4, seq: 1 },
+    { p: [[780, 408], [856, 408]], from: 4, seq: 3 },
+    { p: [[1080, 408], [1156, 408]], from: 4, seq: 5 },
+    { p: [[1380, 408], [1456, 408]], from: 4, seq: 7 },
   ]"
+  :marks="[{ at: { 1: 'direct', 2: 'single', 3: 'double', 4: 'triple' } }]"
 />
 
 ---

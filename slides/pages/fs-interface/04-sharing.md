@@ -28,45 +28,46 @@ File system 必須先 mount 才能存取。Mount point 是既有 directory tree 
 ---
 layout: figure
 chapter: Ch 4 · Mounting and Sharing
-clicks: 1
+clicks: 4
 takeaway: Mount 之後，原本 /users 底下的內容會被遮住，直到 unmount 為止。
 ---
 
 # Mount 前後的 Directory Tree
 
-<Dg :w="1480" :h="450" :steps="2" label="Mounting a volume onto the users directory"
-  gloss="示意圖。Volume on another disk 另一顆磁碟上的 volume、mount 掛載"
+<Dg draw :w="1480" :h="450" :steps="5" label="Mounting a volume onto the users directory"
   :captions="[
-    'Mount 前：系統的 tree 有空的 /users，另一顆磁碟上的 volume 尚未接上，無法存取。',
-    'Mount 到 /users 後：volume 的 root 接在 /users，bill、fred、help 成為 /users 底下的內容，例如 /users/bill。',
+    'Mount 前：/users 底下有檔案 note。另一顆磁碟上的 volume 有自己的 root，從系統的 / 走不到它的檔案。',
+    '執行 mount：OS 先確認 volume 上是有效的 file system、/users 是 directory，再把 volume 的 root 接在 /users。原本的 note 被遮住。',
+    '開啟 /users/bill：從 / 走到 users，發現它是 mount point。',
+    '於是改從 volume 的 root 繼續找，找到 bill。',
+    '執行 umount /users 後，note 又出現。若 volume 上還有檔案在使用，umount 會失敗：target is busy。',
   ]"
   :boxes="[
-    { x: 250, y: 0, w: 200, h: 64, c: 'node', t: '/' },
+    { id: 'root', x: 250, y: 0, w: 200, h: 64, c: 'node', t: '/' },
     { x: 60, y: 170, w: 200, h: 64, c: 'node', t: 'bin' },
-    { x: 440, y: 170, w: 200, h: 64, c: 'node', t: 'users', hl: [2] },
-    { x: 260, y: 380, w: 160, h: 64, c: 'svc', t: 'bill', from: 2 },
-    { x: 440, y: 380, w: 160, h: 64, c: 'svc', t: 'fred', from: 2 },
-    { x: 620, y: 380, w: 160, h: 64, c: 'svc', t: 'help', from: 2 },
+    { id: 'users', x: 440, y: 170, w: 200, h: 64, c: 'node', t: 'users' },
+    { x: 460, y: 380, w: 160, h: 64, c: 'svc', t: 'note', until: 1 },
+    { x: 460, y: 380, w: 160, h: 64, c: 'svc', t: 'note', from: 5, seq: 1 },
     { x: 900, y: 0, w: 580, h: 320, c: 'outer', t: 'Volume on another disk', at: 'top' },
-    { x: 1090, y: 80, w: 200, h: 64, c: 'node', t: '/' },
-    { x: 920, y: 230, w: 160, h: 64, c: 'svc', t: 'bill' },
+    { id: 'vroot', x: 1090, y: 80, w: 200, h: 64, c: 'node', t: '/' },
+    { id: 'bill', x: 920, y: 230, w: 160, h: 64, c: 'svc', t: 'bill' },
     { x: 1110, y: 230, w: 160, h: 64, c: 'svc', t: 'fred' },
     { x: 1300, y: 230, w: 160, h: 64, c: 'svc', t: 'help' },
   ]"
   :lines="[
     { p: [[350, 64], [350, 117], [160, 117], [160, 166]] },
     { p: [[350, 64], [350, 117], [540, 117], [540, 166]] },
-    { p: [[540, 234], [540, 307], [340, 307], [340, 376]], from: 2 },
-    { p: [[540, 234], [540, 376]], from: 2 },
-    { p: [[540, 234], [540, 307], [700, 307], [700, 376]], from: 2 },
+    { p: [[540, 234], [540, 376]], until: 1 },
+    { p: [[540, 234], [540, 376]], from: 5, seq: 1 },
     { p: [[1190, 144], [1190, 187], [1000, 187], [1000, 226]] },
     { p: [[1190, 144], [1190, 226]] },
     { p: [[1190, 144], [1190, 187], [1380, 187], [1380, 226]] },
-    { p: [[900, 202], [644, 202]], from: 2, hl: [2] },
+    { p: [[640, 202], [850, 202], [850, 112], [1086, 112]], from: 2, seq: 1, until: 4 },
   ]"
   :labels="[
-    { x: 770, y: 188, t: 'mount', from: 2, hl: [2] },
+    { x: 745, y: 188, t: 'mount', from: 2, seq: 1, until: 4 },
   ]"
+  :marks="[{ at: { 3: { 0: 'root', 1: 'users' }, 4: { 0: 'vroot', 1: 'bill' } }, until: 4 }]"
 />
 
 ---
