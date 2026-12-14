@@ -41,7 +41,8 @@ check() {
   pid= child=
   trap 'kill $pid $child 2>/dev/null; wait' EXIT
   trap 'exit 130' INT TERM
-  node node_modules/.bin/vite preview --bypass-lock --outDir "$OUT/$1" --port "$2" --strictPort >"$OUT/$1.serve" 2>&1 &
+  # NO_COLOR: with CI set, vite colors its output, and the line looked for below would not match.
+  NO_COLOR=1 node node_modules/.bin/vite preview --bypass-lock --outDir "$OUT/$1" --port "$2" --strictPort >"$OUT/$1.serve" 2>&1 &
   pid=$!
   # Wait for this server's own line, not for an answer on the port: another server there would show a wrong deck.
   for _ in {1..150}; do
@@ -50,7 +51,7 @@ check() {
     sleep 0.2
   done
   if ! kill -0 $pid 2>/dev/null || ! grep -q "Local:.*localhost:.*$2" "$OUT/$1.serve"; then
-    echo "$1: the preview server did not start (see $OUT/$1.serve)"; exit 1
+    echo "$1: the preview server did not start:"; tail -5 "$OUT/$1.serve"; exit 1
   fi
   $PY "$CHECKER" "http://localhost:$2/" --outline "../OUTLINE-$1.md" ${CHROME:+--chrome "$CHROME"} ${SHOTS:+--shots "$OUT/shots-$1"} >"$OUT/$1.txt" 2>&1 &
   child=$!
