@@ -1,0 +1,14 @@
+{
+  "slides": [
+    {"n": 21, "title": "Paging 的位址轉換", "items": [
+      {"say": "The CPU's logical address is split into page number p and offset d.", "kind": "step", "must": true, "any": ["page number", "頁碼", "頁號", "offset", "偏移", "位移", "p、d"]},
+      {"say": "The page number is the index into the page table, located by the PTBR.", "kind": "step", "must": true, "any": ["分頁表", "頁表", "PTBR", "index", "索引", "CR3"]},
+      {"say": "The valid-invalid bit (or PTLR length) is checked for the page.", "kind": "check", "must": true, "any": ["valid", "invalid", "有效位元", "PTLR", "valid bit", "present"]},
+      {"say": "The protection bits are checked against the kind of access.", "kind": "check", "must": false, "reason": "optional in the blind ledger", "any": ["protection", "read-only", "唯讀", "保護位元", "R/W", "讀寫權限"]},
+      {"say": "An invalid or illegal reference causes a trap to the OS.", "kind": "failure", "must": true, "any": ["trap", "page fault", "例外", "陷阱", "segmentation fault", "SIGSEGV", "非法"]},
+      {"say": "The page-table entry gives the frame number f, which replaces p.", "kind": "step", "must": true, "any": ["frame number", "頁框號", "頁框", "框號", "frame f", "取代"]},
+      {"say": "The offset d is unchanged and is joined with f to give the physical address.", "kind": "step", "must": true, "any": ["不變", "unchanged", "不會改變", "physical address", "實體位址", "串接", "f ×"]},
+      {"say": "The TLB is looked up first, and a miss goes to the page table in memory.", "kind": "check", "must": false, "reason": "optional in the blind ledger", "any": ["TLB", "TLB miss", "TLB hit", "快表", "associative"]}
+    ]}
+  ]
+}

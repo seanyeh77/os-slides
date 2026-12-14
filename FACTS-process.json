@@ -1,0 +1,13 @@
+{
+  "slides": [
+    {"n": 7, "title": "Process 的五種 State", "items": [
+      {"say": "A process is created in new and admitted to ready.", "kind": "step", "must": true, "any": ["admitted", "new", "新建", "建立", "准入", "許可"]},
+      {"say": "The scheduler dispatches a ready process to running.", "kind": "step", "must": true, "any": ["scheduler dispatch", "dispatch", "分派", "排程器", "選中", "取得 CPU"]},
+      {"say": "A timer or other interrupt moves running back to ready.", "kind": "step", "must": true, "any": ["interrupt", "中斷", "timer", "time slice", "time quantum", "時間配額", "搶占"]},
+      {"say": "An I/O or event wait moves running to waiting.", "kind": "step", "must": true, "any": ["I/O or event wait", "event wait", "等待 I/O", "等待事件", "等 I/O", "waiting"]},
+      {"say": "Completion of the I/O or event moves waiting to ready, never directly to running.", "kind": "step", "must": true, "any": ["I/O or event completion", "completion", "I/O 完成", "事件完成", "事件發生", "回到 ready"]},
+      {"say": "A running process that exits becomes terminated.", "kind": "step", "must": true, "any": ["terminated", "exit", "終止", "結束", "zombie"]},
+      {"say": "Only one process can be running on a core at a time while many may be ready or waiting.", "kind": "check", "must": true, "any": ["一個 core", "每個 core", "一個 CPU", "同一時間", "only one", "同時只", "每顆"]}
+    ]}
+  ]
+}

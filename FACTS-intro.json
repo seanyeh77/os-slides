@@ -1,0 +1,13 @@
+{
+  "slides": [
+    {"n": 33, "title": "硬體檢查位址的流程", "items": [
+      {"say": "Every address the CPU generates in user mode is checked by hardware.", "kind": "step", "must": true, "any": ["user mode", "使用者模式", "每個位址", "每次", "every address", "每一次"]},
+      {"say": "The address is compared with the base register and must be at least base.", "kind": "check", "must": true, "any": ["base", "≥ base", ">= base", "基底", "基址"]},
+      {"say": "The address must be less than base plus limit.", "kind": "check", "must": true, "any": ["base + limit", "base+limit", "limit", "界限", "上限", "範圍"]},
+      {"say": "When both comparisons pass, the access goes to memory.", "kind": "step", "must": true, "any": ["通過", "記憶體存取", "放行", "legal", "合法", "yes"]},
+      {"say": "When either fails, the hardware traps to the OS, which treats it as a fatal error.", "kind": "failure", "must": true, "any": ["trap", "addressing error", "陷阱", "例外", "非法", "illegal", "segmentation fault"]},
+      {"say": "Only the OS can load the base and limit registers, with privileged instructions.", "kind": "step", "must": true, "any": ["privileged", "特權指令", "kernel mode", "核心模式", "只有 OS", "只有作業系統"]},
+      {"say": "In kernel mode the OS has unrestricted access to memory.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["unrestricted", "不受限制", "不受限", "kernel mode", "核心模式"]}
+    ]}
+  ]
+}

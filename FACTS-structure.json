@@ -1,0 +1,14 @@
+{
+  "slides": [
+    {"n": 10, "title": "一次 System Call 的路徑", "items": [
+      {"say": "The user program calls a library function (API) such as one in libc.", "kind": "step", "must": true, "any": ["libc", "API", "library", "函式庫", "printf", "wrapper", "glibc"]},
+      {"say": "The library puts the system-call number and the parameters in registers (or a block or the stack).", "kind": "step", "must": true, "any": ["system-call number", "syscall number", "編號", "register", "暫存器", "rax", "參數"]},
+      {"say": "A trap instruction switches from user mode to kernel mode.", "kind": "step", "must": true, "any": ["trap", "kernel mode", "核心模式", "mode bit", "syscall 指令", "int 0x80", "svc"]},
+      {"say": "The kernel uses the number to index the system-call table.", "kind": "step", "must": true, "any": ["system-call table", "system call table", "syscall table", "sys_call_table", "系統呼叫表", "index", "查表"]},
+      {"say": "The kernel checks that the number and the parameters are valid and permitted.", "kind": "check", "must": true, "any": ["檢查", "驗證", "verify", "valid", "EFAULT", "EBADF", "權限", "合法"]},
+      {"say": "The kernel's service routine does the work.", "kind": "step", "must": true, "any": ["sys_write", "sys_read", "sys_open", "service routine", "ksys_", "implementation", "服務常式", "實作", "write routine"]},
+      {"say": "A failure comes back as an error value, which the library turns into -1 and errno.", "kind": "failure", "must": true, "any": ["errno", "-1", "ENOSYS", "錯誤碼", "error code", "負值"]},
+      {"say": "Control returns to user mode with the return value, after the call instruction.", "kind": "step", "must": true, "any": ["return to user", "return value", "回傳值", "返回", "回到 user", "sysret", "回到使用者"]}
+    ]}
+  ]
+}

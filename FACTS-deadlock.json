@@ -1,0 +1,20 @@
+{
+  "slides": [
+    {"n": 9, "title": "有 Cycle 且 Deadlock", "items": [
+      {"say": "A request edge goes from a thread to a resource type it waits for.", "kind": "step", "must": true, "any": ["request edge", "請求邊", "要求邊", "請求", "等待", "T1 → R1", "P1 → R1"]},
+      {"say": "An assignment edge goes from a resource instance to the thread holding it.", "kind": "step", "must": true, "any": ["assignment edge", "分配邊", "配置邊", "持有", "hold", "R1 → T2", "R1 → P2"]},
+      {"say": "The cycle(s) are traced edge by edge, for example T1-R1-T2-R3-T3-R2-T1.", "kind": "step", "must": true, "any": ["T1 → R1 → T2", "P1 → R1 → P2", "T3 → R2 → T1", "T2 → R3 → T3", "T3 → R2", "P3 → R2", "P1 等待 R1", "P3 等待 R2"]},
+      {"say": "Every instance of the requested resources is held by a thread in the cycle.", "kind": "check", "must": true, "any": ["instance", "實例", "個體", "全部被", "都被", "沒有空閒"]},
+      {"say": "Each thread waits for one held by another, so none can ever proceed.", "kind": "failure", "must": true, "any": ["無法繼續", "永遠", "互相等待", "circular wait", "循環等待", "都在等", "blocked"]},
+      {"say": "With one instance per type a cycle is sufficient for deadlock, with several it is only necessary.", "kind": "check", "must": false, "reason": "第 11 張的表格有完整規則", "any": ["necessary", "sufficient", "充分", "必要", "單一 instance", "只有一個 instance", "one instance"]}
+    ]},
+    {"n": 10, "title": "有 Cycle 但沒有 Deadlock", "items": [
+      {"say": "The cycle exists, for example T1-R1-T3-R2-T1.", "kind": "step", "must": true, "any": ["T1 → R1 → T3", "T3 → R2 → T1", "P1 → R1 → P3", "P3 → R2 → P1", "T3 → R2", "P3 → R2", "P1 等 R1", "P3 等 R2"]},
+      {"say": "The resource types have several instances.", "kind": "check", "must": true, "any": ["instance", "實例", "個體", "多個", "兩個"]},
+      {"say": "An instance is held by a thread outside the cycle that is not waiting for anything.", "kind": "check", "must": true, "any": ["T4", "P4", "T2", "P2", "不在 cycle", "cycle 外", "沒有在等"]},
+      {"say": "That thread can finish and release its instance.", "kind": "step", "must": true, "any": ["release", "釋放", "歸還", "finish", "執行完", "做完"]},
+      {"say": "The released instance is given to a waiting thread, which breaks the cycle.", "kind": "step", "must": true, "any": ["break", "打破", "解除", "allocated to", "分配給", "配置給", "消失", "取得"]},
+      {"say": "So a cycle is necessary but not sufficient: it means only possible deadlock.", "kind": "check", "must": false, "reason": "標題已表達，第 11 張的表格有完整規則", "any": ["necessary", "not sufficient", "必要", "不一定", "充分", "可能", "may"]}
+    ]}
+  ]
+}

@@ -21,6 +21,7 @@
 
 - 入口頁：https://seanyeh77.github.io/os-slides/
 - 講稿（NOTES 檔）逐張列出 NOTE 欄的筆記與講者要說的內容，投影片本身不含講者備註。
+- 事實清單（FACTS 檔）列出過程頁必須有的步驟、檢查與失敗，由沒看過投影片的人只依標題寫。`check-all.sh` 先用它比對投影片與講稿。`must: false` 且 reason 為 `open, see audit` 的項目還沒有決定。
 - 大綱（OUTLINE 檔）逐張寫出這一頁要不要動畫：要動畫的寫做法，不動畫的寫依內容判斷的理由。新增或修改投影片時先改這份表，checker 會拿它和建置出來的簡報逐張對照。
 
 ## 開發
@@ -30,7 +31,9 @@ cd slides
 npm install
 npx slidev fs-interface.md --open   # 預覽單一份簡報，按 p 開講者模式
 npm run build                       # 所有簡報與入口頁輸出到 slides/dist
-scripts/check-all.sh                # 以 teaching-materials-style 的 checker 檢查每份簡報
+scripts/check-all.sh                # 只檢查和 origin/main 不同的簡報，改到共用檔時加一份小樣本
+scripts/check-all.sh vm memory      # 檢查指定的簡報
+scripts/check-all.sh --all          # 檢查每份簡報，CI 執行的就是這個
 ```
 
 | 檔案 | 內容 |
@@ -46,4 +49,4 @@ scripts/check-all.sh                # 以 teaching-materials-style 的 checker �
 
 ## 部署
 
-push 到 `main` 後，GitHub Actions 依 `slides/site/slides.json` 建置每份簡報，發佈到 GitHub Pages。Pull request 與 push 都會執行 `check` job，用 `slides/scripts/check-all.sh` 檢查每份簡報，有問題時顯示紅色的 check。
+push 到 `main` 後，GitHub Actions 依 `slides/site/slides.json` 建置每份簡報，發佈到 GitHub Pages。Pull request 與 push 都會執行 `check` job，用 `slides/scripts/check-all.sh --all` 檢查每份簡報，通過後才部署，有問題時顯示紅色的 check。

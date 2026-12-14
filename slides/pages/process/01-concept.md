@@ -75,7 +75,7 @@ takeaway: Waiting 結束後回到 ready，要再被 dispatch 才能執行。
   :captions="[
     'New：OS 正在建立 process P，還沒有放進 ready queue。',
     'OS 接受後（admitted），P 進入 ready：什麼都不缺，只等 CPU。',
-    'Scheduler 選中 P，把 CPU 交給它（dispatch），P 才是 running。',
+    'Scheduler 選中 P 並交出 CPU（dispatch），P 才是 running。一個 CPU core 同一時間只執行一個 process。',
     'P 要等 I/O 或某個事件時，交出 CPU，進入 waiting。',
     'I/O 完成或事件發生後，P 回到 ready，不會直接回到 running。',
     'P 再次被 dispatch。Time slice 用完等 interrupt 發生時，P 被換下來，又回到 ready。',

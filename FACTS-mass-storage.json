@@ -1,0 +1,24 @@
+{
+  "slides": [
+    {"n": 23, "title": "從磁碟開機", "items": [
+      {"say": "At power-on the CPU runs a small bootstrap program in firmware (ROM/NVM, BIOS or UEFI).", "kind": "step", "must": true, "any": ["ROM", "BIOS", "UEFI", "firmware", "韌體", "NVM", "flash"]},
+      {"say": "The firmware initializes and tests the hardware.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["POST", "initialize", "初始化", "自我測試", "硬體檢測", "診斷"]},
+      {"say": "The firmware reads the MBR, the first sector of the disk, and runs its boot code.", "kind": "step", "must": true, "any": ["MBR", "master boot record", "第一個 sector", "sector 0", "主開機紀錄", "主開機記錄"]},
+      {"say": "The partition table shows which partition is the boot partition.", "kind": "check", "must": true, "any": ["partition table", "分割表", "分割區", "boot partition", "active", "磁區表"]},
+      {"say": "The boot sector (boot block) of that partition is read and loads the rest of the boot loader.", "kind": "step", "must": true, "any": ["boot sector", "boot block", "boot loader", "bootloader", "開機區塊", "GRUB", "開機磁區"]},
+      {"say": "The loader loads the kernel into memory and jumps to it.", "kind": "step", "must": true, "any": ["載入 kernel", "load kernel", "loads the kernel", "核心載入", "vmlinuz", "kernel 載入", "作業系統載入"]},
+      {"say": "The kernel starts its services and the first process.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["systemd", "init", "daemon", "PID 1", "系統服務", "subsystem"]},
+      {"say": "Without a valid boot signature or boot device the boot stops with an error or tries the next device.", "kind": "failure", "must": false, "reason": "optional in the blind ledger", "any": ["0x55AA", "55AA", "signature", "No bootable", "下一個裝置", "開機失敗", "boot order"]}
+    ]},
+    {"n": 24, "title": "Sector Sparing：以備用 Sector 取代 Bad Block", "items": [
+      {"say": "Low-level formatting sets aside spare sectors that the OS does not see.", "kind": "step", "must": true, "any": ["spare", "low-level format", "低階格式化", "預留", "保留", "備用磁區"]},
+      {"say": "The controller computes the ECC on a read and finds that the sector is bad.", "kind": "check", "must": true, "any": ["ECC", "error-correcting", "錯誤更正", "錯誤修正", "校驗", "checksum"]},
+      {"say": "The controller reports the error to the OS.", "kind": "step", "must": true, "any": ["I/O error", "回報", "通知", "report", "EIO", "I/O 錯誤"]},
+      {"say": "The controller replaces the bad sector with a spare and records the mapping.", "kind": "step", "must": true, "any": ["remap", "重新對應", "對應表", "替換", "bad-block list", "forwarding", "取代"]},
+      {"say": "Later requests for the logical block are translated to the spare by the controller.", "kind": "step", "must": true, "any": ["translate", "轉換", "轉譯", "之後", "redirect", "導向", "轉到"]},
+      {"say": "If the data cannot be recovered (hard error), it is lost and must be restored from backup.", "kind": "failure", "must": true, "any": ["hard error", "backup", "備份", "資料遺失", "無法復原", "救不回", "unrecoverable"]},
+      {"say": "Spares are kept in each cylinder, because remapping can spoil disk-scheduling order.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["cylinder", "磁柱", "seek", "排程", "同一 track", "disk scheduling"]},
+      {"say": "Sector slipping is the alternative, moving the following sectors down by one.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["slipping", "依序後移", "往後移", "順移", "滑移"]}
+    ]}
+  ]
+}
