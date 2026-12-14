@@ -28,7 +28,7 @@
 | 18 | Compaction 只能用在 Execution Time Binding | static: 只有一句結論與它的原因，沒有可以拆開的步驟 |  | 0 |  | statement |
 | 19 | Paging | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 20 | Page 與 Frame | animated | 重點逐點出現 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |
-| 21 | Paging 的位址轉換 | animated | 分步圖，每一步加入或標示一個元素 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |
+| 21 | Paging 的位址轉換 | animated | 跟著 load 讀取兩個位址的一次執行：terminal 輸入指令後進入硬體內部，一次一個結構，每一步的結果移到上方成為下一步的輸入，最後 terminal 顯示第一個位址的內容與第二個位址的 Segmentation fault | 8 | 保留多步：每一步查詢或組成的東西不同，順序就是重點，最後兩步是 valid bit 為 0 的對照 | figure |
 | 22 | 計算 Physical Address | animated | 重點逐點出現 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | textbook |
 | 23 | 32 bit Logical 與 36 bit Physical Address | animated | 先列出計算式，再逐列揭曉結果 | 5 | 保留多步：步驟有先後或因果，順序本身就是重點 | reference |
 | 24 | TLB | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
@@ -52,3 +52,12 @@
 | 42 | Q3．Base 4300、limit 400 的 segment 2，存取（2, 500）的結果？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 43 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
 | 44 | Memory Management | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+
+## 過程頁
+
+### 第 21 張　Paging 的位址轉換
+
+- 跟著的例子：load 讀取變數 data 的位址 0x4a40d0，再讀取沒有對應的 0x3a40d0
+- 哪次執行：2026-12-14，Debian 13（Linux 6.12.63），uid 1000，指令 `./load 0x4a40d0 0x3a40d0`
+- 什麼變成什麼：logical address 0x4a40d0 → page 0x4a4 與 offset 0x0d0 → frame f 與 offset 0x0d0 → f × 0x1000 + 0x0d0 → A。第二個位址：page 0x3a4 → trap
+- 檢查與失敗：Valid bit 為 0 或 access 不允許時 trap。讀取 0x3a40d0 與寫入唯讀的 page 都實際得到 Segmentation fault。Frame number 在 /proc/self/pagemap 對一般使用者顯示為 0，所以寫成 f

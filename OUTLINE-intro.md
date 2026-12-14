@@ -40,8 +40,17 @@
 | 30 | Privileged Instruction | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 31 | I/O Protection | animated | 重點逐點出現 | 2 | 保留多步：機制的過程，一步一個動作 | textbook |
 | 32 | Base 與 Limit Register | animated | 重點逐點出現 | 2 | 保留多步：機制的過程，一步一個動作 | textbook |
-| 33 | 硬體檢查位址的流程 | animated | 分步圖，每一步加入或標示一個元素 | 2 | 保留多步：機制的過程，一步一個動作 | figure |
+| 33 | 硬體檢查位址的流程 | animated | 跟著 load 讀取兩個位址的一次執行：terminal 輸入指令後進入硬體內部，一次一個比較，結果移到上方成為下一步的輸入，最後 terminal 顯示合法位址的內容與不合法位址的 Segmentation fault | 7 | 保留多步：兩個比較與記憶體各一步，最後兩步是第二個比較不通過的對照 | figure |
 | 34 | CPU Protection | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 35 | Q4．base = 300040、limit = 120900 時，下列哪一個位址不合法？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 36 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
 | 37 | Introduction | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+
+## 過程頁
+
+### 第 33 張　硬體檢查位址的流程
+
+- 跟著的例子：load 讀取 300040（範圍的第一個位址）與 420940（超出範圍的第一個位址）
+- 哪次執行：2026-12-14，Debian 13（Linux 6.12.63），uid 1000，Intel i5-13500H，指令 `./load 300040 420940`。程式以 x86 segment 設定 base 與 limit，由 CPU 檢查
+- 什麼變成什麼：位址 300040 → 不小於 base → 小於 base + limit，合法 → A。位址 420940 → 不小於 base + limit → trap
+- 檢查與失敗：小於 base 或不小於 base + limit 時 trap。300039、420940 都實際得到 Segmentation fault，300040、420939 都讀取成功

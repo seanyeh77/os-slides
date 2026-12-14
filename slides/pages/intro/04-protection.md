@@ -85,38 +85,21 @@ clicks: 2
 ---
 layout: figure
 chapter: Ch 4 · Hardware Protection
-clicks: 2
-takeaway: User mode 產生的每一個位址都要通過兩個比較，任一個失敗就 trap 到作業系統。
+clicks: 7
 ---
 
 # 硬體檢查位址的流程
 
-<Dg :w="1640" :h="340" :steps="3" label="Hardware address check with base and limit registers"
-  gloss="yes 為通過、no 為不通過，Trap to OS 為交給作業系統處理的 addressing error"
+<AddrCheck
   :captions="[
-    'CPU 產生的位址先比對 base，再比對 base + limit。以 base = 300040、limit = 120900 為例，合法範圍是 300040 到 420939。',
-    '位址 300040 等於 base，兩個比較都通過，送到記憶體。',
-    '位址 420940 等於 base + limit，第二個比較不通過，trap 到作業系統。',
-  ]"
-  :boxes="[
-    { x: 0, y: 40, w: 220, h: 90, c: 'svc', t: 'CPU' },
-    { x: 340, y: 40, w: 420, h: 90, c: 'node', t: 'address >= base', hl: [2] },
-    { x: 880, y: 40, w: 480, h: 90, c: 'node', t: 'address < base + limit', hl: [2, 3] },
-    { x: 1480, y: 40, w: 160, h: 90, c: 'bar', t: 'Memory', hl: [2] },
-    { x: 340, y: 250, w: 1020, h: 80, c: 'plain', t: 'Trap to OS', hl: [3] },
-  ]"
-  :lines="[
-    { p: [[220, 85], [336, 85]] },
-    { p: [[760, 85], [876, 85]], hl: [2] },
-    { p: [[1360, 85], [1476, 85]], hl: [2] },
-    { p: [[550, 130], [550, 246]] },
-    { p: [[1120, 130], [1120, 246]], hl: [3] },
-  ]"
-  :labels="[
-    { x: 818, y: 72, t: 'yes', a: 'middle', size: 22 },
-    { x: 1418, y: 72, t: 'yes', a: 'middle', size: 22 },
-    { x: 566, y: 196, t: 'no', a: 'start', size: 22 },
-    { x: 1136, y: 196, t: 'no', a: 'start', size: 22 },
+    'load 的 base 是 300040，limit 是 120900，只能使用 300040 到 420939。',
+    'load 讀取兩個位址。每次讀取都由硬體檢查，不經過 OS。',
+    '位址不能小於 base。小於 base 時，硬體直接 trap 到 OS。',
+    '位址也必須小於 base + limit，也就是 420940。',
+    '兩個比較都通過，位址才送到記憶體，讀到 300040 的內容 A。',
+    '第一個位址讀取成功，load 接著讀取 420940。',
+    '420940 不小於 base，但是等於 base + limit，第二個比較不通過，硬體 trap 到 OS。',
+    'OS 終止 load，terminal 顯示 Segmentation fault。',
   ]"
 />
 

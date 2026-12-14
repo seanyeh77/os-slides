@@ -56,45 +56,24 @@ rows:
 ---
 layout: figure
 chapter: Ch 1 · Demand Paging
-clicks: 5
-takeaway: 處理完 page fault 後，重新執行的是引發 page fault 的那個指令。
+clicks: 10
 ---
 
 # 處理 Page Fault 的步驟
 
-<Dg :w="1640" :h="440" :steps="6" label="Steps in handling a page fault"
-  gloss="reference 為參照，trap 為交給作業系統，find page 為找到 page，bring in 為讀入，reset 為更新 page table，restart 為重新執行"
+<PageFault
   :captions="[
-    'Process 執行 load M，參照的 page table entry 為 invalid。',
-    '硬體 trap 到作業系統，作業系統確認這次參照合法，只是 page 不在記憶體中。',
-    '作業系統在 backing store 找到這個 page，並取得一個空的 frame。',
-    '把 page 從磁碟讀進 free frame。',
-    '更新 page table，把 valid-invalid bit 設為 1。',
-    '重新執行 load M，這次參照成功。',
-  ]"
-  :boxes="[
-    { x: 0, y: 40, w: 260, h: 90, c: 'svc', t: 'load M', hl: [1, 6] },
-    { x: 380, y: 40, w: 300, h: 90, c: 'node', t: 'Page table', hl: [1, 5] },
-    { x: 380, y: 330, w: 300, h: 90, c: 'node', t: 'Operating system', from: 2, hl: [2] },
-    { x: 860, y: 0, w: 380, h: 300, c: 'outer', t: 'Memory', at: 'top', from: 3 },
-    { x: 880, y: 170, w: 340, h: 90, c: 'plain', t: { 3: 'free frame', 4: 'page M' }, from: 3, hl: [4] },
-    { x: 1340, y: 330, w: 300, h: 90, c: 'bar', t: 'Backing store', from: 3, hl: [3] },
-  ]"
-  :lines="[
-    { p: [[260, 85], [376, 85]], hl: [1, 6] },
-    { p: [[530, 130], [530, 326]], from: 2, hl: [2] },
-    { p: [[680, 375], [1336, 375]], from: 3, hl: [3] },
-    { p: [[1490, 330], [1490, 215], [1224, 215]], from: 4, hl: [4] },
-    { p: [[620, 326], [620, 134]], from: 5, hl: [5] },
-    { p: [[376, 375], [130, 375], [130, 134]], from: 6, hl: [6] },
-  ]"
-  :labels="[
-    { x: 318, y: 70, t: 'reference', a: 'middle', size: 22 },
-    { x: 516, y: 240, t: 'trap', a: 'end', from: 2, size: 22 },
-    { x: 1000, y: 360, t: 'find page', a: 'middle', from: 3, size: 22 },
-    { x: 1506, y: 280, t: 'bring in', a: 'start', from: 4, size: 22 },
-    { x: 636, y: 240, t: 'reset', a: 'start', from: 5, size: 22 },
-    { x: 146, y: 260, t: 'restart', a: 'start', from: 6, size: 22 },
+    'data.txt 有 4 個 page，對應到 load 的位址 0x10000000 到 0x10003fff，內容還在磁碟上。',
+    'load 依序讀取三個位址，顯示內容與 page fault 次數。',
+    'Page 0x10002 的 valid bit 為 0，硬體無法完成這個 load 指令，trap 到 OS。',
+    'OS 查詢 process 可以使用的位址範圍。位址在範圍內而且允許讀取，表示 page 只是不在記憶體中。',
+    'OS 取得一個空的 frame。沒有空的 frame 時，要先執行 page replacement。',
+    '把 page 2 從磁碟讀進 frame f。讀取期間 process 等待，CPU 可以執行其他 process。',
+    'OS 把 frame number 寫進 page table，再把 valid bit 改成 1。',
+    '重新執行引發 page fault 的同一個 load 指令，這次 valid bit 為 1，讀到 C。',
+    'Major 表示需要從磁碟讀取。第二次讀取同一個位址時，page 已經在記憶體中，沒有 page fault。',
+    'Page 0x10005 的 valid bit 也是 0，但是 0x10005010 不在任何範圍內，這次參照不合法。',
+    'OS 終止 load，不會讀取磁碟。範圍不符或 access 不允許時，結果都是 Segmentation fault。',
   ]"
 />
 

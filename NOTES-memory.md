@@ -104,7 +104,47 @@ Note：
 
 ## 第 21 張　Paging 的位址轉換
 
-講稿：步驟 1，CPU 產生的 logical address 切成兩部分：page number p 與 page offset d。步驟 2，p 當作 page table 的 index，查出這個 page 放在 frame f。步驟 3，f 取代 p，與原本的 d 組成 physical address。步驟 4，Physical address 指向實體記憶體中 frame f 裡的第 d 個 byte。結論：Page number 換成 frame number，offset 不變。
+動畫：terminal 輸入指令後停住，畫面換成硬體內部。每次點擊進入下一個結構，上方是收到的資料，下方是結果，結果再成為下一步收到的資料。
+
+講稿：
+
+- 開始：nm 列出 data 的位址是 0x4a40d0。程式使用的都是 logical address，這台機器的 page size 是 4 KB。
+- 第 1 次點擊：load 讀取兩個位址，第一個是 data，第二個沒有對應到任何資料。轉換由 MMU 在每次存取時完成，OS 只負責準備 page table。
+- 第 2 次點擊：4 KB 需要 12 bit 表示 offset，十六進位的一個數字是 4 bit，所以最後三個數字是 offset，前面是 page number。十六進位可以直接切開，不必計算。
+- 第 3 次點擊：以 page number 為 index 找到 entry，先看 valid bit，再看是否允許這種存取，兩者都通過才使用 frame number。Valid bit 之後會有一張投影片說明。
+- 第 4 次點擊：Frame number 換掉 page number，offset 照舊，這是 paging 位址轉換的結論。
+- 第 5 次點擊：到 frame f 取出 offset 0x0d0 的 byte，內容是 A。
+- 第 6 次點擊：第一次讀取完成，load 接著讀取 0x3a40d0，它的 offset 相同，page number 不同。
+- 第 7 次點擊：Page 0x3a4 的 entry 是 invalid，轉換在這裡停止，沒有 physical address，硬體 trap 到 OS。
+- 第 8 次點擊：OS 判斷這個位址不屬於 load，送出 SIGSEGV 終止它，shell 顯示 Segmentation fault。
+
+數字來源：2026-12-14，Debian 13（Linux 6.12.63），uid 1000、x86-64 上實際執行的輸出。Page 0x4a4 為 present、0x3a4 不是 present，由同一個程式在讀取前查 /proc/self/pagemap 得到。pagemap 的 frame number 對沒有 CAP_SYS_ADMIN 的使用者一律顯示 0，所以投影片寫成 f，沒有填入數字。Access 的 rw- 來自 `readelf -lW load` 的 segment 權限。
+
+load.c 以 `gcc -static -no-pie -w -o load load.c` 編譯，沒有 PIE，所以 data 的位址每次執行都相同：
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+char data[] = "A";
+
+int main(int argc, char **argv) {
+    for (int i = 1; i < argc; i++) {
+        char *p = (char *)strtoul(argv[i], 0, 16);
+        printf("load %p: ", p);
+        fflush(stdout);
+        char c = *p;
+        printf("%c\n", c);
+    }
+}
+```
+
+被問到時：
+
+- Page table 真的是一張表嗎？投影片畫成一張表。x86-64 通常用四層的 page table，前幾層沒有 entry 時就不會走到最後一層，page 0x3a4 正是沒有 entry 的情況。這份簡報的 Page Table Structure 一章會說明多層的做法。
+- 每次都要查 page table 嗎？硬體先查 TLB，查不到才讀 page table。
+- 寫入唯讀的 page 會怎樣？同樣是 trap，實際測試也得到 Segmentation fault。
+- 課本與 Linux 的差異？課本在 memory 這一章把 invalid 視為不合法的位址。Linux 的 present bit 為 0 也可能表示 page 還沒有載入，由 OS 判斷，Virtual Memory 會說明。
 
 ## 第 22 張　計算 Physical Address
 
