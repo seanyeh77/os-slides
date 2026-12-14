@@ -21,9 +21,8 @@ takeaway: Directory 只要記錄起點與長度，sequential 與 random access �
 # Contiguous Allocation
 
 <Dg :w="1660" :h="262" :steps="3" label="Contiguous allocation of five files on 24 blocks"
-  gloss="示意圖。格子上方數字為 block 編號，綠色為已使用，右側 directory 的 file、start、length 為檔名、起點與長度"
   :captions="[
-    '每個檔案佔用一段連續的 block，directory entry 記錄起點與長度。例如 mail 從 block 5 開始，共 6 個 block。',
+    '檔案佔用一段連續的 block（綠色為已使用），directory 記錄起點 start 與長度 length，例如 mail 從 5 開始，共 6 個。',
     '問題一：tr 要再增加一個 block，但後面的 block 5 已被 mail 使用，檔案無法變大。',
     '問題二：空的 block 共 7 個，但 11、16、17 分散，要 4 個連續 block 的新檔案只能放在 20 到 23，這是 external fragmentation。',
   ]"
@@ -212,7 +211,6 @@ takeaway: 每個檔案有自己的 index block，集中存放所有 data block �
 # Indexed Allocation
 
 <Dg :w="1400" :h="532" :steps="2" label="An index block lists the data blocks of one file"
-  gloss="示意圖。Index block 索引 block，格中數字為 data block 的編號"
   :captions="[
     'jeep 的 directory entry 記錄 index block 的位置：block 19。',
     'Index block 依序列出 data block 9、16、1、10、25，-1 表示沒有使用的 entry。讀第 n 個 block 只要查第 n 格。',

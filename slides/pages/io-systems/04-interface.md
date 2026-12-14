@@ -21,7 +21,6 @@ clicks: 3
 # Kernel I/O Structure
 
 <Dg :steps="4" :captions="['Kernel I/O subsystem 只面對一致的介面。', '每種裝置各有一個 driver，隱藏 controller 的差異。', 'Driver 操作各自的 controller。', 'Controller 再控制實際的裝置。']" :w="1600" :h="430" label="Kernel I/O subsystem above device drivers, controllers and devices"
-  gloss="driver 驅動程式、controller 控制器、PCI bus driver 管理 PCI bus 的驅動程式"
   :boxes="[
     { x: 0, y: 0, from: 1, w: 1600, h: 64, c: 'svc', t: 'Kernel I/O subsystem' },
     { x: 0, y: 130, from: 2, w: 370, h: 64, c: 'node', t: 'SCSI driver' },
@@ -114,8 +113,7 @@ clicks: 2
 
 # STREAMS 的結構
 
-<Dg :steps="3" :captions="['一個 STREAM 由 STREAM head、module 與 driver end 組成，每一段都有 write queue 與 read queue。', '寫入時，message 由 process 經過每一段的 write queue 送到裝置。', '讀取時，message 由裝置經過每一段的 read queue 回到 process。']" :w="1640" :h="260" label="A STREAM with head, modules and driver end"
-  gloss="STREAM head 與 process 連接的一端、Module 處理模組、Driver end 與裝置連接的一端、write queue 寫入佇列、read queue 讀取佇列"
+<Dg :steps="3" :captions="['STREAM head 連接 process，driver end 連接裝置，中間是處理資料的 module。每一段都有 write queue 與 read queue。', '寫入時，message 由 process 經過每一段的 write queue 送到裝置。', '讀取時，message 由裝置經過每一段的 read queue 回到 process。']" :w="1640" :h="260" label="A STREAM with head, modules and driver end"
   :boxes="[
     { x: 0, y: 0, w: 240, h: 260, c: 'plain', t: 'User process' },
     { x: 280, y: 0, w: 240, h: 260, c: 'outer', t: 'STREAM head', at: 'top' },

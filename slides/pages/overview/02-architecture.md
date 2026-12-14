@@ -90,10 +90,9 @@ takeaway: UMA 存取任何記憶體的時間都相同，NUMA 存取別的 node �
 # UMA 與 NUMA
 
 <Dg :w="1640" :h="460" :steps="2" label="Uniform and non-uniform memory access"
-  gloss="UMA 為 uniform memory access，NUMA 為 non-uniform memory access，System bus 為系統匯流排，Local memory 為各 node 自己的記憶體，Interconnect 為 node 之間的連結"
   :captions="[
-    'UMA：所有 CPU 透過同一條 system bus 共用一塊記憶體，最常見於 SMP。',
-    'NUMA：每個 SMP node 有自己的 local memory，存取另一個 node 的記憶體要經過 interconnect。',
+    'UMA（uniform memory access）：所有 CPU 透過同一條 system bus 共用一塊記憶體，最常見於 SMP。',
+    'NUMA（non-uniform）：每個 SMP node 有自己的 local memory，存取另一個 node 的記憶體要經過 interconnect。',
   ]"
   :boxes="[
     { x: 0, y: 0, w: 640, h: 460, c: 'outer', t: 'UMA', at: 'top' },

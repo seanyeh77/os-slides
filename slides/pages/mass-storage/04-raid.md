@@ -34,11 +34,10 @@ clicks: 2
 # 四顆磁碟的三種排法
 
 <Dg :w="1480" :h="360" :steps="3" label="Block layout of RAID 0, RAID 1 and RAID 5 on four disks"
-  gloss="示意圖。A1、B1 等為 data block，copy 為複本，parity 為同位檢查 block"
   :captions="[
     'RAID 0：資料切成 block 輪流放在 4 顆磁碟，讀寫頻寬都變成 4 倍，但沒有任何備援，一顆壞掉資料就遺失。',
     'RAID 1：深綠色的 Disk 3 與 Disk 4 是 Disk 1 與 Disk 2 的完整複本，一半空間用來備援。',
-    'RAID 5：每一列 3 個 data block 加 1 個深綠色的 parity block，parity 輪流放在不同磁碟，避免單一磁碟負擔過重。',
+    'RAID 5：每一列 3 個 data block 加 1 個深綠色的 parity（同位檢查）block，parity 輪流放在不同磁碟，避免單一磁碟負擔過重。',
   ]"
   :boxes="[
     { x: 0, y: 0, w: 340, h: 360, c: 'outer', t: 'Disk 1', at: 'top' },
@@ -118,9 +117,8 @@ takeaway: 第一層通常由 controller 控制，多顆磁碟故障時 RAID 1+0 
 # RAID 0+1 與 RAID 1+0
 
 <Dg :w="1480" :h="400" :steps="2" label="Stripe then mirror compared with mirror then stripe"
-  gloss="示意圖。Stripe 分散存放、Mirror 鏡像複製、Stripe set 一組 striping 的磁碟、Mirror pair 一對互為複本的磁碟"
   :captions="[
-    'RAID 0+1：先 stripe 再 mirror。Disk 1 故障時整個 stripe set A 失效，之後 set B 任一顆再故障，資料就遺失。',
+    'RAID 0+1：先 stripe（分散存放）再 mirror（複製一份）。Disk 1 故障時整個 stripe set A 失效，之後 set B 任一顆再故障，資料就遺失。',
     'RAID 1+0：先 mirror 再 stripe。Disk 1 與 Disk 3 同時故障仍可運作，只有同一對 mirror 都故障才會遺失資料。',
   ]"
   :boxes="[

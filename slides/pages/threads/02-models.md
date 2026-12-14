@@ -50,11 +50,10 @@ takeaway: 三種 model 的差別在於 user thread 對應到幾個 kernel 能排
 # 三種 Multithreading Model
 
 <Dg :w="1400" :h="420" :steps="3" label="Many-to-one, one-to-one and many-to-many models"
-  gloss="User thread 為 user space 的 thread，Kernel thread 為 kernel 能排程的單位，虛線表示可以對應到任一個"
   :captions="[
-    'Many-to-one：三個 user thread 共用一個 kernel thread，一個 block 全部停下，也無法平行執行。',
+    'Many-to-one：三個 user thread 共用一個 kernel 能排程的 kernel thread，一個 block 全部停下，也無法平行執行。',
     'One-to-one：每個 user thread 對應一個 kernel thread，可以平行執行，代價是每次都要建 kernel thread。',
-    'Many-to-many：三個 user thread 多工對應到兩個 kernel thread，可以平行，user thread 數量也不受限制。',
+    'Many-to-many：三個 user thread 可以對應到兩個 kernel thread 中的任一個（虛線），可以平行，數量也不受限制。',
   ]"
   :boxes="[
     { x: 0, y: 0, w: 1400, h: 170, c: 'outer', t: 'User space', at: 'top' },

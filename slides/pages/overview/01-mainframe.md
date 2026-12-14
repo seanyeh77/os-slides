@@ -91,15 +91,14 @@ Job A 讀檔時，CPU 改執行 job B，CPU 與 I/O 裝置的使用率都提高�
 layout: figure
 chapter: Ch 1 · Mainframe Systems
 clicks: 1
-takeaway: 示意圖。Multi-programming 讓 job B 使用 job A 等待 I/O 的時間，兩個 job 提早 3 個單位做完。
+takeaway: Multi-programming 讓 job B 使用 job A 等待 I/O 的時間，兩個 job 提早 3 個單位做完。
 ---
 
 # Batch 與 Multi-programming 的 CPU 使用
 
-<Dg :w="1640" :h="300" :steps="2" label="CPU timeline of batch and multi-programming"
-  gloss="示意圖。每格為一個時間單位，A 與 B 為兩個 job 使用 CPU，idle 為 CPU 閒置"
+<Dg sample :w="1640" :h="300" :steps="2" label="CPU timeline of batch and multi-programming"
   :captions="[
-    'Batch：job A 等 I/O 的 2 個單位 CPU 閒置，job B 要等 A 全部做完才能開始，共 10 個單位。',
+    'Batch：每格一個時間單位。Job A 等 I/O 的 2 個單位 CPU 閒置（idle），job B 要等 A 全部做完才能開始，共 10 個單位。',
     'Multi-programming：A 等 I/O 時 CPU 改執行 B，只剩 1 個單位閒置，共 7 個單位。',
   ]"
   :boxes="[

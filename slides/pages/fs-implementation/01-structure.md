@@ -155,8 +155,7 @@ clicks: 3
 
 # VFS 的架構
 
-<Dg :steps="4" :captions="['程式只呼叫同一組 system call。', 'VFS 接收所有的呼叫。', 'VFS 依檔案所在的 partition，交給對應的 file system。', '各 file system 再存取自己的裝置。']" :w="1400" :h="494" label="VFS dispatches one interface to several file systems"
-  gloss="System calls 系統呼叫、NFS client 網路檔案系統用戶端、Local disk 本機磁碟、USB drive 隨身碟、Network 網路"
+<Dg :steps="4" :captions="['程式只呼叫同一組 system call。', 'VFS 接收所有的呼叫。', 'VFS 依檔案所在的 partition，交給對應的 file system，例如網路上的檔案交給 NFS client。', '各 file system 再存取自己的裝置。']" :w="1400" :h="494" label="VFS dispatches one interface to several file systems"
   :boxes="[
     { x: 400, y: 0, from: 1, w: 600, h: 64, c: 'plain', t: 'System calls: open, read, write' },
     { x: 400, y: 150, from: 2, w: 600, h: 64, c: 'svc', t: 'VFS interface' },

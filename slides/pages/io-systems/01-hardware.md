@@ -80,8 +80,7 @@ clicks: 3
 
 # 典型的 PC Bus 架構
 
-<Dg :steps="4" :captions="['CPU 經由 bridge 存取記憶體。', 'Bridge 連接 PCI bus。', '各種 controller 接在 PCI bus 上。', 'Controller 再連接實際的裝置。']" :w="1600" :h="520" label="A typical PC bus structure"
-  gloss="Bridge and memory controller 橋接器與記憶體控制器、Graphics controller 顯示控制器、Expansion bus interface 擴充匯流排介面"
+<Dg :steps="4" :captions="['CPU 經由 bridge（連接兩種 bus 的元件）存取記憶體。', 'Bridge 連接 PCI bus。', '各種 controller 接在 PCI bus 上。', 'Controller 再連接實際的裝置。']" :w="1600" :h="520" label="A typical PC bus structure"
   :boxes="[
     { x: 0, y: 0, from: 1, w: 260, h: 70, c: 'node', t: 'CPU' },
     { x: 420, y: 0, from: 1, w: 420, h: 70, c: 'node', t: 'Bridge and memory controller' },
