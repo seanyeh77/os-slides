@@ -111,7 +111,7 @@ takeaway: 每個 process 有自己的 file pointer，disk location 與 open coun
 # 兩個 Process 開啟同一個檔案
 
 <Dg :w="1500" :h="500" :steps="3" label="Two processes open the same file"
-  gloss="示意圖。Per-process table 每個 process 的表、System-wide table 全系統共用的表、FCB on disk 磁碟上的 FCB"
+  gloss="示意圖。Per-process table 每個 process 的表、System-wide table 全系統共用的表、FCB（file control block）記錄檔案的權限、大小與 data block 的位置"
   :captions="[
     'P1 開啟 foo.txt：P1 的 table 新增 fd 3，system-wide table 新增一個 entry，open count 為 1。',
     'P2 也開啟 foo.txt：P2 有自己的 fd 3 與 file pointer，兩者指向同一個 system-wide entry，open count 為 2。',

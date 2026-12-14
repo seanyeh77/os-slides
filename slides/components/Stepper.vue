@@ -13,16 +13,24 @@ const props = defineProps({
 })
 const clk = useClicks('sd:' + props.captions.join('|'))
 const s = computed(() => Math.min(clk.value, props.steps - 1) + 1)
-const cap = computed(() => props.captions[s.value - 1] ?? '')
 </script>
 
 <template>
   <div class="sd" :style="{ width: Math.max(width, 1400) + 'px', '--svg-w': width + 'px' }">
     <slot :s="s" />
     <div v-if="steps > 1 || captions.length" class="sd-foot">
-      <p class="sd-cap">{{ cap }}</p>
+      <!-- Every caption takes part in the layout, so the height is that of the longest one at every step. -->
+      <div class="sd-caps">
+        <p v-for="(c, k) in captions" :key="k" class="sd-cap" :class="{ cur: k === s - 1 }">{{ c }}</p>
+      </div>
       <span v-if="steps > 1" class="sd-count">Step {{ s }} of {{ steps }}</span>
     </div>
     <p v-if="gloss" class="sd-gloss">{{ gloss }}</p>
   </div>
 </template>
+
+<style>
+.sd-caps { display: grid; flex: 1; }
+.sd-caps .sd-cap { grid-area: 1 / 1; visibility: hidden; }
+.sd-caps .sd-cap.cur { visibility: visible; }
+</style>

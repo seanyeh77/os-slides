@@ -24,7 +24,11 @@ Note：
 
 ## 第 5 張　Layered File System
 
-講稿：逐層說明。箭頭旁的文字是上一層交給下一層的東西：檔名、logical block number、physical block number、一般的 block 指令，最後是硬體命令。分層的好處是同一套 I/O control 與 basic file system 可以給多種 file system 共用。
+動畫：terminal 輸入 dd 後停住，畫面換成 OS 內部，每次點擊進入下一層，上方是這一層收到的資料，中間是它查詢的資料結構，下方是結果。結果移到上方，成為下一層收到的資料。最後回到 terminal，輸出才出現。
+
+講稿：先看檔案本身，ls 的第一欄是 inode 編號。接著輸入 dd，跳過 90 個 100 bytes，也就是從第 9000 byte 開始讀 100 bytes。按下 Enter 後沒有立刻看到輸出，因為 OS 正在處理。Logical file system 找到 inode、檢查權限並算出 logical block 2（涵蓋第 8192 到 12287 byte），file-organization module 換成 physical block 29663278，basic file system 查 page cache，沒有才發出讀取指令，I/O control 換成 8 個 sector，最後由磁碟讀出 4096 bytes。資料逐層傳回後，dd 只取其中 100 bytes 印出。分層的好處是同一套 I/O control 與 basic file system 可以給多種 file system 共用。
+
+數字來源：2026-12-14 在 Debian 13、ext4（block 為 4 KB）上實際執行的輸出，block 對應由 filefrag -v 取得，其他檔名與 page cache 中的 block 是示意。report.txt 有 120 行，每行 100 bytes。Sector 編號由 block 編號乘以 8 算出，從這個 volume 的開頭算起。Page cache 中沒有這個 block 是示意的情況，檔案剛寫入或剛讀過時會直接從 page cache 取得，不必讀磁碟。
 
 ## 第 6 張　On-Disk 結構
 

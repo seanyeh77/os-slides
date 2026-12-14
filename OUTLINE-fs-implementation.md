@@ -12,7 +12,7 @@
 | 2 | 學習目標 | static: 學習目標要一次看到全部，作為整份簡報的地圖 |  | 0 |  | objectives |
 | 3 | File-System Structure | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 4 | Block 與 Sector | animated | 重點逐點出現 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | textbook |
-| 5 | Layered File System | animated | 分步圖，每一步加入或標示一個元素 | 4 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |
+| 5 | Layered File System | animated | terminal 輸入 dd 後進入 OS 內部，一次一層顯示它查詢的資料結構，每層的結果移到上方成為下一層的輸入，最後回到 terminal 顯示輸出 | 7 | 保留多步：每一層查詢的資料結構與結果都不同，順序本身就是重點 | figure |
 | 6 | On-Disk 結構 | animated | 四種結構逐一說明 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
 | 7 | In-Memory 結構 | animated | 四種結構逐一說明 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
 | 8 | open() 與 read() 的流程 | animated | 分步圖，每一步加入或標示一個元素 | 4 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |

@@ -37,41 +37,21 @@ clicks: 3
 ---
 layout: figure
 chapter: Ch 1 · File-System Structure
-clicks: 4
+clicks: 7
 ---
 
 # Layered File System
 
-<Dg :w="1100" :h="580" :steps="5" label="Six layers of a file system from application to device"
-  gloss="Logical 邏輯層、File-organization module 檔案組織模組、Basic 基本層、I/O control 裝置控制層"
+<FsInside
   :captions="[
-    'Logical file system：管理 directory 與 FCB，把檔名轉成 FCB，並檢查權限。',
-    'File-organization module：知道檔案由哪些 block 組成，把 logical block 轉成 physical block，並管理 free space。',
-    'Basic file system：對 device driver 發出讀寫某個 physical block 的一般指令，並管理 buffer 與 cache。',
-    'I/O control：device driver 與 interrupt handler，把一般指令轉成硬體看得懂的命令。',
-    'Devices：磁碟依命令讀寫指定的 sector。',
-  ]"
-  :boxes="[
-    { x: 0, y: 0, w: 560, h: 60, c: 'plain', t: 'Application programs' },
-    { x: 0, y: 104, w: 560, h: 60, c: 'svc', t: 'Logical file system', hl: [1] },
-    { x: 0, y: 208, w: 560, h: 60, c: 'svc', t: 'File-organization module', hl: [2] },
-    { x: 0, y: 312, w: 560, h: 60, c: 'svc', t: 'Basic file system', hl: [3] },
-    { x: 0, y: 416, w: 560, h: 60, c: 'node', t: 'I/O control', hl: [4] },
-    { x: 0, y: 520, w: 560, h: 60, c: 'bar', t: 'Devices', hl: [5] },
-  ]"
-  :lines="[
-    { p: [[280, 60], [280, 100]] },
-    { p: [[280, 164], [280, 204]], hl: [1] },
-    { p: [[280, 268], [280, 308]], hl: [2] },
-    { p: [[280, 372], [280, 412]], hl: [3] },
-    { p: [[280, 476], [280, 516]], hl: [4] },
-  ]"
-  :labels="[
-    { x: 310, y: 90, t: 'file name', a: 'start' },
-    { x: 310, y: 194, t: 'logical block number', a: 'start', hl: [1] },
-    { x: 310, y: 298, t: 'physical block number', a: 'start', hl: [2] },
-    { x: 310, y: 402, t: 'generic block command', a: 'start', hl: [3] },
-    { x: 310, y: 506, t: 'device command', a: 'start', hl: [4] },
+    'report.txt 有 12000 bytes，現在要讀取其中一段。',
+    '讀取第 9000 byte 起的 100 bytes，按下 Enter 後，程式停下來等待 OS。',
+    '由檔名找到 FCB（file control block，ext4 稱為 inode），再算出資料在第幾個 block。',
+    'FCB 記錄檔案的每個 block 存在磁碟的哪裡。',
+    '先查 page cache，沒有才向裝置要求讀取。',
+    'Device driver 把一個 block 換成 8 個 sector。',
+    '磁碟讀出 8 個 sector 的資料，再逐層傳回。',
+    'dd 取出需要的 100 bytes，輸出才出現。',
   ]"
 />
 
@@ -88,7 +68,7 @@ clicks: 4
   :rows="[
     ['Boot control block', '每個 partition 一個', '從這個 partition 開機所需的資訊，空的代表沒有 OS', 'Boot block', 'Partition boot sector'],
     ['Partition control block', '每個 partition 一個', 'Block 數量與大小、free block 清單、free FCB 指標', 'Superblock', 'Master file table'],
-    ['File control block', '每個檔案一個', '權限、大小、data block 的位置', 'Inode', '存在 master file table'],
+    ['File control block（FCB）', '每個檔案一個', '權限、大小、data block 的位置', 'Inode', '存在 master file table'],
     ['Directory structure', '每個 file system 一個', '組織所有檔案', 'Directory', '存在 master file table'],
   ]"
 />
