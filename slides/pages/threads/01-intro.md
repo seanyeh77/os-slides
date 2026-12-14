@@ -74,7 +74,7 @@ clicks: 1
   :hl="false"
   :head="['Platform', 'fork()（s）', 'pthread_create()（s）', 'Speedup（倍）']"
   :rows="[
-    ['AMD 2.4 GHz Opteron', '17.6', '1.4', '15.6'],
+    ['AMD 2.4 GHz Opteron', '17.6', '1.4', '12.6'],
     ['IBM 1.5 GHz POWER4', '104.5', '2.1', '49.8'],
     ['Intel 2.4 GHz Xeon', '54.9', '1.6', '34.3'],
     ['Intel 1.4 GHz Itanium2', '54.5', '2.0', '27.3'],

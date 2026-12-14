@@ -18,7 +18,7 @@ kind: TERM
 clicks: 1
 ---
 
-POSIX 標準定義的 thread 介面的實作，讓程式可以在 Unix-like 系統之間移植。早期各硬體廠商各自實作 thread，POSIX 統一了介面。
+POSIX 標準定義的 thread 介面，實作由各系統提供，讓程式可以在 Unix-like 系統之間移植。早期各硬體廠商各自實作 thread，POSIX 統一了介面。
 
 ::example::
 
@@ -57,7 +57,7 @@ void *PrintHello(void *arg) {
 }
 int main() {
     pthread_t threads[5];
-    long ids[5];
+    static long ids[5];
     for (long tid = 0; tid < 5; tid++) {
         ids[tid] = tid;
         pthread_create(&threads[tid], NULL, PrintHello, &ids[tid]);

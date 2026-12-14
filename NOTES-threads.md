@@ -54,7 +54,7 @@
 
 ## 第 12 張　User-level 與 Kernel-level Thread
 
-講稿：逐列比較。管理者方面，User-level thread 為 Process 內的 thread library，Kernel-level thread 為 Kernel。Kernel 看到的方面，User-level thread 為整個 process 只有一筆，Kernel-level thread 為每個 thread 各一筆，可以分到不同核心。一個 thread block 方面，User-level thread 為 Kernel 是 single-threaded 時整個 process block，Kernel-level thread 為 Kernel 可以排程其他 thread。例子方面，User-level thread 為 POSIX Pthreads、Java threads 的 library，Kernel-level thread 為 Linux、Windows、Solaris。
+講稿：逐列比較。管理者方面，User-level thread 為 Process 內的 thread library，Kernel-level thread 為 Kernel。Kernel 看到的方面，User-level thread 為整個 process 只有一筆，Kernel-level thread 為每個 thread 各一筆，可以分到不同核心。一個 thread block 方面，User-level thread 為 Kernel 是 single-threaded 時整個 process block，Kernel-level thread 為 Kernel 可以排程其他 thread。例子方面，User-level thread 為 Green threads、GNU Portable Threads，Kernel-level thread 為 Linux、Windows、Solaris。
 
 ## 第 13 張　Kernel Thread
 
@@ -84,7 +84,7 @@
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
-講稿：POSIX 標準定義的 thread 介面的實作，讓程式可以在 Unix-like 系統之間移植。早期各硬體廠商各自實作 thread，POSIX 統一了介面。例子：用 gcc hello.c -o hello -pthread 編譯，連結 pthread library。
+講稿：POSIX 標準定義的 thread 介面，實作由各系統提供，讓程式可以在 Unix-like 系統之間移植。早期各硬體廠商各自實作 thread，POSIX 統一了介面。例子：用 gcc hello.c -o hello -pthread 編譯，連結 pthread library。
 
 ## 第 19 張　pthread_create 的四個參數
 
@@ -96,7 +96,7 @@
 
 Note：
 - 步驟 1：每個 thread 印出自己的編號，輸出順序由 scheduler 決定，每次可能不同。
-- 步驟 2：每個 thread 拿到自己的 ids[tid]。若直接傳 &tid，thread 讀取時 tid 可能已被迴圈改掉。
+- 步驟 2：每個 thread 拿到自己的 ids[tid]。若直接傳 &tid，thread 讀取時 tid 可能已被迴圈改掉。ids 宣告為 static，因為 main thread 結束後其 stack 的內容未定義，其他 thread 仍可能讀取 ids。
 - 步驟 3：main() 若直接 return，整個 process 結束，還沒執行的 thread 也被結束。
 
 講稿：程式碼依高亮的順序說明，每一步的重點寫在右側的 note 欄。

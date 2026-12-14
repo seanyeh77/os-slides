@@ -21,7 +21,7 @@ rows:
   - [管理者, Process 內的 thread library, Kernel]
   - [Kernel 看到的, 整個 process 只有一筆, 每個 thread 各一筆，可以分到不同核心]
   - [一個 thread block, Kernel 是 single-threaded 時整個 process block, Kernel 可以排程其他 thread]
-  - [例子, POSIX Pthreads、Java threads 的 library, Linux、Windows、Solaris]
+  - [例子, Green threads、GNU Portable Threads, Linux、Windows、Solaris]
 ---
 
 # User-level 與 Kernel-level Thread
