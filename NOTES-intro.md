@@ -109,7 +109,7 @@ Note：
 
 ## 第 22 張　DRAM 與 SRAM
 
-講稿：逐列比較。每個 bit 的電晶體數（個）方面，DRAM 為 1，SRAM 為 6。耗電方面，DRAM 為較低，SRAM 為較高。Refresh 方面，DRAM 為需要週期性 refresh，SRAM 為不需要，通電就能保持。存取時間（ns）方面，DRAM 為 30 以上，SRAM 為 10 到 30。用途方面，DRAM 為 Main memory，SRAM 為 Cache memory。
+講稿：逐列比較。每個 bit 的電晶體數（個）方面，DRAM 為 1，SRAM 為 6。耗電方面，DRAM 為較低，SRAM 為較高。Refresh 方面，DRAM 為需要週期性 refresh，SRAM 為不需要，通電就能保持。存取時間（ns）方面，DRAM 為 80 到 250，SRAM 為 0.5 到 25。用途方面，DRAM 為 Main memory，SRAM 為 Cache memory。
 
 ## 第 23 張　Magnetic Disk 的存取時間
 
