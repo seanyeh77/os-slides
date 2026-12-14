@@ -1,43 +1,23 @@
 <script setup>
-import { computed } from 'vue'
-import { useClicks } from '../utils/clicks.js'
-
-// Process states and the four moments a CPU scheduling decision can happen.
-// Step 1 shows the diagram; steps 2 to 5 highlight decision points 1 to 4.
-defineProps({ captions: Array })
-const clk = useClicks('states')
-const s = computed(() => Math.min(clk.value, 4) + 1)
-const on = (k) => s.value === k + 1
+// The five process states and their transitions. lines: { name: [step, seq] }, when a transition is
+// drawn (default: step 1). marks as in Dg; the ids are the state names in lower case.
+const props = defineProps({ steps: Number, captions: Array, lines: { type: Object, default: () => ({}) }, marks: Array })
+const W = 220, H = 84, Y = 40, YW = 330
+const boxes = [
+  ['New', 0, Y, 'node'], ['Ready', 420, Y, 'svc'], ['Running', 880, Y, 'bar'], ['Terminated', 1280, Y, 'node'], ['Waiting', 640, YW, 'node'],
+].map(([t, x, y, c]) => ({ id: t.toLowerCase(), x, y, w: W, h: H, c, t, b: true }))
+const transitions = [
+  ['admitted', [[222, 82], [416, 82]], 319, 66],
+  ['dispatch', [[642, 82], [876, 82]], 759, 66],
+  ['exit', [[1102, 82], [1276, 82]], 1189, 66],
+  ['I/O wait', [[1040, 126], [1040, 372], [864, 372]], 952, 360],
+  ['I/O done', [[638, 372], [480, 372], [480, 128]], 559, 360],
+  ['interrupt', [[940, 126], [940, 210], [600, 210], [600, 128]], 770, 198],
+].map(([t, p, x, y]) => ({ t, p, x, y, from: props.lines[t]?.[0] ?? 1, seq: props.lines[t]?.[1] ?? 0 }))
+const lines = transitions.map(({ p, from, seq }) => ({ p, from, seq }))
+const labels = transitions.map(({ t, x, y, from, seq }) => ({ t, x, y, from, seq }))
 </script>
 
 <template>
-  <Stepper :steps="5" :captions="captions" :width="1508" v-slot>
-    <svg viewBox="-4 -4 1508 444" role="img" aria-label="Process states">
-      <rect x="0" y="40" width="220" height="84" class="node" />
-      <text x="110" y="92" text-anchor="middle" class="b">New</text>
-      <rect x="420" y="40" width="220" height="84" class="svc" />
-      <text x="530" y="92" text-anchor="middle" class="b">Ready</text>
-      <rect x="880" y="40" width="220" height="84" class="bar" />
-      <text x="990" y="92" text-anchor="middle" class="b">Running</text>
-      <rect x="1280" y="40" width="220" height="84" class="node" />
-      <text x="1390" y="92" text-anchor="middle" class="b">Terminated</text>
-      <rect x="640" y="330" width="220" height="84" class="node" />
-      <text x="750" y="382" text-anchor="middle" class="b">Waiting</text>
-
-      <path d="M222 82H416" class="ln" marker-end="url(#ah-st)" />
-      <text x="319" y="66" text-anchor="middle">admitted</text>
-      <path d="M642 82H876" class="ln" marker-end="url(#ah-st)" />
-      <text x="759" y="66" text-anchor="middle">dispatch</text>
-
-      <path d="M1102 82H1276" class="ln" :class="{ hl: on(4) }" marker-end="url(#ah-st)" />
-      <text x="1189" y="66" text-anchor="middle">exit</text>
-      <path d="M1040 126V372H864" class="ln" :class="{ hl: on(1) }" marker-end="url(#ah-st)" />
-      <text x="952" y="360" text-anchor="middle">I/O wait</text>
-      <path d="M940 126V210H600V128" class="ln" :class="{ hl: on(2) }" marker-end="url(#ah-st)" />
-      <text x="770" y="198" text-anchor="middle">interrupt</text>
-      <path d="M638 372H480V128" class="ln" :class="{ hl: on(3) }" marker-end="url(#ah-st)" />
-      <text x="559" y="360" text-anchor="middle">I/O done</text>
-      <defs><marker id="ah-st" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" class="ah" /></marker></defs>
-    </svg>
-  </Stepper>
+  <Dg draw :w="1500" :h="436" :steps="steps" :captions="captions" :boxes="boxes" :lines="lines" :labels="labels" :marks="marks" label="Process states" />
 </template>
