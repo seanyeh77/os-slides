@@ -94,49 +94,23 @@ clicks: 4
 ---
 layout: figure
 chapter: Ch 1 · File-System Structure
-clicks: 5
+clicks: 9
 ---
 
 # open() 與 read() 的流程
 
-<Dg :w="1600" :h="520" :steps="6" label="Structures used by open and read"
+<OpenRead
   :captions="[
-    'open(name)：先在記憶體中的 directory structure 搜尋檔名。',
-    '記憶體中沒有時，從磁碟讀入 directory structure。',
-    '讀入檔案的 FCB，檢查呼叫者的權限。沒有權限時 open() 失敗，不會回傳 fd。',
-    '權限符合，才把 FCB 複製到 system-wide open-file table。',
-    'Per-process table 新增 entry 指向它，entry 的編號就是回傳的 file descriptor。',
-    'read(fd)：由 fd 找到兩張表的 entry，取得 data block 的位置，不再檢查檔案權限。',
-  ]"
-  :boxes="[
-    { x: 0, y: 0, w: 300, h: 520, c: 'outer', t: 'User space', at: 'top' },
-    { x: 30, y: 90, w: 240, h: 64, c: 'plain', t: 'open(name)', m: true, hl: [1] },
-    { x: 30, y: 370, w: 240, h: 64, c: 'plain', t: 'read(fd)', m: true, from: 6, hl: [6] },
-    { x: 400, y: 0, w: 760, h: 520, c: 'outer', t: 'Kernel memory', at: 'top' },
-    { x: 430, y: 90, w: 300, h: 64, c: 'node', t: 'Directory structure', hl: [1] },
-    { x: 830, y: 230, w: 300, h: 64, c: 'plain', t: 'Permission check', from: 3, hl: [3] },
-    { x: 430, y: 230, w: 300, h: 64, c: 'svc', t: 'System-wide table', from: 4, hl: [4] },
-    { x: 430, y: 370, w: 300, h: 64, c: 'svc', t: 'Per-process table', from: 5, hl: [5] },
-    { x: 1260, y: 0, w: 340, h: 520, c: 'outer', t: 'Disk', at: 'top' },
-    { x: 1280, y: 90, w: 300, h: 64, c: 'bar', t: 'Directory structure', hl: [2] },
-    { x: 1280, y: 230, w: 300, h: 64, c: 'bar', t: 'FCB', hl: [3] },
-    { x: 1280, y: 370, w: 300, h: 64, c: 'bar', t: 'Data blocks', hl: [6] },
-  ]"
-  :lines="[
-    { p: [[270, 122], [426, 122]], hl: [1] },
-    { p: [[1280, 122], [734, 122]], from: 2, hl: [2] },
-    { p: [[1280, 262], [1134, 262]], from: 3, hl: [3] },
-    { p: [[830, 262], [734, 262]], from: 4, hl: [4] },
-    { p: [[580, 370], [580, 298]], from: 5, hl: [5, 6] },
-    { p: [[430, 386], [340, 386], [340, 138], [274, 138]], from: 5, until: 5, hl: [5] },
-    { p: [[270, 402], [426, 402]], from: 6, hl: [6] },
-    { p: [[730, 280], [780, 280], [780, 402], [1276, 402]], from: 6, hl: [6] },
-  ]"
-  :labels="[
-    { x: 1005, y: 108, t: 'read in', from: 2 },
-    { x: 1205, y: 248, t: 'read in', from: 3 },
-    { x: 780, y: 248, t: 'allowed', from: 4 },
-    { x: 352, y: 268, t: 'fd', a: 'start', from: 5, until: 5, hl: [5] },
+    'grades.txt 的 owner 是 uid 1000，執行 demo 的也是 uid 1000。',
+    'strace 列出 demo 的 system call 與回傳值。第一個是 open()，demo 停下來等待 OS。',
+    '在 directory 中由檔名找到 FCB（ext4 稱為 inode）。找不到檔名時 open() 失敗。',
+    '依呼叫者是 owner、group 或 others，比對 FCB 的權限位元。不符合時 open() 失敗，不會回傳 fd。',
+    '權限符合，才在 system-wide open-file table 新增 entry，記錄 FCB 與開啟方式。',
+    'Per-process open-file table 在最小的未使用編號新增 entry，這個編號就是 fd。',
+    'open() 回傳 fd 3。demo 接著把檔案權限改成 000，再用 fd 3 呼叫 read()。',
+    'read() 由 fd 3 經過兩張 table 找到 FCB，不再檢查檔案權限。',
+    '由 FCB 得到 data block 的位置，讀出前 9 bytes。',
+    '權限改成 000 之後，fd 3 仍然可以讀取，重新 open() 則在權限檢查失敗，沒有回傳 fd。',
   ]"
 />
 

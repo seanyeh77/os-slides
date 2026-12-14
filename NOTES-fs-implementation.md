@@ -44,11 +44,41 @@ Note：
 
 ## 第 8 張　open() 與 read() 的流程
 
-講稿：步驟 1 到 5 是 open，步驟 6 是 read。重點是 open 只做一次搜尋和一次權限檢查，之後 read 直接透過 fd 找到 FCB，不再碰 directory。
+動畫：terminal 輸入指令後停住，畫面換成 OS 內部，左側的索引把結構分成 open() 與 read() 兩組。每次點擊進入下一個結構，上方是收到的資料，下方是結果，結果再成為下一步收到的資料。open() 完成後回到 terminal 顯示回傳值，接著進入 read()，最後 terminal 顯示其餘的輸出。
 
-步驟 3：FCB 記錄 owner、group 與權限，OS 用它比對呼叫者的身分和要求的開啟方式（讀或寫）。不符合就回傳錯誤，兩張 table 都不會新增 entry。路徑上的每一層 directory 也要有 execute 權限，才能往下搜尋。
+講稿：
 
-被問到時：開啟之後再把檔案改成 000，原本的 fd 仍然可以讀，重新 open() 才會得到 Permission denied（2026-12-14 在 Debian 13 實測）。read() 只確認這個 fd 當初是以可讀的方式開啟。
+- 開始：先看檔案，owner 是 uid 1000，權限是 rw-r-----，執行 demo 的也是 uid 1000。
+- 第 1 次點擊：demo 依序呼叫 open()、chmod()、read() 與第二次 open()，strace 會列出每個 system call 與回傳值。第一個 open() 還沒有回傳，現在進入 OS 內部。
+- 第 2 次點擊：OS 在 directory 中逐一比對檔名，找到 grades.txt 後得到 inode 3415197，也就是它的 FCB。
+- 第 3 次點擊：FCB 記錄 owner、group 與三組權限位元。呼叫者的 uid 等於 owner，所以只看 owner 的 rw-，要求的是讀取，檢查通過。如果不符合，open() 在這裡回傳錯誤，兩張 table 都不會新增 entry。
+- 第 4 次點擊：檢查通過，才在 system-wide open-file table 新增 entry，記錄這個 FCB 與開啟方式。
+- 第 5 次點擊：0、1、2 已經是 stdin、stdout、stderr，所以新的 entry 放在編號 3，這個編號就是 fd。
+- 第 6 次點擊：open() 回傳 3。demo 接著把檔案權限改成 000，再呼叫 read()，請聽眾先猜結果。
+- 第 7 次點擊：read() 收到的是 fd，不是檔名，所以不再搜尋 directory，也不再檢查檔案權限，直接由兩張 table 找到 FCB。
+- 第 8 次點擊：FCB 記錄資料在 block 38583120，取出前 9 bytes，也就是 alice 87 和換行字元。
+- 第 9 次點擊：read() 回傳 9，代表讀到 9 bytes。重新 open() 同一個檔案時會再檢查一次權限，這時權限是 000，所以回傳 -1 EACCES，沒有得到 fd。
+
+數字來源：2026-12-14 在 Debian 13（Linux 6.12.63）、ext4 上以 uid 1000 實際執行的輸出，指令是 `ls -n grades.txt` 與 `strace -e open,chmod,read ./demo`（strace 6.13）。Inode 編號由 `ls -i grades.txt` 取得，block 編號由 `filefrag -v grades.txt` 取得。grades.txt 有 25 bytes，內容是 alice 87、bob 92、carol 78 三行。Directory 只畫出其中三個檔名，system-wide table 的其他 entry 以 ... 表示，stdin、stdout、stderr 是一般程式啟動時的情況。
+
+demo.c 以 `gcc -static -w -o demo demo.c` 編譯，主要內容如下。glibc 的 open() 在 strace 中會顯示為 openat()，因此這裡用 syscall(SYS_open, ...) 直接呼叫 open：
+
+```c
+#define open(p, f) (int)syscall(SYS_open, p, f)
+char buf[9];
+int fd = open("grades.txt", O_RDONLY);
+chmod("grades.txt", 0);
+read(fd, buf, 9);
+open("grades.txt", O_RDONLY);
+```
+
+被問到時：
+
+- 開啟之後再把檔案改成 000，原本的 fd 仍然可以讀，重新 open() 才會得到 Permission denied（2026-12-14 在 Debian 13 實測）。read() 只確認這個 fd 當初是以可讀的方式開啟。
+- EBADF：fd 不存在，或當初只以寫入的方式開啟，read() 會回傳 EBADF。這是檢查 fd，不是檢查檔案權限（2026-12-14 在 Debian 13 實測兩種情況）。
+- Offset：每次開啟都有自己的讀寫位置，剛開啟時是 0，讀完 9 bytes 後變成 9，所以下一次 read() 從 bob 92 開始。Linux 把它放在 system-wide table 的 entry，課本的 per-process table 也可能記錄 file pointer。
+- Page cache：read() 會先查 page cache，資料已在記憶體中就不必讀磁碟。這次執行沒有量測資料是否來自 page cache，投影片只畫出 FCB 指到的 block。
+- Directory 的 execute 權限：路徑上的每一層 directory 都要有 execute 權限，才能往下搜尋，否則 open() 同樣回傳 EACCES，和檔案本身的權限無關（2026-12-14 在 Debian 13 實測）。
 
 ## 第 9 張　建立檔案的步驟
 

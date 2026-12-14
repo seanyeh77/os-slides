@@ -15,7 +15,7 @@
 | 5 | Layered File System | animated | terminal 輸入 dd 後進入 OS 內部，一次一層顯示它查詢的資料結構，每層的結果移到上方成為下一層的輸入，最後回到 terminal 顯示輸出 | 7 | 保留多步：每一層查詢的資料結構與結果都不同，順序本身就是重點 | figure |
 | 6 | On-Disk 結構 | animated | 四種結構逐一說明 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
 | 7 | In-Memory 結構 | animated | 四種結構逐一說明 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
-| 8 | open() 與 read() 的流程 | animated | 分步圖，每一步加入或標示一個元素 | 5 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |
+| 8 | open() 與 read() 的流程 | animated | 跟著 demo 對 grades.txt 的一次執行（2026-12-14，Debian 13，ext4，`strace -e open,chmod,read ./demo`）：terminal 輸入指令後進入 OS 內部，一次一個結構，每一步的結果移到上方成為下一步的輸入。open()：grades.txt → inode 3415197 → owner 1000 的 rw- 允許 read → system-wide table 的 entry → fd 3，回到 terminal 顯示 open 與 chmod 000 的回傳值。read()：fd 3 → 同一個 inode，不再檢查檔案權限 → block 38583120 的前 9 bytes，最後 terminal 顯示 read 回傳 9，重新 open() 回傳 -1 EACCES | 9 | 保留多步：每一步查詢或建立的結構不同，順序就是重點，最後一次點擊同時顯示 read() 成功與重新 open() 失敗，讓兩者直接對照 | figure |
 | 9 | 建立檔案的步驟 | animated | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus |
 | 10 | VFS | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 11 | VFS 的架構 | animated | 由上往下逐層畫出：system call、VFS、各個 file system 與裝置 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |
