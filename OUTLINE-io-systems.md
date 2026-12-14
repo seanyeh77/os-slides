@@ -20,17 +20,17 @@
 | 10 | Q1．顯示卡要在記憶體與裝置之間搬移大量畫面資料，適合哪一種方式？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 11 | I/O Methods | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 12 | 與裝置互動的兩種方式 | animated | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 13 | CPU 與裝置的 Interrupt Handshake | animated | 分步圖，每一步加入或標示一個元素 | 5 | 保留多步：機制的過程，一步一個動作 | figure |
+| 13 | CPU 與裝置的 Interrupt Handshake | animated | 跟著一次執行：sum 要求讀取磁碟後繼續計算，terminal 輸入指令後進入硬體與 OS 內部，一次一個步驟，每一步的結果移到上方成為下一步的輸入，最後回到 terminal（move、mark） | 8 | 保留多步：每一步查看或改變的結構不同，順序就是重點 | figure |
 | 14 | Interrupt 的優先權 | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 15 | 由誰控制資料傳輸 | animated | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 16 | DMA 的六個步驟 | animated | 分步圖，每一步加入或標示一個元素 | 5 | 保留多步：機制的過程，一步一個動作 | figure |
+| 16 | DMA 的六個步驟 | animated | 分步圖，每一步標示動作的元件，並更新位址、計數 C 與兩個 buffer 的內容（value、appear） | 5 | 保留多步：機制的過程，一步一個動作 | figure |
 | 17 | Q2．以 DMA 從磁碟傳輸 4 KB 資料到記憶體，CPU 何時收到 interrupt？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 18 | Kernel I/O Subsystem | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 19 | Kernel 提供的 I/O 服務 | animated | 左側索引逐項前進，一次講一個項目 | 5 | 保留多步：每一步是不同的概念，各自需要解說 | focus |
 | 20 | Buffer 與 Cache 的差異 | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 21 | UNIX 把所有 I/O 裝置當成檔案 | static: 只有一句結論與它的做法，沒有可以拆開的步驟 |  | 0 |  | statement |
 | 22 | Blocking 與 Nonblocking I/O | animated | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 23 | 一個 I/O Request 的生命週期 | animated | 分步圖，每一步加入或標示一個元素 | 6 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |
+| 23 | 一個 I/O Request 的生命週期 | animated | 跟著 demo 的一次 read()：terminal 輸入指令後進入 OS 內部，一次一個步驟，每一步的結果移到上方成為下一步的輸入，最後回到 terminal 對照兩次 read() 的時間（move、mark） | 9 | 保留多步：步驟有先後與因果，每一步查看的結構不同，順序本身就是重點 | figure |
 | 24 | I/O 影響系統效能的原因 | animated | 四個原因逐一說明 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
 | 25 | 提升 I/O 效能的方法 | animated | 左側索引逐項前進，一次講一個項目 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | focus |
 | 26 | Q3．多個 process 同時列印，印表機不能交錯列印，kernel 用哪一種服務處理？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
@@ -43,3 +43,26 @@
 | 33 | Q4．程式要使用 driver 的特殊功能，又不想新增系統呼叫，應該用哪一個？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 34 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
 | 35 | I/O Systems | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+
+## 過程頁
+
+### 第 13 張　CPU 與裝置的 Interrupt Handshake
+
+- 例子：在 CPU 5 上執行 `taskset -c 5 ./sum`，要求讀取 notes.txt 的 4096 bytes 後不等待，繼續計算 1 加到 300000000（2026-12-14，Debian 13）。
+- 傳遞：read 4096 bytes → interrupt n → interrupt n accepted → state saved, interrupt n → address of the disk handler → read complete, return → next instruction: cmp，terminal 顯示磁碟 interrupt 由 297782 增加為 297783，加總正確。
+- 檢查與失敗：CPU 檢查 interrupt 是否被遮蔽，被遮蔽就保留到解除後再處理，寫在該步的說明文字。
+- 和舊頁的差異：補上遮蔽的檢查、讀取磁碟的起因與通知 interrupt controller 處理結束。舊頁把 CPU 接受 interrupt 排在保存狀態之後，改為先接受再保存。
+
+### 第 16 張　DMA 的六個步驟
+
+- 沒有採用 terminal：一般使用者無法觀察 driver 對 DMA 的設定、位址與計數的變化，而且這台主機的磁碟是虛擬裝置，由裝置自己存取記憶體，沒有課本所畫的獨立 DMA controller。因此用分步圖，可量測的部分（一次讀取只有一次 interrupt）放在講稿。
+- 變化：address 由 X 到 X + 1 到 X + 4096，C 由 4096 到 4095 到 0，buffer X 由空的到 1 byte 到 4096 bytes。
+- 檢查與失敗：disk controller 確認資料無誤後才發出 DMA request，發生錯誤時的情況寫在講稿。
+- 和舊頁的差異：補上位址與計數的設定、disk controller 自己的 buffer、DMA request 與 DMA acknowledge。Interrupt 的線不再穿過 bus。
+
+### 第 23 張　一個 I/O Request 的生命週期
+
+- 例子：`strace -T -s 8 -e read ./demo`，demo 對 notes.txt 的同一段資料呼叫兩次 read()，執行前先清掉 page cache（2026-12-14，Debian 13，ext4）。
+- 傳遞：fd 3, 4096 bytes → notes.txt, block 0 → read block 38568951 → read block 38568951, demo waits → read 8 sectors from 308551608 → 4096 bytes in memory, interrupt → block 38568951 is ready → return 4096，terminal 顯示第一次 0.000215 秒、第二次 0.000013 秒。
+- 檢查與失敗：fd 與 buffer 位址的檢查是獨立的一步，page cache 的命中與否寫在說明文字，driver 檢查 request 是否發生錯誤。
+- 和舊頁的差異：補上參數檢查、wait queue 與 ready queue、DMA、錯誤檢查。舊頁寫由 device driver 把 process 加入等待，改為由 kernel 處理。Process 先進入 ready queue，輪到它時才執行。

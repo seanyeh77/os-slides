@@ -81,47 +81,23 @@ rows:
 ---
 layout: figure
 chapter: Ch 3 · Kernel I/O Subsystem
-clicks: 6
+clicks: 9
 ---
 
 # 一個 I/O Request 的生命週期
 
-<Dg :w="900" :h="540" :steps="7" label="Life cycle of a read request from process to device and back"
-  gloss="command 命令、interrupt 中斷、data 資料、Interrupt handler 中斷處理程式"
-  :captions="[
-    'Process 對已開啟的檔案發出 read 系統呼叫。',
-    'Kernel I/O subsystem 判斷資料是否已在 buffer 中，若已在就直接回傳，否則把 request 交給 device driver。',
-    'Device driver 處理 request，對 device controller 發出命令，並把 process 加入等待。',
-    'Device controller 操作硬體完成 I/O，完成後發出 interrupt。',
-    'Interrupt handler 收到 interrupt，通知 device driver。',
-    'Device driver 判斷是哪個 request 完成，通知 kernel I/O subsystem。',
-    'Kernel 把資料或回傳碼交給 process，process 從等待中恢復執行。',
-  ]"
-  :boxes="[
-    { x: 60, y: 0, w: 760, h: 60, c: 'plain', t: 'User process', hl: [1, 7] },
-    { x: 60, y: 96, w: 760, h: 60, c: 'svc', t: 'Kernel I/O subsystem', hl: [2, 6, 7] },
-    { x: 60, y: 192, w: 760, h: 60, c: 'svc', t: 'Device driver', hl: [3, 6] },
-    { x: 60, y: 288, w: 760, h: 60, c: 'node', t: 'Device controller', hl: [4] },
-    { x: 60, y: 384, w: 760, h: 60, c: 'node', t: 'Interrupt handler', hl: [5] },
-    { x: 60, y: 480, w: 760, h: 60, c: 'bar', t: 'Device', hl: [4] },
-  ]"
-  :lines="[
-    { p: [[360, 60], [360, 92]], hl: [1] },
-    { p: [[360, 156], [360, 188]], from: 2, hl: [2] },
-    { p: [[360, 252], [360, 284]], from: 3, hl: [3] },
-    { p: [[820, 318], [880, 318], [880, 510], [824, 510]], from: 4, hl: [4] },
-    { p: [[440, 480], [440, 448]], from: 5, hl: [5] },
-    { p: [[60, 414], [20, 414], [20, 222], [56, 222]], from: 6, hl: [6] },
-    { p: [[520, 192], [520, 160]], from: 6, hl: [6] },
-    { p: [[520, 96], [520, 64]], from: 7, hl: [7] },
-  ]"
-  :labels="[
-    { x: 390, y: 84, t: 'read', a: 'start' },
-    { x: 390, y: 276, t: 'command', a: 'start', from: 3 },
-    { x: 460, y: 472, t: 'interrupt', a: 'start', from: 5 },
-    { x: 540, y: 88, t: 'data', a: 'start', from: 7 },
-  ]"
-/>
+<ReadLife :captions="[
+  '先用 dd 清掉 page cache 中的 notes.txt，接下來的 read() 必須讀磁碟。',
+  'demo 對同一段資料呼叫兩次 read()，strace 的 -T 列出每次花費的秒數。先看第一次。',
+  'Kernel 檢查 fd 是否以可讀的方式開啟、buffer 位址是否合法，不符合就回傳錯誤。',
+  '資料若已在 page cache 就直接回傳。這次沒有，由 FCB 查出 physical block。',
+  'demo 移到 wait queue，CPU 改為執行其他 process，這就是 blocking I/O。',
+  'Device driver 把 request 換成命令，交給 disk controller 執行。',
+  'Disk controller 讀取 8 個 sector，以 DMA 寫入記憶體，完成後發出 interrupt。',
+  'Interrupt handler 通知 driver，由 driver 判斷是哪個 request 完成、是否發生錯誤。',
+  'Kernel 把 demo 移到 ready queue，輪到它執行時，再把資料複製到它的 buffer。',
+  '第一次 read() 等待磁碟，花費 0.000215 秒。第二次在 page cache 找到資料，只花費 0.000013 秒。',
+]" />
 
 ---
 layout: reference
