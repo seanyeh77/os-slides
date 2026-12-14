@@ -103,11 +103,46 @@ Note：
 
 ## 第 23 張　從磁碟開機
 
-講稿：四個步驟依序出現，以 Windows 2000 的流程為例。
+動畫：分步圖。上方是 ROM 與記憶體，下方是 boot disk。每一步把磁碟上的一段程式讀入記憶體，由它執行下一步。
+
+講稿：
+
+- 開始：電源打開時，記憶體中沒有可以執行的程式，所以 CPU 從 ROM 的固定位置開始執行 bootstrap，檢查並初始化硬體。
+- 第 1 次點擊：bootstrap 不認識 file system，只會讀第一個 sector，也就是 MBR，其中有 boot code 與 partition table。最後兩個 bytes 是 55 AA 才視為可以開機，否則嘗試下一個裝置，都沒有時顯示錯誤。
+- 第 2 次點擊：boot code 查 partition table，找到標示為 active 的 partition。沒有時顯示錯誤並停止。
+- 第 3 次點擊：讀入這個 partition 的第一個 sector，也就是 boot sector。
+- 第 4 次點擊：boot sector 的程式載入 kernel。Kernel 開始執行後，初始化 driver、掛載 file system，再建立第一個 process。
+
+來源：流程依課本 Windows 開機的例子，這張沒有真實執行的 terminal，原因寫在 OUTLINE。2026-12-14 在 Debian 13 用 `sfdisk` 在一般檔案 disk.img 中建立兩個 partition，並把第二個設為 bootable，`xxd -s 446 -l 66 disk.img` 顯示第一筆以 00 開頭，第二筆以 80 開頭，也就是 active，最後兩個 bytes 是 55 aa。
+
+被問到時：
+
+- 現在的電腦還使用 MBR 嗎：多數改用 UEFI 與 GPT。UEFI firmware 認得 FAT，會依 NVRAM 中的開機項目，直接從 EFI System Partition 讀取 boot loader，不執行 MBR 的 boot code，也不看 active 標示。
+- 這台主機的實際情況（2026-12-14，`efibootmgr`）：BootCurrent 是 0003，對應 debian，路徑是第 1 個 GPT partition 的 `\EFI\debian\shimx64.efi`。`lsblk` 顯示同一個 PARTUUID 的 partition 是 EFI System，掛載在 /boot/efi。`/proc/cmdline` 的 BOOT_IMAGE 是 /vmlinuz-6.12.63+deb13-amd64，PID 1 是 systemd。
+- Linux 使用 MBR 時：GRUB 太大，放不進 446 bytes，MBR 中只有第一段，由它載入其餘部分。GRUB 的第一段不查 active 標示。
+- ROM：現在多為可以更新的 flash，但仍稱為 firmware 或 ROM。
+- Boot block、boot partition：有 boot partition 的磁碟稱為 boot disk 或 system disk，完整的 bootstrap 放在磁碟固定位置的 boot block。
 
 ## 第 24 張　Sector Sparing：以備用 Sector 取代 Bad Block
 
-講稿：四個步驟依序出現。重點是替換由 controller 完成，OS 之後照樣讀 block 87。
+動畫：分步圖。OS、disk controller 與磁碟一直留在畫面上，每一步出現一個要求、判斷或回報。
+
+講稿：
+
+- 開始：OS 要求讀取 block 87，controller 讀出資料與 ECC。
+- 第 1 次點擊：controller 重新計算 ECC 並比對。錯誤不多時可以更正，這稱為 soft error。這裡無法更正，是 hard error。
+- 第 2 次點擊：controller 回報錯誤，OS 沒有拿到資料。
+- 第 3 次點擊：下次開機時，執行特殊指令，要求 controller 以 spare sector 取代 block 87。控制權在 controller，它記住新的位置。
+- 第 4 次點擊：替換只換了位置，原本的資料救不回來，所以要從備份寫回，實際寫入的是 spare sector。
+- 第 5 次點擊：之後 OS 照樣讀取 block 87，由 controller 轉換位置。
+
+來源：流程依課本的 sector sparing 例子，block 編號是課本的例子。這張沒有真實執行，原因寫在 OUTLINE。
+
+被問到時：
+
+- 現在的磁碟：通常不必等到重新開機。磁碟把讀取失敗的 sector 標為 pending，下次寫入時自動改用 spare。SMART 的 Reallocated Sector Count 與 Current Pending Sector 記錄這些數量，讀取時需要 root 權限，這裡沒有實測。
+- 對 disk scheduling 的影響：spare 若在別的 cylinder，OS 依編號安排的順序就不準確。因此磁碟在每個 cylinder 保留一些 spare sector，另外有 spare cylinder，替換時優先使用同一個 cylinder 的。
+- Sector slipping：另一種做法，把 bad block 到 spare 之間的 sector 依序往後移一格，下一張會比較。
 
 ## 第 25 張　處理 Bad Block 的兩種方式
 
