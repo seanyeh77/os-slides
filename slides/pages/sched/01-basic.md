@@ -95,7 +95,7 @@ clicks: 4
 <DgStates :steps="5"
   :captions="[
     'P1 正在 running，其他 process 在 ready 等待。Scheduler 負責 ready 到 running 的選擇，有四個時機會執行。',
-    '時機 1：Running 轉為 waiting，例如 P1 發出 I/O request。CPU 空出來，必須選下一個。',
+    '時機 1：Running 轉為 waiting，例如 P1 要等 I/O。CPU 空出來，必須選下一個。',
     '時機 2：Running 轉為 ready。接手的 P2 用完系統每次分給它的 CPU 時間，timer interrupt 把它換下來。',
     '時機 3：Waiting 轉為 ready，例如 P1 的 I/O 完成。CPU 可能還有人在用，要不要換成 P1 由 scheduler 決定。',
     '時機 4：Process 結束，例如 P2 再次拿到 CPU 並做完。CPU 空出來，必須選下一個。',
