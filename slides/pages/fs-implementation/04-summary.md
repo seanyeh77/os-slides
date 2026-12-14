@@ -5,7 +5,7 @@ chapter: Summary
 
 # 重點整理
 
-<Tile variant="hero" label="Layered file system" value="六層">從 logical file system 到 device，檔名一路轉成磁碟命令</Tile>
+<Tile variant="hero" label="Layered file system" value="六層">從 application programs 到 device，檔名一路轉成磁碟命令</Tile>
 <Tile label="On-disk" value="FCB">每個檔案一個，UFS 稱為 inode</Tile>
 <Tile label="In-memory" value="Open-file table">System-wide 存 FCB 複本，per-process 存 file descriptor</Tile>
 <Tile label="Contiguous" value="起點與長度">存取快，但有 external fragmentation</Tile>

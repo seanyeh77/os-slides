@@ -105,8 +105,8 @@ clicks: 9
     'strace 列出 demo 的 system call 與回傳值。第一個是 open()，demo 停下來等待 OS。',
     '在 directory 中由檔名找到 FCB（ext4 稱為 inode）。找不到檔名時 open() 失敗。',
     '依呼叫者是 owner、group 或 others，比對 FCB 的權限位元。不符合時 open() 失敗，不會回傳 fd。',
-    '權限符合，才在 system-wide open-file table 新增 entry，記錄 FCB 與開啟方式。',
-    'Per-process open-file table 在最小的未使用編號新增 entry，這個編號就是 fd。',
+    '權限符合，才在 system-wide open-file table 新增 entry，記錄 FCB。',
+    'Per-process open-file table 在最小的未使用編號新增 entry，記錄開啟方式，這個編號就是 fd。',
     'open() 回傳 fd 3。demo 接著把檔案權限改成 000，再用 fd 3 呼叫 read()。',
     'read() 由 fd 3 經過兩張 table 找到 FCB，不再檢查檔案權限。',
     '由 FCB 得到 data block 的位置，讀出前 9 bytes。',
@@ -127,7 +127,7 @@ items:
     text: 將對應的 directory structure 讀入記憶體，加入新的檔名與 FCB。
   - label: Step 3
     title: 寫回磁碟
-    text: 檔案關閉後，OS 將 directory structure 寫回磁碟，之後在 directory 中就看得到這個檔案。
+    text: OS 將更新後的 directory structure 寫回磁碟。步驟 2 完成後，檔案尚未關閉時，在 directory 中就已經看得到它。
 ---
 
 # 建立檔案的步驟

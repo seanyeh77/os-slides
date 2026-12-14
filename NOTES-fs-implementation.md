@@ -52,8 +52,8 @@ Note：
 - 第 1 次點擊：demo 依序呼叫 open()、chmod()、read() 與第二次 open()，strace 會列出每個 system call 與回傳值。第一個 open() 還沒有回傳，現在進入 OS 內部。
 - 第 2 次點擊：OS 在 directory 中逐一比對檔名，找到 grades.txt 後得到 inode 3415197，也就是它的 FCB。
 - 第 3 次點擊：FCB 記錄 owner、group 與三組權限位元。呼叫者的 uid 等於 owner，所以只看 owner 的 rw-，要求的是讀取，檢查通過。如果不符合，open() 在這裡回傳錯誤，兩張 table 都不會新增 entry。
-- 第 4 次點擊：檢查通過，才在 system-wide open-file table 新增 entry，記錄這個 FCB 與開啟方式。
-- 第 5 次點擊：0、1、2 已經是 stdin、stdout、stderr，所以新的 entry 放在編號 3，這個編號就是 fd。
+- 第 4 次點擊：檢查通過，才在 system-wide open-file table 新增 entry，記錄這個 FCB。開啟方式是 read，交給下一步。
+- 第 5 次點擊：0、1、2 已經是 stdin、stdout、stderr，所以新的 entry 放在編號 3，這個編號就是 fd。開啟方式 read 記在這裡，因為每個 process 可以用不同方式開啟同一個檔案。
 - 第 6 次點擊：open() 回傳 3。demo 接著把檔案權限改成 000，再呼叫 read()，請聽眾先猜結果。
 - 第 7 次點擊：read() 收到的是 fd，不是檔名，所以不再搜尋 directory，也不再檢查檔案權限，直接由兩張 table 找到 FCB。
 - 第 8 次點擊：FCB 記錄資料在 block 38583120，取出前 9 bytes，也就是 alice 87 和換行字元。
@@ -74,6 +74,7 @@ open("grades.txt", O_RDONLY);
 
 被問到時：
 
+- 開啟方式記在哪裡：投影片依課本的模型，記在 per-process table，和前一份簡報的兩層 open-file table 相同。Linux 把它記在每次 open() 建立的 open file description。
 - 開啟之後再把檔案改成 000，原本的 fd 仍然可以讀，重新 open() 才會得到 Permission denied（2026-12-14 在 Debian 13 實測）。read() 只確認這個 fd 當初是以可讀的方式開啟。
 - EBADF：fd 不存在，或當初只以寫入的方式開啟，read() 會回傳 EBADF。這是檢查 fd，不是檢查檔案權限（2026-12-14 在 Debian 13 實測兩種情況）。
 - Offset：每次開啟都有自己的讀寫位置，剛開啟時是 0，讀完 9 bytes 後變成 9，所以下一次 read() 從 bob 92 開始。Linux 把它放在 system-wide table 的 entry，課本的 per-process table 也可能記錄 file pointer。
@@ -82,7 +83,7 @@ open("grades.txt", O_RDONLY);
 
 ## 第 9 張　建立檔案的步驟
 
-講稿：三個步驟依序出現。Directory 在記憶體中修改，關檔後才寫回磁碟。
+講稿：三個步驟依序出現。Directory 先在記憶體中修改，這時檔案尚未關閉，其他 process 就已經看得到它，之後 OS 再寫回磁碟。寫回磁碟不是由 close() 觸發。
 
 ## 第 10 張　VFS（定義）
 
@@ -116,7 +117,7 @@ open("grades.txt", O_RDONLY);
 
 ## 第 16 張　Contiguous Allocation
 
-講稿：步驟 1 說明 directory 只記起點與長度。步驟 2 與 3 是它的兩個問題：檔案無法變大，以及 external fragmentation。
+講稿：步驟 1 說明 directory 只記起點與長度。步驟 2 與 3 是它的兩個問題：檔案無法變大，以及 external fragmentation：空的 block 共 7 個，最長的連續空間卻只有 4 個，放不下需要 5 個連續 block 的檔案。
 
 ## 第 17 張　Contiguous Allocation 的優缺點
 

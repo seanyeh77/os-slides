@@ -14,9 +14,9 @@ const CALLS = [
   { name: 'read()', layers: 2, input: 'fd 3, 9 bytes', out: ['read(3, "alice 87\\n", 9)                = 9', 'open("grades.txt", O_RDONLY)            = -1 EACCES (Permission denied)', '+++ exited with 0 +++'] },
 ]
 const NAMES = ['demo', 'Directory', 'Permission check', 'System-wide table', 'Per-process table', 'Open-file tables', 'Data block']
-const VALUES = ['', 'inode 3415197', 'inode 3415197, read allowed', 'entry of inode 3415197', 'fd 3', 'inode 3415197, 9 bytes', '"alice 87\\n"']
+const VALUES = ['', 'inode 3415197', 'inode 3415197, read allowed', 'entry of inode 3415197, read', 'fd 3', 'inode 3415197, 9 bytes', '"alice 87\\n"']
 const PHASES = [5, 4, 3, 3, 4, 4]
-const FDS = ['stdin', 'stdout', 'stderr', 'entry of inode 3415197']
+const FDS = ['stdin', 'stdout', 'stderr', 'entry of inode 3415197, read']
 </script>
 
 <template>
@@ -44,18 +44,18 @@ const FDS = ['stdin', 'stdout', 'stderr', 'entry of inode 3415197']
     <div class="ps-work" :class="{ 'ps-off': layer !== 3 }">
       <div v-for="n in 3" :key="n" class="ps-cell" :class="{ 'opr-free': n === 3 }" :style="{ left: 0, top: 4 + n * 96 + 'px', width: '640px' }">{{ n === 3 ? '' : '...' }}</div>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" style="width: 640px; transform: translate(0, 292px)" />
-      <div class="ps-cell opr-text" :class="{ 'ps-off': phase < 2 }" style="left: 0; top: 292px; width: 640px">inode 3415197, read</div>
+      <div class="ps-cell opr-text" :class="{ 'ps-off': phase < 2 }" style="left: 0; top: 292px; width: 640px">inode 3415197</div>
     </div>
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 4 && layer !== 5 }">
       <template v-for="(t, n) in FDS" :key="t">
         <div class="ps-cell opr-row" :style="{ left: 0, top: 104 + n * 80 + 'px', width: '90px' }">{{ n }}</div>
-        <div class="ps-cell opr-row" :class="{ 'opr-free': n === 3 && layer === 4 }" :style="{ left: '90px', top: 104 + n * 80 + 'px', width: '550px' }">{{ n === 3 ? '' : t }}</div>
+        <div class="ps-cell opr-row" :class="{ 'opr-free': n === 3 && layer === 4 }" :style="{ left: '90px', top: 104 + n * 80 + 'px', width: '680px' }">{{ n === 3 ? '' : t }}</div>
       </template>
-      <div class="ps-mark opr-row" :class="{ 'ps-off': phase < 1 }" style="width: 640px; transform: translate(0, 344px)" />
-      <div class="ps-cell opr-row opr-text" :class="{ 'ps-off': layer === 4 && phase < 2 }" style="left: 90px; top: 344px; width: 550px">{{ FDS[3] }}</div>
-      <div class="ps-arrow ps-right" :class="{ 'ps-off': layer !== 5 || phase < 2 }" style="left: 652px; top: 383px; width: 120px" />
-      <div class="ps-cell ps-found" :class="{ 'ps-off': layer !== 5 || phase < 3 }" style="left: 784px; top: 336px; width: 480px">inode 3415197, read</div>
+      <div class="ps-mark opr-row" :class="{ 'ps-off': phase < 1 }" style="width: 770px; transform: translate(0, 344px)" />
+      <div class="ps-cell opr-row opr-text" :class="{ 'ps-off': layer === 4 && phase < 2 }" style="left: 90px; top: 344px; width: 680px">{{ FDS[3] }}</div>
+      <div class="ps-arrow ps-right" :class="{ 'ps-off': layer !== 5 || phase < 2 }" style="left: 782px; top: 383px; width: 100px" />
+      <div class="ps-cell ps-found" :class="{ 'ps-off': layer !== 5 || phase < 3 }" style="left: 894px; top: 336px; width: 370px">inode 3415197</div>
     </div>
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 6 }">
