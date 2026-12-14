@@ -27,37 +27,21 @@ clicks: 1
 ---
 layout: figure
 chapter: Ch 2 · Application-OS Interface
-clicks: 3
-takeaway: 程式呼叫的是 library，library 需要 OS 服務時才 trap 進入 kernel。
+clicks: 7
 ---
 
 # 一次 System Call 的路徑
 
-<Dg :w="1500" :h="560" :steps="4" label="printf calls write through the system call table"
-  gloss="User mode 與 Kernel mode 為兩種執行模式，trap 為切換到 kernel mode，return 為返回 user mode"
+<SysCall
   :captions="[
-    '使用者程式呼叫 C library 的 printf()。',
-    'Library 把 write 的編號放進 register，執行 trap，硬體切到 kernel mode。',
-    'Kernel 依編號查 system call table，執行 write routine。',
-    '執行完成後切回 user mode，回到 library 與程式的下一個指令。',
-  ]"
-  :boxes="[
-    { x: 0, y: 0, w: 1500, h: 220, c: 'outer', t: 'User mode', at: 'top' },
-    { x: 40, y: 80, w: 400, h: 100, c: 'svc', t: 'printf()', hl: [1] },
-    { x: 560, y: 80, w: 400, h: 100, c: 'svc', t: 'C library', hl: [2] },
-    { x: 0, y: 320, w: 1500, h: 240, c: 'outer', t: 'Kernel mode', at: 'top', from: 2 },
-    { x: 560, y: 410, w: 400, h: 100, c: 'node', t: 'System call table', from: 2, hl: [3] },
-    { x: 1060, y: 410, w: 400, h: 100, c: 'bar', t: 'write routine', from: 3, hl: [3] },
-  ]"
-  :lines="[
-    { p: [[440, 130], [556, 130]], hl: [1] },
-    { p: [[760, 180], [760, 406]], from: 2, hl: [2] },
-    { p: [[960, 460], [1056, 460]], from: 3, hl: [3] },
-    { p: [[1260, 410], [1260, 130], [964, 130]], from: 4, hl: [4] },
-  ]"
-  :labels="[
-    { x: 776, y: 280, t: 'trap', a: 'start', from: 2, size: 22 },
-    { x: 1276, y: 280, t: 'return', a: 'start', from: 4, size: 22 },
+    'hello 先呼叫 printf()，再呼叫兩個會失敗的 system call。',
+    'strace 把 write 等 system call 記錄到 log，hello 結束後由 cat 顯示。第一個是 printf()。',
+    'C library 把 write 的編號 1 與參數放進 register，再執行 trap 指令，硬體切換到 kernel mode。',
+    'Kernel 以編號 1 查 system call table，找到 write routine。編號不在 table 中時，直接回傳錯誤。',
+    'write routine 先檢查參數：fd 必須已開啟而且可以寫入，buffer 必須在 hello 的記憶體中。',
+    '檢查通過，才把 buffer 的 6 bytes 寫到 fd 1，也就是 terminal。',
+    '回傳值放進 register，硬體切換回 user mode，從 trap 的下一個指令繼續執行。',
+    'printf() 得到 6，代表寫出 6 bytes。fd 9 沒有開啟，參數檢查失敗，回傳 EBADF。編號 999（0x3e7）不在 system call table 中，回傳 ENOSYS。',
   ]"
 />
 
@@ -108,7 +92,7 @@ clicks: 3
   :head="['API', 'System call']"
   :rows="[
     ['<code>abs()</code>', '0 個，純計算'],
-    ['<code>printf()</code>', '1 個，呼叫 <code>write()</code>'],
+    ['<code>printf()</code>', '不一定，內容先放進 buffer，需要輸出時才呼叫 <code>write()</code>'],
     ['<code>malloc()</code>', '不一定，需要調整 heap 大小時才呼叫 <code>brk()</code> 或 <code>mmap()</code>'],
   ]"
 />

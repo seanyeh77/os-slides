@@ -42,7 +42,40 @@
 
 ## 第 10 張　一次 System Call 的路徑
 
-講稿：步驟 1，使用者程式呼叫 C library 的 printf()。步驟 2，Library 把 write 的編號放進 register，執行 trap，硬體切到 kernel mode。步驟 3，Kernel 依編號查 system call table，執行 write routine。步驟 4，執行完成後切回 user mode，回到 library 與程式的下一個指令。結論：程式呼叫的是 library，library 需要 OS 服務時才 trap 進入 kernel。
+動畫：terminal 輸入指令後停住，畫面換成 C library 與 kernel 內部。每次點擊進入下一個結構，上方是收到的資料，下方是結果，結果再成為下一步收到的資料。右側的 mode bit 在 trap 時由 1 變成 0，返回時再變回 1。
+
+講稿：
+
+- 開始：hello.c 有三個呼叫，第一個是 printf()，後面兩個故意失敗，請聽眾先猜失敗的原因。
+- 第 1 次點擊：strace 記錄 system call 與回傳值，-o 把記錄寫進 log，才不會和 Hello 混在一起。
+- 第 2 次點擊：C library 整理好輸出的內容，把 system call 編號、fd、buffer 位址與長度放進 register，然後執行 trap 指令，x86-64 的名稱是 syscall。Mode bit 由 1 變成 0。
+- 第 3 次點擊：Kernel 先確認編號在 table 的範圍內，再以編號為 index 找到 write routine。
+- 第 4 次點擊：參數來自 user program，不能直接相信。Kernel 檢查 fd 已開啟而且可以寫入，也檢查 buffer 位址，否則程式可以要求 kernel 讀取不屬於它的記憶體。
+- 第 5 次點擊：檢查通過後才執行輸出，6 bytes 寫到 terminal，回傳值是 6。
+- 第 6 次點擊：回傳值放進 register，mode bit 變回 1，從 trap 的下一個指令繼續，printf() 再返回 hello。
+- 第 7 次點擊：第一行是 hello 的輸出，後面是 strace 的記錄。失敗的呼叫同樣會進入 kernel 再返回，差別是回傳值為 -1 與錯誤碼。
+
+數字來源：2026-12-14，Debian 13（Linux 6.12.63），uid 1000、strace 6.13 上實際執行的輸出。Table 的編號 0 到 3 是 x86-64 Linux 的 read、write、open、close，0x3e7 是 999 的十六進位。strace 加上 -e write 時，也會列出它不認得的編號。-a 32 調整等號的位置，-qq 省略程式結束的訊息。
+
+hello.c 以 `gcc -static -w -o hello hello.c` 編譯：
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/syscall.h>
+int main() {
+    printf("Hello\n");
+    write(9, "Hello\n", 6);
+    syscall(999, 0, 0, 0, 0, 0, 0);
+}
+```
+
+被問到時：
+
+- Buffer 位址不合法時會怎樣？實際執行 `write(1, (char *)1, 6)` 回傳 -1 EFAULT，程式不會被終止，因為檢查由 kernel 完成。
+- printf() 一定會呼叫 write() 嗎？不一定。內容先放進 buffer，輸出到 terminal 時遇到換行才寫出。實際測試三次 printf() 依序印出 a、b、c 加換行，只有一次 write()。
+- 錯誤碼如何交給程式？Linux kernel 回傳負的錯誤碼，C library 把它存進 errno，再回傳 -1。
+- 課本與 Linux 的差異？課本由 system call interface 依編號呼叫對應的 routine，Linux 相同。參數檢查在 Linux 中是 write routine 的一部分，投影片分成兩步。
 
 ## 第 11 張　System Call 的五類
 
