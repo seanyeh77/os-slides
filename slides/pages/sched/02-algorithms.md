@@ -116,9 +116,9 @@ takeaway: 平均 waiting time = (6 + 0 + 3) / 3 = 3 ms
   :show="[0, 1, 2, 3]"
   :captions="[
     '同樣三個 process，只把 P1 換到最後到達。',
-    'P2 先執行，waiting time 0 ms。',
-    'P3 接著執行，waiting time 3 ms。',
-    'P1 最後執行，waiting time 6 ms。',
+    'P2 先執行 (0 到 3 ms)，waiting time 0 ms。',
+    'P3 接著執行 (3 到 6 ms)，waiting time 3 ms。',
+    'P1 最後執行 (6 到 30 ms)，waiting time 6 ms。',
   ]"
 />
 
@@ -367,7 +367,7 @@ clicks: 4
 
 ::note::
 
-<Note :notes="['四個 process 都在 0 ms 到達，卡片上的數字是剩餘的 burst (ms)。', '第一輪每人最多 20 ms，P2 只需 17 ms，提早結束。', '第二輪 P1、P3 再各用 20 ms，P4 剩 4 ms 用完結束。', 'P1 剩 13 ms，在 134 ms 結束。', 'P3 再跑一個 quantum 到 154 ms，再用剩下的 8 ms，162 ms 全部完成。Waiting time：P1 81、P2 20、P3 94、P4 97 ms，平均 73 ms。']" />
+<Note :notes="['四個 process 都在 0 ms 到達，依 FIFO 順序排在 ready queue，卡片上的數字是剩餘的 burst (ms)。', '第一輪由 ready queue 最前面的 process 依序執行，每人最多 20 ms，沒做完就回到尾端；P2 只需 17 ms，提早結束。', '第二輪 P1、P3 再各用 20 ms，P4 剩 4 ms 用完結束。', 'P1 剩 13 ms，在 134 ms 結束。', 'P3 再跑一個 quantum 到 154 ms，再用剩下的 8 ms，162 ms 全部完成。Waiting time：P1 81、P2 20、P3 94、P4 97 ms，平均 73 ms。']" />
 
 ---
 layout: compare
