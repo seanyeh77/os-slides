@@ -16,6 +16,7 @@
 # Exit 1 if any deck has problems. The comparison needs no browser, takes under a second and covers every deck unless decks
 # are named; when it fails, nothing is built.
 # Each deck needs ../OUTLINE-<deck>.md, its per-slide animation analysis; the checker compares it with the build.
+# The decks with MotionCanvas embed public/motion/ (gitignored): scripts/check-motion.sh builds and checks it; run it first.
 set -u
 cd "$(dirname "$0")/.."
 OUT=${OUT:-${XDG_CACHE_HOME:-$HOME/.cache}/slides-check}
@@ -57,6 +58,7 @@ if [ $# -eq 0 ]; then
   [ ${#left[@]} -eq 0 ] || echo "Left out: ${left[*]}. Everything: scripts/check-all.sh --all"
   [ -n "$with_sample" ] || [ ${#decks[@]} -gt 0 ] || exit 0
 fi
+[ -d public/motion ] || echo "warning: public/motion/ is missing, so the MotionCanvas slides have no animation: run scripts/check-motion.sh first"
 PORT=${PORT:-4290}; JOBS=${JOBS:-4}; bad=0; PY=${PY:-uv run --no-project --with playwright python}
 [[ $JOBS =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be a number from 1"; exit 2; }
 RUN=$(mktemp -d); SAMPLE=
