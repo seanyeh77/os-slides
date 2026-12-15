@@ -68,3 +68,8 @@
 | 58 | Log-Based Recovery | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 1 | 只有一步 | focus |  |  |  |
 | 59 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  |  | 0 |  | bento |  |  |  |
 | 60 | Process Synchronization | static: 結尾頁，只有本份重點與下一份簡報 |  |  | 0 |  | end |  |  |  |
+
+## 過程頁
+
+- 第 6 張：Counter 初始為 5 的一種 Interleaving（Motion Canvas 動畫，表格規則抓不到）
+- 第 39 張：S.value 初始為 1，FIFO Queue（Motion Canvas 動畫，表格規則抓不到）

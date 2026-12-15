@@ -271,7 +271,7 @@ clicks: 5
 
 ::note::
 
-<Note :notes="['wait：value 減 1，小於 0 就 block。signal：value 加 1，小於等於 0 就叫醒一個。', 'P0 wait：value 為 0，進入 CS。', 'P1 wait：value 為 -1，P1 進入 S.L 並 block。', 'P2 wait：value 為 -2，絕對值 2 是等待中的 process 數。', 'P0 signal：value 為 -1，叫醒 S.L 的第一個 P1。', 'P1 signal：value 為 0，叫醒 P2。']" />
+<Note :notes="['wait：value 減 1，小於 0 就 block。signal：value 加 1，小於等於 0 就叫醒一個。', 'P0 wait：value 為 0，進入 CS。', 'P1 wait：value 為 -1，P1 進入 S.L 並 block。', 'P2 wait：value 為 -2，P2 排在 P1 後面，絕對值 2 是等待中的 process 數。', 'P0 signal：value 為 -1，叫醒 S.L 的第一個 P1。', 'P1 signal：value 為 0，叫醒 P2，S.L 已空。']" />
 ---
 layout: focus
 chapter: Ch 3 · Synchronization Tools
