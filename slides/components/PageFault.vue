@@ -1,5 +1,6 @@
 <script setup>
 import ProcessStage from './ProcessStage.vue'
+import StageText from './StageText.vue'
 
 // Three loads from a file that is mapped but not in memory:
 //   ./load data.txt 0x10002010 0x10002010 0x10005010   prints the byte and the page faults of each load
@@ -24,17 +25,15 @@ const at = (n) => TOP + n * ROW + 'px'
 </script>
 
 <template>
-  <ProcessStage v-slot="{ layer, phase }" class="pgf" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
+  <ProcessStage v-slot="{ layer, phase, jump }" class="pgf" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': layer !== 1 && layer !== 5 }">
       <div v-for="(h, n) in ['page', 'frame', 'valid']" :key="h" class="ps-note pgf-mid" :style="{ left: n * 300 + 'px', top: '106px', width: '300px' }">{{ h }}</div>
       <template v-for="(p, n) in PAGES" :key="p">
         <div class="ps-cell pgf-row" :style="{ left: 0, top: at(n), width: '300px' }">{{ p }}</div>
-        <div class="ps-cell pgf-row" :style="{ left: '300px', top: at(n), width: '300px' }" />
-        <div class="ps-cell pgf-row" :style="{ left: '600px', top: at(n), width: '300px' }">{{ n === 2 ? '' : 0 }}</div>
+        <!-- Entry of page 2: layer 5 writes frame f and valid bit 1 into it. -->
+        <div class="ps-cell pgf-row" :style="{ left: '300px', top: at(n), width: '300px' }"><StageText :on="layer === 1 || layer === 5" :jump="jump" :text="n === 2 && layer === 5 && phase >= 2 ? 'f' : ''" /></div>
+        <div class="ps-cell pgf-row" :style="{ left: '600px', top: at(n), width: '300px' }"><StageText :on="layer === 1 || layer === 5" :jump="jump" :text="n === 2 && layer === 5 && phase >= 3 ? '1' : '0'" /></div>
       </template>
-      <div class="ps-cell pgf-row pgf-text" :class="{ 'ps-off': layer !== 5 || phase < 2 }" :style="{ left: '300px', top: at(2), width: '300px' }">f</div>
-      <div class="ps-cell pgf-row pgf-text" :class="{ 'ps-off': layer === 5 && phase >= 3 }" :style="{ left: '600px', top: at(2), width: '300px' }">0</div>
-      <div class="ps-cell pgf-row pgf-text" :class="{ 'ps-off': layer !== 5 || phase < 3 }" :style="{ left: '600px', top: at(2), width: '300px' }">1</div>
       <div class="ps-mark pgf-row" :class="{ 'ps-off': phase < 1 }" :style="{ width: '300px', transform: `translate(${(layer === 5 ? [0, 0, 300, 600, 600] : [0, 0, 600, 600])[phase] ?? 600}px, ${at(2)})` }" />
     </div>
 
@@ -60,8 +59,7 @@ const at = (n) => TOP + n * ROW + 'px'
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" style="width: 260px; transform: translate(700px, 110px)" />
       <div class="ps-arrow ps-down" :class="{ 'ps-off': phase < 2 }" style="left: 828px; top: 212px; height: 78px" />
       <div class="ps-note" style="top: 324px">memory</div>
-      <div class="ps-cell" :class="phase < 3 ? 'pgf-free' : 'pgf-data'" style="left: 700px; top: 300px; width: 260px" />
-      <div class="ps-cell pgf-text" :class="{ 'ps-off': phase < 3 }" style="left: 700px; top: 300px; width: 260px">page 2</div>
+      <div class="ps-cell" :class="phase < 3 ? 'pgf-free' : 'pgf-data'" style="left: 700px; top: 300px; width: 260px"><StageText :on="layer === 4" :jump="jump" :text="phase < 3 ? '' : 'page 2'" /></div>
       <div class="ps-note" style="left: 984px; top: 324px">frame f</div>
     </div>
 
@@ -82,7 +80,6 @@ const at = (n) => TOP + n * ROW + 'px'
 <style>
 .pgf .ps .pgf-mid { text-align: center; }
 .pgf .ps .pgf-row { height: 72px; }
-.pgf .ps .pgf-text { background: none; border-color: transparent; }
 .pgf .ps .pgf-data { background: #6eea9e; }
 .pgf .ps .pgf-free { background: var(--bg); }
 </style>

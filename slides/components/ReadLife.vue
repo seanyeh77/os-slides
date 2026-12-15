@@ -1,5 +1,6 @@
 <script setup>
 import ProcessStage from './ProcessStage.vue'
+import StageText from './StageText.vue'
 
 // One blocking read() followed from the process to the disk and back.
 // Terminal output: real run on 2026-12-14, Debian 13 (Linux 6.12.63), ext4 with 4 KB blocks, strace 6.13.
@@ -22,10 +23,12 @@ const SECTORS = Array.from({ length: 8 }, (_, n) => 308551608 + n)
 // Row of QUEUES that holds demo, and whether another process is on the CPU.
 const demoAt = (layer, phase) => (layer === 3 ? (phase < 1 ? 0 : 2) : phase < 1 ? 2 : phase < 2 ? 1 : 0)
 const otherOn = (layer, phase) => (layer === 3 ? phase >= 2 : phase < 2)
+// Text of row n: demo, the other process on the CPU, or nothing.
+const queued = (layer, phase, n) => (demoAt(layer, phase) === n ? 'demo' : n === 0 && otherOn(layer, phase) ? 'other process' : '')
 </script>
 
 <template>
-  <ProcessStage v-slot="{ layer, phase }" class="rdl" :captions="captions" :history="HISTORY" :cmd="CMD" :output="OUTPUT" :names="NAMES" :values="VALUES" :phases="PHASES">
+  <ProcessStage v-slot="{ layer, phase, jump }" class="rdl" :captions="captions" :history="HISTORY" :cmd="CMD" :output="OUTPUT" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': layer !== 1 }">
       <template v-for="(t, n) in FDS" :key="t">
         <div class="ps-cell rdl-row" :style="{ left: 0, top: 104 + n * 80 + 'px', width: '90px' }">{{ n }}</div>
@@ -40,8 +43,7 @@ const otherOn = (layer, phase) => (layer === 3 ? phase >= 2 : phase < 2)
     <div class="ps-work" :class="{ 'ps-off': layer !== 2 }">
       <div class="ps-note" style="top: 134px">page cache</div>
       <div class="ps-cell" style="left: 260px; top: 110px; width: 480px">notes.txt, block 0</div>
-      <div class="ps-cell rdl-free" style="left: 740px; top: 110px; width: 400px" />
-      <div class="ps-cell rdl-text" :class="{ 'ps-off': phase < 2 }" style="left: 740px; top: 110px; width: 400px">empty</div>
+      <div class="ps-cell rdl-free" style="left: 740px; top: 110px; width: 400px"><StageText :on="layer === 2" :jump="jump" :text="phase < 2 ? '' : 'empty'" /></div>
       <div class="ps-note" style="top: 324px">FCB</div>
       <div class="ps-cell" style="left: 260px; top: 300px; width: 480px">block 0</div>
       <div class="ps-cell" style="left: 740px; top: 300px; width: 400px">38568951</div>
@@ -51,10 +53,8 @@ const otherOn = (layer, phase) => (layer === 3 ? phase >= 2 : phase < 2)
     <div class="ps-work" :class="{ 'ps-off': layer !== 3 && layer !== 7 }">
       <template v-for="(q, n) in QUEUES" :key="q">
         <div class="ps-note" :style="{ top: 128 + n * 112 + 'px' }">{{ q }}</div>
-        <div class="ps-cell rdl-free" :style="{ left: '260px', top: 104 + n * 112 + 'px', width: '440px' }" />
-        <div class="ps-cell rdl-text" :class="{ 'ps-off': demoAt(layer, phase) !== n }" :style="{ left: '260px', top: 104 + n * 112 + 'px', width: '440px' }">demo</div>
+        <div class="ps-cell rdl-free" :style="{ left: '260px', top: 104 + n * 112 + 'px', width: '440px' }"><StageText :on="layer === 3 || layer === 7" :jump="jump" :text="queued(layer, phase, n)" /></div>
       </template>
-      <div class="ps-cell rdl-text" :class="{ 'ps-off': !otherOn(layer, phase) }" style="left: 260px; top: 104px; width: 440px">other process</div>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '440px', transform: `translate(260px, ${104 + (layer === 3 ? 2 : phase < 2 ? 1 : 0) * 112}px)` }" />
       <div class="ps-arrow ps-right" :class="{ 'ps-off': layer !== 7 || phase < 3 }" style="left: 712px; top: 151px; width: 108px" />
       <div class="ps-cell rdl-data" :class="{ 'ps-off': layer !== 7 || phase < 4 }" style="left: 832px; top: 104px; width: 420px">buf: 4096 bytes</div>
@@ -65,8 +65,7 @@ const otherOn = (layer, phase) => (layer === 3 ? phase >= 2 : phase < 2)
       <div class="ps-cell" style="left: 190px; top: 110px; width: 1050px">block 38568951</div>
       <div class="ps-note" style="top: 324px">command</div>
       <template v-for="(c, n) in COMMAND" :key="c">
-        <div class="ps-cell rdl-free" :style="{ left: [190, 360, 870][n] + 'px', top: '300px', width: [170, 510, 370][n] + 'px' }" />
-        <div class="ps-cell rdl-text" :class="{ 'ps-off': phase < n + 1 }" :style="{ left: [190, 360, 870][n] + 'px', top: '300px', width: [170, 510, 370][n] + 'px' }">{{ c }}</div>
+        <div class="ps-cell rdl-free" :style="{ left: [190, 360, 870][n] + 'px', top: '300px', width: [170, 510, 370][n] + 'px' }"><StageText :on="layer === 4" :jump="jump" :text="phase < n + 1 ? '' : c" /></div>
       </template>
     </div>
 
@@ -79,9 +78,7 @@ const otherOn = (layer, phase) => (layer === 3 ? phase >= 2 : phase < 2)
     <div class="ps-work" :class="{ 'ps-off': layer !== 6 }">
       <div class="ps-note" style="top: 134px">request</div>
       <div class="ps-cell" style="left: 190px; top: 110px; width: 520px">read 38568951</div>
-      <div class="ps-cell" style="left: 710px; top: 110px; width: 340px" />
-      <div class="ps-cell rdl-text" :class="{ 'ps-off': phase >= 2 }" style="left: 710px; top: 110px; width: 340px">waiting</div>
-      <div class="ps-cell rdl-text" :class="{ 'ps-off': phase < 2 }" style="left: 710px; top: 110px; width: 340px">complete</div>
+      <div class="ps-cell" style="left: 710px; top: 110px; width: 340px"><StageText :on="layer === 6" :jump="jump" :text="phase < 2 ? 'waiting' : 'complete'" /></div>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" style="width: 860px; transform: translate(190px, 110px)" />
       <div class="ps-note ps-ink" :class="{ 'ps-off': phase < 3 }" style="left: 190px; top: 324px">no error</div>
     </div>
@@ -92,7 +89,6 @@ const otherOn = (layer, phase) => (layer === 3 ? phase >= 2 : phase < 2)
 .rdl .ps-index { line-height: 70px; } /* eight names */
 .rdl .ps .rdl-row { height: 80px; }
 .rdl .ps .rdl-free { background: var(--bg); }
-.rdl .ps .rdl-text { background: none; border-color: transparent; }
 .rdl .ps .rdl-data, .rdl .ps .rdl-read { background: #6eea9e; }
 .rdl .ps .rdl-sector { font-size: 24px; }
 .rdl .ps:not(.ps-quick) .rdl-sector { transition-delay: var(--wait); } /* one after another */
