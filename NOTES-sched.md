@@ -40,9 +40,9 @@
 講稿：
 
 - 步驟 1：Process 先使用 CPU 計算一段時間。
-- 步驟 2：接著發出 I/O request，在 I/O 完成之前不需要 CPU，CPU 交給另一個 process，沒有就閒置。
+- 步驟 2：發出 I/O request 後，I/O 完成前不需要 CPU；CPU 改給另一個 process，若沒有則閒置。
 - 步驟 3：I/O 完成後又回到 CPU 繼續計算。
-- 步驟 4：重複這個循環，直到 process 結束。
+- 步驟 4：重複這個循環直到 process 結束。實測的 burst 長度呈指數分布，短的多、長的少。
 - 結論：Process 的執行是 CPU burst 與 I/O burst 交替的循環。
 - 補充：實際量測 CPU burst 的長度，畫成直方圖是大量短 burst、少數長 burst 的分布 (課本 Figure 6.2)。
 
@@ -187,11 +187,11 @@ NOTE 欄：
 
 講稿：
 
-- 步驟 1：同樣三個 process，只把 P1 換到最後到達。
+- 步驟 1：同樣三個 process，只把 P1 換到最後到達：FCFS 的平均 waiting time 依賴到達順序。
 - 步驟 2：P2 先執行 (0 到 3 ms)，waiting time 0 ms。
 - 步驟 3：P3 接著執行 (3 到 6 ms)，waiting time 3 ms。
-- 步驟 4：P1 最後執行 (6 到 30 ms)，waiting time 6 ms。
-- 結論：平均 waiting time = (6 + 0 + 3) / 3 = 3 ms
+- 步驟 4：P1 最後執行 (6 到 30 ms)，waiting time 6 ms。短的先做，平均就降低，這是 SJF 的出發點。
+- 結論：平均 waiting time = (6 + 0 + 3) / 3 = 3 ms，比 P1 先到時的 17 ms 大幅降低。
 - 補充：與上一張的 17 ms 比較，burst 完全相同，只改變到達順序，平均 waiting time 就降到 3 ms，所以 FCFS 的平均 waiting time 依賴到達順序，通常不是最小。短的先執行平均 waiting time 較小，這就是接下來 SJF 的想法。
 
 ## 第 23 張：Convoy effect：短的 process 排在長的後面
@@ -239,11 +239,11 @@ NOTE 欄：
 
 - 步驟 1：有新 process 到達或目前的 process 結束時，比較剩餘時間，選最短的執行。
 - 步驟 2：t = 0 只有 P1 到達，P1 開始執行。
-- 步驟 3：t = 2 P2 到達，P2 的 4 比 P1 剩下的 5 短，P2 搶走 CPU。
+- 步驟 3：t = 2 P2 到達，P2 的 4 比 P1 剩下的 5 短，P2 搶走 CPU，多一次 context switch。
 - 步驟 4：t = 4 P3 到達，P3 的 1 最短，P3 搶走 CPU。
 - 步驟 5：t = 5 P3 完成，P4 同時到達，P2 剩下的 2 最短。
 - 步驟 6：t = 7 P2 完成，P4 的 4 比 P1 的 5 短。
-- 步驟 7：t = 11 P4 完成，只剩 P1，執行剩下的 5 ms。
+- 步驟 7：t = 11 P4 完成，只剩 P1，執行剩下的 5 ms。若短 process 不斷到達，P1 可能 starvation。
 - 補充：每次搶走 CPU 都要多一次 context switch；短的 process 若一直到達，長的 process 可能一直拿不到 CPU (starvation)。
 
 ## 第 29 張：Preemptive SJF 的 Waiting Time
@@ -432,9 +432,9 @@ NOTE 欄：
 - 步驟 1：0 ms 三個 task 同時釋放：依 priority 執行 T1、T2，剩下的時間給 T3。
 - 步驟 2：4 ms 與 5 ms T1、T2 再次釋放，立刻搶走 CPU，T3 只能用空檔。
 - 步驟 3：8 ms T1 釋放並執行。9 ms 時 T2 的上一個 job 已做完、下一個要到 10 ms 才釋放，只剩 T3 可執行。
-- 步驟 4：10 ms T2 執行，12 ms T1 執行，13 到 15 ms T3 做完最後 2 ms。
-- 步驟 5：15 ms 之後只剩 T1、T2 的新 job，18 到 20 ms CPU 閒置。
-- 結論：T3 在 15 ms 做完 5 ms，趕上 deadline 20 ms。
+- 步驟 4：10 ms T2 執行，12 ms T1 執行，13 到 15 ms T3 做完最後 2 ms，趕上 deadline 20 ms。
+- 步驟 5：15 ms 後只剩 T1、T2 的新 job，18 到 20 ms 閒置；RM 是固定 priority 中最佳的演算法。
+- 結論：使用率合計 90 %，高於 3 個 task 的上界 78 %，不保證可排程，這組仍全部趕上。
 - 補充：CPU 使用率 = 1/4 + 2/5 + 5/20 = 0.9 (90 %)。三個 task 的上界 3(2^(1/3) − 1) ≈ 78 %，90 % 超過上界，因此上界無法保證，要像這張一樣畫出 20 ms 內的排程確認；這組剛好每個 job 都趕上 deadline。
 - 補充：RM 在 fixed-priority 演算法中是最佳的：RM 排不出來的 task set，其他 fixed-priority 演算法也排不出來。
 
@@ -451,11 +451,11 @@ NOTE 欄：
 
 講稿：
 
-- 步驟 1：T1 deadline 2 較早先執行，T2 接著執行到 T1 下一次釋放。
+- 步驟 1：job 釋放時宣告 deadline。T1 的 2 較早，先執行；T2 執行到 T1 下次釋放。
 - 步驟 2：4 ms T1 的 deadline 是 6，T2 的 deadline 是 5，T2 先做完，T1 延後到 4.1 ms。
 - 步驟 3：5 ms T2 的第二個 job 釋放，deadline 10，T1 的 deadline 較早時仍先執行。
-- 步驟 4：9.1 ms T2 做完第二個 job 的 2.3 ms，之後 CPU 閒置。
-- 結論：T2 的片段依序為 1.1、1.2、1.0、1.1、0.2 ms。
+- 步驟 4：9.1 ms T2 做完第二個 job，CPU 閒置。使用率 91 %，理論上限 100 %，實務上有 overhead。
+- 結論：T2 的片段依序為 1.1、1.2、1.0、1.1、0.2 ms。EDF 只看 deadline：task 不必週期性，burst 也不需固定。
 - 補充：Process 變成可執行時要告知系統它的 deadline，scheduler 才能比較；EDF 不需要 process 是週期性的，每次的 CPU burst 也不需固定。
 - 補充：CPU 使用率 = 0.9/2 + 2.3/5 = 0.91 (91 %)。理論上使用率到 100 % 的 task set EDF 都排得出來，實務上 context switch 與 interrupt 的 overhead 讓 100 % 做不到。
 

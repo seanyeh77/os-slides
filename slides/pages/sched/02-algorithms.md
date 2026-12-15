@@ -105,7 +105,7 @@ takeaway: 平均 waiting time = (0 + 24 + 27) / 3 = 17 ms
 layout: figure
 chapter: Ch 2 · Scheduling Algorithms
 clicks: 3
-takeaway: 平均 waiting time = (6 + 0 + 3) / 3 = 3 ms
+takeaway: 平均 waiting time = (6 + 0 + 3) / 3 = 3 ms，比 P1 先到時的 17 ms 大幅降低。
 ---
 
 # FCFS：到達順序 P2、P3、P1
@@ -115,10 +115,10 @@ takeaway: 平均 waiting time = (6 + 0 + 3) / 3 = 3 ms
   :segs="[['P2', 0, 3], ['P3', 3, 6], ['P1', 6, 30]]"
   :show="[0, 1, 2, 3]"
   :captions="[
-    '同樣三個 process，只把 P1 換到最後到達。',
+    '同樣三個 process，只把 P1 換到最後到達：FCFS 的平均 waiting time 依賴到達順序。',
     'P2 先執行 (0 到 3 ms)，waiting time 0 ms。',
     'P3 接著執行 (3 到 6 ms)，waiting time 3 ms。',
-    'P1 最後執行 (6 到 30 ms)，waiting time 6 ms。',
+    'P1 最後執行 (6 到 30 ms)，waiting time 6 ms。短的先做，平均就降低，這是 SJF 的出發點。',
   ]"
 />
 
@@ -230,11 +230,11 @@ clicks: 6
   :captions="[
     '有新 process 到達或目前的 process 結束時，比較剩餘時間，選最短的執行。',
     't = 0 只有 P1 到達，P1 開始執行。',
-    't = 2 P2 到達，P2 的 4 比 P1 剩下的 5 短，P2 搶走 CPU。',
+    't = 2 P2 到達，P2 的 4 比 P1 剩下的 5 短，P2 搶走 CPU，多一次 context switch。',
     't = 4 P3 到達，P3 的 1 最短，P3 搶走 CPU。',
     't = 5 P3 完成，P4 同時到達，P2 剩下的 2 最短。',
     't = 7 P2 完成，P4 的 4 比 P1 的 5 短。',
-    't = 11 P4 完成，只剩 P1，執行剩下的 5 ms。',
+    't = 11 P4 完成，只剩 P1，執行剩下的 5 ms。若短 process 不斷到達，P1 可能 starvation。',
   ]"
 />
 

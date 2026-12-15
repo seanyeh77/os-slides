@@ -135,7 +135,7 @@ T1 = (4, 1)、T2 = (5, 2)、T3 = (20, 5)，格式為 (period, execution)：perio
 layout: figure
 chapter: Ch 3 · Special Scheduling Issues
 clicks: 4
-takeaway: T3 在 15 ms 做完 5 ms，趕上 deadline 20 ms。
+takeaway: 使用率合計 90 %，高於 3 個 task 的上界 78 %，不保證可排程，這組仍全部趕上。
 ---
 
 # Rate-Monotonic 的排程
@@ -150,8 +150,8 @@ takeaway: T3 在 15 ms 做完 5 ms，趕上 deadline 20 ms。
     '0 ms 三個 task 同時釋放：依 priority 執行 T1、T2，剩下的時間給 T3。',
     '4 ms 與 5 ms T1、T2 再次釋放，立刻搶走 CPU，T3 只能用空檔。',
     '8 ms T1 釋放並執行。9 ms 時 T2 的上一個 job 已做完、下一個要到 10 ms 才釋放，只剩 T3 可執行。',
-    '10 ms T2 執行，12 ms T1 執行，13 到 15 ms T3 做完最後 2 ms。',
-    '15 ms 之後只剩 T1、T2 的新 job，18 到 20 ms CPU 閒置。',
+    '10 ms T2 執行，12 ms T1 執行，13 到 15 ms T3 做完最後 2 ms，趕上 deadline 20 ms。',
+    '15 ms 後只剩 T1、T2 的新 job，18 到 20 ms 閒置；RM 是固定 priority 中最佳的演算法。',
   ]"
 />
 
@@ -173,7 +173,7 @@ T1 = (2, 0.9)、T2 = (5, 2.3)，格式為 (period, execution)：period 是每隔
 layout: figure
 chapter: Ch 3 · Special Scheduling Issues
 clicks: 3
-takeaway: T2 的片段依序為 1.1、1.2、1.0、1.1、0.2 ms。
+takeaway: T2 的片段依序為 1.1、1.2、1.0、1.1、0.2 ms。EDF 只看 deadline：task 不必週期性，burst 也不需固定。
 ---
 
 # Earliest-Deadline-First 的排程
@@ -184,10 +184,10 @@ takeaway: T2 的片段依序為 1.1、1.2、1.0、1.1、0.2 ms。
   :show="[3, 5, 8, 11]"
   :colors="{ T1: '#6eea9e', T2: '#adf0c7' }"
   :captions="[
-    'T1 deadline 2 較早先執行，T2 接著執行到 T1 下一次釋放。',
+    'job 釋放時宣告 deadline。T1 的 2 較早，先執行；T2 執行到 T1 下次釋放。',
     '4 ms T1 的 deadline 是 6，T2 的 deadline 是 5，T2 先做完，T1 延後到 4.1 ms。',
     '5 ms T2 的第二個 job 釋放，deadline 10，T1 的 deadline 較早時仍先執行。',
-    '9.1 ms T2 做完第二個 job 的 2.3 ms，之後 CPU 閒置。',
+    '9.1 ms T2 做完第二個 job，CPU 閒置。使用率 91 %，理論上限 100 %，實務上有 overhead。',
   ]"
 />
 

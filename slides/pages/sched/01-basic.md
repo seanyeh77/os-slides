@@ -48,9 +48,9 @@ takeaway: Process 的執行是 CPU burst 與 I/O burst 交替的循環。
   :colors="{ CPU: '#6eea9e', 'I/O': '#e7e7e7' }"
   :captions="[
     'Process 先使用 CPU 計算一段時間。',
-    '接著發出 I/O request，在 I/O 完成之前不需要 CPU，CPU 交給另一個 process，沒有就閒置。',
+    '發出 I/O request 後，I/O 完成前不需要 CPU；CPU 改給另一個 process，若沒有則閒置。',
     'I/O 完成後又回到 CPU 繼續計算。',
-    '重複這個循環，直到 process 結束。',
+    '重複這個循環直到 process 結束。實測的 burst 長度呈指數分布，短的多、長的少。',
   ]"
 />
 
