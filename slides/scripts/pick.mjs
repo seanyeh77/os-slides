@@ -23,6 +23,7 @@ export const SAMPLE = [
   ['sched', 'figure', 'Scheduling 的四個時機'],
   ['sched', 'textbook', 'Round-Robin：Time Quantum 20 ms'],
   ['fs-interface', 'figure', 'Index Access 的查詢過程'],
+  ['fs-implementation', 'figure', 'open() 與 read() 的流程'],
   ['overview', 'quiz', 'Q1．Multi-programming 主要的目的是什麼？'],
   ['fs-implementation', 'bento', '重點整理'],
   ['fs-implementation', 'end', 'File System Implementation'],

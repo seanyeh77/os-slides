@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compare the decks with their ledgers (FACTS-<deck>.json), then build decks and run the teaching-materials-style checker on each.
 # Usage: scripts/check-all.sh               the decks changed against $BASE; after a change in a shared file also the sample,
-#                                           17 slides in which every mechanism occurs (scripts/pick.mjs)
+#                                           18 slides in which every mechanism occurs (scripts/pick.mjs)
 #        scripts/check-all.sh deck ...      these decks (deck = file name without .md)
 #        scripts/check-all.sh --all         every deck; CI runs this
 # Env:   CHECKER_REF, CHECKER_SHA256, FACTS_SHA256  agent-skills commit and file hashes of check_slides.py and check_facts.py
