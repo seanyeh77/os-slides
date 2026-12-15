@@ -1,0 +1,24 @@
+{"slides": [
+{"n": 6, "title": "Counter 初始為 5 的一種 Interleaving", "items": [
+  {"say": "counter++ is not one instruction: the producer compiles it to three machine instructions, load into register1, add 1, store back", "kind": "step", "must": true, "any": ["register1 = counter", "register1 = register1 + 1", "counter = register1", "machine instruction", "機器指令", "三條指令", "3 個指令"]},
+  {"say": "counter-- on the consumer side is likewise load into register2, subtract 1, store back", "kind": "step", "must": true, "any": ["register2 = counter", "register2 = register2 - 1", "counter = register2", "register2", "bx 減 1"]},
+  {"say": "T0-T1: producer loads register1 = 5 and increments it to 6, but has not yet stored it", "kind": "step", "must": true, "any": ["register1 = 6", "{register1 = 6}", "T0", "T1", "尚未寫回", "ax 加 1 成為 6"]},
+  {"say": "A context switch (timer interrupt / preemption) can happen between any two of these instructions, so the consumer runs before the producer stores", "kind": "step", "must": true, "any": ["context switch", "preempt", "搶佔", "中斷", "interrupt", "切換"]},
+  {"say": "T2-T3: consumer loads the stale value from memory (register2 = 5) and decrements it to 4", "kind": "step", "must": true, "any": ["register2 = 4", "{register2 = 4}", "T2", "T3", "舊值", "stale", "仍是 5"]},
+  {"say": "T4: producer stores counter = 6; T5: consumer stores counter = 4, overwriting the producer's update", "kind": "step", "must": true, "any": ["counter = 4", "{counter = 4}", "T4", "T5", "覆蓋", "overwrite", "蓋掉"]},
+  {"say": "The correct result after one produce and one consume is 5; 4 is wrong, and swapping T4 and T5 gives the equally wrong 6", "kind": "check", "must": true, "any": ["counter = 6", "不正確", "incorrect", "正確結果", "correct result", "應該是"]},
+  {"say": "Nothing detects the error: no fault or exception is raised, one update is silently lost; the outcome depends on the order of access, which is a race condition", "kind": "failure", "must": true, "any": ["race condition", "競爭條件", "競態", "lost update", "更新遺失", "沒有任何錯誤", "沒有任何錯誤訊息"]},
+  {"say": "Fix: make the three-instruction sequence a critical section so only one process manipulates the variable at a time (mutual exclusion)", "kind": "failure", "must": false, "reason": "The remedy is usually introduced on the following slides; this slide can stop at showing the wrong result.", "any": ["critical section", "臨界區", "mutual exclusion", "互斥", "同步", "synchronize"]}
+]},
+{"n": 39, "title": "S.value 初始為 1，FIFO Queue", "items": [
+  {"say": "wait(S) first decrements S->value", "kind": "step", "must": true, "any": ["S->value--", "value--", "減 1", "decrement", "wait(S)"]},
+  {"say": "wait checks whether the value went below 0; if so the caller is appended to S->list and calls block(), moving to the waiting state and giving up the CPU instead of busy waiting", "kind": "check", "must": true, "any": ["block()", "value < 0", "< 0", "阻塞", "waiting state", "busy waiting", "小於 0 就 block"]},
+  {"say": "First process calls wait: value goes 1 to 0, check fails to trigger blocking, so it enters the critical section", "kind": "step", "must": true, "any": ["value = 0", "0", "進入臨界區", "enters critical section", "P1", "進入 CS"]},
+  {"say": "Second and third processes call wait: value goes to -1 then -2, each blocks and is added at the tail of the list in arrival order", "kind": "step", "must": true, "any": ["-1", "-2", "P2", "P3", "隊尾", "tail", "排在 P1 後面"]},
+  {"say": "A negative value's magnitude equals the number of processes waiting on the semaphore", "kind": "check", "must": true, "any": ["絕對值", "magnitude", "number of waiting", "等待的行程數", "|S->value|", "幾個行程在等"]},
+  {"say": "signal(S) increments the value; if it is still <= 0 some process is waiting, so the one at the head of the list is removed and wakeup(P) moves it to the ready queue", "kind": "check", "must": true, "any": ["wakeup(P)", "wakeup", "value <= 0", "<= 0", "喚醒", "S->value++", "ready queue", "叫醒"]},
+  {"say": "Because the list is FIFO, processes are woken in the order they blocked (P2 before P3), giving bounded waiting; a LIFO list could starve an early waiter", "kind": "check", "must": true, "any": ["bounded waiting", "有限等待", "starvation", "飢餓", "LIFO", "先到先", "head", "S.L 的第一個"]},
+  {"say": "After every holder has signaled the value returns to its initial value and the list is empty", "kind": "step", "must": true, "any": ["list 為空", "empty list", "沒有行程在等", "no process waiting", "回到初始值", "S.L 已空"]},
+  {"say": "wait and signal must themselves run atomically (disable interrupts on one CPU, spinlock or compare_and_swap on multiprocessors); otherwise two waits could both read 1 and both enter, breaking mutual exclusion", "kind": "failure", "must": false, "reason": "Atomicity of wait/signal is usually covered on the implementation slide; a trace slide may omit it.", "any": ["atomic", "原子", "disable interrupts", "關中斷", "spinlock", "compare_and_swap"]}
+]}
+]}

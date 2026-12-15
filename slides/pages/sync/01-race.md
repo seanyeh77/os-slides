@@ -56,7 +56,7 @@ clicks: 6
 
 ::note::
 
-<Note :notes="['counter++ 與 counter-- 各是 3 個指令。', 'Producer 把 counter 的 5 讀進 ax。', 'ax 加 1 成為 6，此時發生 context switch。', 'Consumer 讀到的 counter 仍是 5。', 'bx 減 1 成為 4。', 'ax 的 6 寫回 counter。', 'bx 的 4 蓋掉 6。正確結果應為 5，換個順序也可能是 6。']" />
+<Note :notes="['counter++ 與 counter-- 各是 3 個指令。', 'Producer 把 counter 的 5 讀進 ax。', 'ax 加 1 成為 6，此時發生 context switch。', 'Consumer 讀到的 counter 仍是 5。', 'bx 減 1 成為 4。', 'ax 的 6 寫回 counter。', 'bx 的 4 蓋掉 6，沒有任何錯誤訊息。正確結果應為 5，換個順序也可能是 6。']" />
 ---
 layout: definition
 chapter: Ch 1 · Race Condition

@@ -51,7 +51,7 @@ NOTE 欄：
 - 第 3 次點擊：Consumer 讀到的 counter 仍是 5。
 - 第 4 次點擊：bx 減 1 成為 4。
 - 第 5 次點擊：ax 的 6 寫回 counter。
-- 第 6 次點擊：bx 的 4 蓋掉 6。正確結果應為 5，換個順序也可能是 6。
+- 第 6 次點擊：bx 的 4 蓋掉 6，沒有任何錯誤訊息。正確結果應為 5，換個順序也可能是 6。
 
 講稿：
 
@@ -379,9 +379,9 @@ NOTE 欄：
 - 第 0 次點擊：wait：value 減 1，小於 0 就 block。signal：value 加 1，小於等於 0 就叫醒一個。
 - 第 1 次點擊：P0 wait：value 為 0，進入 CS。
 - 第 2 次點擊：P1 wait：value 為 -1，P1 進入 S.L 並 block。
-- 第 3 次點擊：P2 wait：value 為 -2，絕對值 2 是等待中的 process 數。
+- 第 3 次點擊：P2 wait：value 為 -2，P2 排在 P1 後面，絕對值 2 是等待中的 process 數。
 - 第 4 次點擊：P0 signal：value 為 -1，叫醒 S.L 的第一個 P1。
-- 第 5 次點擊：P1 signal：value 為 0，叫醒 P2。
+- 第 5 次點擊：P1 signal：value 為 0，叫醒 P2，S.L 已空。
 
 講稿：
 
