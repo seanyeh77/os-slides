@@ -26,10 +26,10 @@
 | 16 | Scheduling Algorithms | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
 | 17 | Gantt Chart | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
 | 18 | FCFS | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
-| 19 | 畫 Gantt Chart 的步驟 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus |  |  |  |
+| 19 | 畫 Gantt Chart 的步驟 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus | 不是過程：四個步驟是畫 Gantt chart 的通用方法，沒有跟著一組資料執行，第 20 張起才用例題數字 | 無：投影片只列方法，沒有數字 | Step 1 列出已到達的 process、Step 2 依演算法選一個、Step 3 決定這一格的結束時間、Step 4 回到 Step 1 直到全部完成 |
 | 20 | 範例：FCFS，到達時間不同 | animated | 出現、移動 | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure | P1 0 / 5、P2 1 / 3、P3 2 / 2（arrival / burst，ms），FCFS | 示意：投影片上的例題數字（slides/pages/sched/02-algorithms.md），不是實際執行 | t = 0 只有 P1 → P1 0 到 5 ms → t = 5 P2、P3 都已到，選先到的 P2，5 到 8 ms → t = 8 只剩 P3，8 到 10 ms → waiting P1 0、P2 4、P3 6 ms，平均 3.33 ms |
-| 21 | FCFS：到達順序 P1、P2、P3 | animated | 出現、移動 | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure | P1 24、P2 3、P3 3 ms，都在 0 ms 依 P1、P2、P3 到達，FCFS | 課本例題（Silberschatz FCFS 範例），不是實際執行 | P1 0 到 24 ms，waiting 0 ms → P2 24 到 27 ms，waiting 24 ms → P3 27 到 30 ms，waiting 27 ms → 平均 17 ms |
-| 22 | FCFS：到達順序 P2、P3、P1 | animated | 出現、移動 | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure | 同第 21 張的三個 process，到達順序改為 P2、P3、P1 | 課本例題（Silberschatz FCFS 範例），不是實際執行 | P2 0 到 3 ms，waiting 0 ms → P3 3 到 6 ms，waiting 3 ms → P1 6 到 30 ms，waiting 6 ms → 平均 3 ms |
+| 21 | FCFS：到達順序 P1、P2、P3 | animated | 出現、移動 | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure | P1 24、P2 3、P3 3 ms，都在 0 ms 依 P1、P2、P3 到達，FCFS | 示意：投影片上的例題數字（slides/pages/sched/02-algorithms.md，burst P1 24、P2 3、P3 3 ms），不是實際執行 | P1 0 到 24 ms，waiting 0 ms → P2 24 到 27 ms，waiting 24 ms → P3 27 到 30 ms，waiting 27 ms → 平均 17 ms |
+| 22 | FCFS：到達順序 P2、P3、P1 | animated | 出現、移動 | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure | 同第 21 張的三個 process，到達順序改為 P2、P3、P1 | 示意：投影片上的例題數字（slides/pages/sched/02-algorithms.md，burst P1 24、P2 3、P3 3 ms），不是實際執行 | P2 0 到 3 ms，waiting 0 ms → P3 3 到 6 ms，waiting 3 ms → P1 6 到 30 ms，waiting 6 ms → 平均 3 ms |
 | 23 | Convoy effect：短的 process 排在長的後面 | static: 只有一句結論，數字已在前面的例子算出，這裡完整重述 |  |  | 0 |  | statement |  |  |  |
 | 24 | SJF | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
 | 25 | 範例資料 | static: 範例資料：後面的 SJF 例子都要同時用到四個 process 的到達與執行時間，一開始就要全部看到 |  |  | 0 |  | reference |  |  |  |
@@ -69,3 +69,4 @@
 ## 過程頁
 
 - 第 9 張：P1 因 I/O 離開 running，P2 接手後用完 CPU 時間，P1 的 I/O 完成，P2 再次執行並結束。時機 1 與 4 的 CPU 空出來，必須選下一個，時機 2 與 3 由 scheduler 決定要不要換。編號與課本相同。這是模型，不放 terminal。
+- 第 35 張：Round-Robin：Time Quantum 20 ms

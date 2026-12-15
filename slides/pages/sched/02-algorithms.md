@@ -63,7 +63,7 @@ items:
 layout: figure
 chapter: Ch 2 · Scheduling Algorithms
 clicks: 3
-takeaway: Waiting = 完成 − arrival − burst：P1 0、P2 4、P3 6 ms，平均 (0 + 4 + 6) / 3 = 3.33 ms
+takeaway: Waiting time = 完成 − arrival − burst：P1 0、P2 4、P3 6 ms，平均 (0 + 4 + 6) / 3 = 3.33 ms
 ---
 
 # 範例：FCFS，到達時間不同
@@ -73,7 +73,7 @@ takeaway: Waiting = 完成 − arrival − burst：P1 0、P2 4、P3 6 ms，平�
   :segs="[['P1', 0, 5], ['P2', 5, 8], ['P3', 8, 10]]"
   :show="[0, 1, 2, 3]"
   :captions="[
-    '時間軸從 0 開始，依 Step 1 到 4 一格一格畫。',
+    '畫 Gantt chart：每個 process 的開始時間取前一個的完成時間與自己 arrival 的較大者。',
     '時間 0 只有 P1 到達，P1 執行到 burst 用完，5 ms 結束。',
     '5 ms 時 P2 與 P3 都已到達，FCFS 選先到的 P2，執行到 8 ms。',
     '8 ms 只剩 P3，執行到 10 ms，全部完成。',
@@ -105,7 +105,7 @@ takeaway: 平均 waiting time = (0 + 24 + 27) / 3 = 17 ms
 layout: figure
 chapter: Ch 2 · Scheduling Algorithms
 clicks: 3
-takeaway: 平均 waiting time = (6 + 0 + 3) / 3 = 3 ms
+takeaway: 平均 waiting time = (6 + 0 + 3) / 3 = 3 ms，比 P1 先到時的 17 ms 大幅降低。
 ---
 
 # FCFS：到達順序 P2、P3、P1
@@ -115,10 +115,10 @@ takeaway: 平均 waiting time = (6 + 0 + 3) / 3 = 3 ms
   :segs="[['P2', 0, 3], ['P3', 3, 6], ['P1', 6, 30]]"
   :show="[0, 1, 2, 3]"
   :captions="[
-    '同樣三個 process，只把 P1 換到最後到達。',
-    'P2 先執行，waiting time 0 ms。',
-    'P3 接著執行，waiting time 3 ms。',
-    'P1 最後執行，waiting time 6 ms。',
+    '同樣三個 process，只把 P1 換到最後到達：FCFS 的平均 waiting time 依賴到達順序。',
+    'P2 先執行 (0 到 3 ms)，waiting time 0 ms。',
+    'P3 接著執行 (3 到 6 ms)，waiting time 3 ms。',
+    'P1 最後執行 (6 到 30 ms)，waiting time 6 ms。短的先做，平均就降低，這是 SJF 的出發點。',
   ]"
 />
 
@@ -230,11 +230,11 @@ clicks: 6
   :captions="[
     '有新 process 到達或目前的 process 結束時，比較剩餘時間，選最短的執行。',
     't = 0 只有 P1 到達，P1 開始執行。',
-    't = 2 P2 到達，P2 的 4 比 P1 剩下的 5 短，P2 搶走 CPU。',
+    't = 2 P2 到達，P2 的 4 比 P1 剩下的 5 短，P2 搶走 CPU，多一次 context switch。',
     't = 4 P3 到達，P3 的 1 最短，P3 搶走 CPU。',
     't = 5 P3 完成，P4 同時到達，P2 剩下的 2 最短。',
     't = 7 P2 完成，P4 的 4 比 P1 的 5 短。',
-    't = 11 P4 完成，只剩 P1，執行剩下的 5 ms。',
+    't = 11 P4 完成，只剩 P1，執行剩下的 5 ms。若短 process 不斷到達，P1 可能 starvation。',
   ]"
 />
 
@@ -367,7 +367,7 @@ clicks: 4
 
 ::note::
 
-<Note :notes="['四個 process 都在 0 ms 到達，卡片上的數字是剩餘的 burst (ms)。', '第一輪每人最多 20 ms，P2 只需 17 ms，提早結束。', '第二輪 P1、P3 再各用 20 ms，P4 剩 4 ms 用完結束。', 'P1 剩 13 ms，在 134 ms 結束。', 'P3 再跑一個 quantum 到 154 ms，再用剩下的 8 ms，162 ms 全部完成。Waiting time：P1 81、P2 20、P3 94、P4 97 ms，平均 73 ms。']" />
+<Note :notes="['四個 process 都在 0 ms 到達，依 FIFO 順序排在 ready queue，卡片上的數字是剩餘的 burst (ms)。', '第一輪由 ready queue 最前面的 process 依序執行，每人最多 20 ms，沒做完就回到尾端；P2 只需 17 ms，提早結束。', '第二輪 P1、P3 再各用 20 ms，P4 剩 4 ms 用完結束。', 'P1 剩 13 ms，在 134 ms 結束。', 'P3 再跑一個 quantum 到 154 ms，再用剩下的 8 ms，162 ms 全部完成。Waiting time：P1 81、P2 20、P3 94、P4 97 ms，平均 73 ms。']" />
 
 ---
 layout: compare
