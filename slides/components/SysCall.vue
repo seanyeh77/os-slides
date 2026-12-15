@@ -1,5 +1,6 @@
 <script setup>
 import ProcessStage from './ProcessStage.vue'
+import TypeText from './TypeText.vue'
 
 // One printf() followed into the kernel and back, with two system calls that fail:
 //   printf("Hello\n"); write(9, "Hello\n", 6); syscall(999, 0, 0, 0, 0, 0, 0);
@@ -29,12 +30,11 @@ const BYTES = ['H', 'e', 'l', 'l', 'o', '\\n']
 </script>
 
 <template>
-  <ProcessStage v-slot="{ layer, phase }" class="syc" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
+  <ProcessStage v-slot="{ layer, phase, jump }" class="syc" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': layer !== 1 }">
       <div class="ps-note" style="top: 104px">registers</div>
       <template v-for="(r, n) in REGISTERS" :key="n">
-        <div class="ps-cell syc-free" :style="{ left: n * 220 + 'px', top: '160px', width: '220px' }" />
-        <div class="ps-cell syc-text" :class="{ 'ps-off': phase < n + 1 }" :style="{ left: n * 220 + 'px', top: '160px', width: '220px' }">{{ r[1] }}</div>
+        <div class="ps-cell syc-free" :style="{ left: n * 220 + 'px', top: '160px', width: '220px' }"><TypeText :key="jump" :text="phase < n + 1 ? '' : r[1]" /></div>
         <div class="ps-note syc-mid" :style="{ left: n * 220 + 'px', top: '262px', width: '220px' }">{{ r[0] }}</div>
       </template>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '220px', transform: `translate(${Math.min(Math.max(phase, 1) - 1, 3) * 220}px, 160px)` }" />
@@ -75,19 +75,15 @@ const BYTES = ['H', 'e', 'l', 'l', 'o', '\\n']
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 5 }">
       <div class="ps-note" style="top: 104px">register</div>
-      <div class="ps-cell syc-free" style="left: 0; top: 160px; width: 300px" />
-      <div class="ps-cell syc-text" :class="{ 'ps-off': phase < 1 }" style="left: 0; top: 160px; width: 300px">6</div>
+      <div class="ps-cell syc-free" style="left: 0; top: 160px; width: 300px"><TypeText :key="jump" :text="phase < 1 ? '' : '6'" /></div>
       <div class="ps-note syc-mid" style="top: 262px; width: 300px">return value</div>
     </div>
 
     <!-- The mode bit stays in view: 1 in user mode, 0 from the trap to the return. -->
     <div class="ps-work" :class="{ 'ps-off': !layer }">
       <div class="ps-note syc-mid" style="left: 1000px; top: 104px; width: 240px">mode bit</div>
-      <div class="ps-cell" style="left: 1000px; top: 160px; width: 240px" />
-      <div v-for="(m, n) in ['kernel', 'user']" :key="m">
-        <div class="ps-cell syc-text" :class="{ 'ps-off': user(layer, phase) !== !!n }" style="left: 1000px; top: 160px; width: 240px">{{ n }}</div>
-        <div class="ps-note syc-mid" :class="{ 'ps-off': user(layer, phase) !== !!n }" style="left: 1000px; top: 262px; width: 240px">{{ m }}</div>
-      </div>
+      <div class="ps-cell" style="left: 1000px; top: 160px; width: 240px"><TypeText :key="jump" :text="user(layer, phase) ? '1' : '0'" /></div>
+      <div class="ps-note syc-mid" style="left: 1000px; top: 262px; width: 240px"><TypeText :key="jump" :text="user(layer, phase) ? 'user' : 'kernel'" /></div>
     </div>
   </ProcessStage>
 </template>

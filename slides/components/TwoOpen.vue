@@ -1,5 +1,6 @@
 <script setup>
 import ProcessStage from './ProcessStage.vue'
+import TypeText from './TypeText.vue'
 
 // Two processes open the same file; both open-file tables stay in view.
 // Terminal output: real run of two.c on 2026-12-14, Debian 13 (Linux 6.12.63), as uid 1000; every
@@ -21,34 +22,29 @@ const from = (layer, phase, k, p) => layer > k || (layer === k && phase >= p)
 const sys = (l, p) => from(l, p, 1, 2)
 const p1 = (l, p) => from(l, p, 2, 2) && !from(l, p, 5, 3)
 const p2 = (l, p) => from(l, p, 4, 2)
+// Open count of the system-wide entry: 1 after P1's open, 2 after P2's, 1 again after P1's close.
+const count = (l, p) => (from(l, p, 3, 2) && !from(l, p, 6, 2) ? 2 : 1)
 </script>
 
 <template>
-  <ProcessStage v-slot="{ layer, phase }" class="two" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
+  <ProcessStage v-slot="{ layer, phase, jump }" class="two" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': !layer }">
       <div class="ps-note" style="top: 92px">P1 table</div>
-      <div class="ps-cell two-row" :class="{ 'two-free': !p1(layer, phase) }" style="left: 0; top: 146px; width: 130px" />
-      <div class="ps-cell two-row two-text" :class="{ 'ps-off': !p1(layer, phase) }" style="left: 0; top: 146px; width: 130px">fd 3</div>
-      <div class="ps-cell two-row" :class="{ 'two-free': !p1(layer, phase) }" style="left: 130px; top: 146px; width: 360px" />
-      <div class="ps-cell two-row two-text" :class="{ 'ps-off': !p1(layer, phase) }" style="left: 130px; top: 146px; width: 360px">pointer {{ layer < 3 ? 0 : 8 }}</div>
+      <div class="ps-cell two-row" :class="{ 'two-free': !p1(layer, phase) }" style="left: 0; top: 146px; width: 130px"><TypeText :key="jump" :text="p1(layer, phase) ? 'fd 3' : ''" /></div>
+      <div class="ps-cell two-row" :class="{ 'two-free': !p1(layer, phase) }" style="left: 130px; top: 146px; width: 360px"><TypeText :key="jump" :text="p1(layer, phase) ? 'pointer ' + (layer < 3 ? 0 : 8) : ''" /></div>
       <div class="ps-arrow ps-right" :class="{ 'ps-off': layer < 2 || (layer === 2 && phase < 3) || (layer === 5 && phase >= 2) || layer > 5 }" style="left: 502px; top: 184px; width: 246px" />
       <div class="ps-mark two-row" :class="{ 'ps-off': (layer !== 2 && layer !== 5) || phase < 1 }" style="width: 490px; transform: translate(0, 146px)" />
 
       <div class="ps-note" style="top: 260px">P2 table</div>
-      <div class="ps-cell two-row" :class="{ 'two-free': !p2(layer, phase) }" style="left: 0; top: 314px; width: 130px" />
-      <div class="ps-cell two-row two-text" :class="{ 'ps-off': !p2(layer, phase) }" style="left: 0; top: 314px; width: 130px">fd 3</div>
-      <div class="ps-cell two-row" :class="{ 'two-free': !p2(layer, phase) }" style="left: 130px; top: 314px; width: 360px" />
-      <div class="ps-cell two-row two-text" :class="{ 'ps-off': !p2(layer, phase) }" style="left: 130px; top: 314px; width: 360px">pointer 0</div>
+      <div class="ps-cell two-row" :class="{ 'two-free': !p2(layer, phase) }" style="left: 0; top: 314px; width: 130px"><TypeText :key="jump" :text="p2(layer, phase) ? 'fd 3' : ''" /></div>
+      <div class="ps-cell two-row" :class="{ 'two-free': !p2(layer, phase) }" style="left: 130px; top: 314px; width: 360px"><TypeText :key="jump" :text="p2(layer, phase) ? 'pointer 0' : ''" /></div>
       <div class="ps-arrow ps-right" :class="{ 'ps-off': layer < 4 || (layer === 4 && phase < 3) }" style="left: 502px; top: 352px; width: 246px" />
       <div class="ps-mark two-row" :class="{ 'ps-off': layer !== 4 || phase < 1 }" style="width: 490px; transform: translate(0, 314px)" />
 
       <div class="ps-note" style="left: 760px; top: 92px">System-wide table</div>
       <template v-for="(t, n) in ['foo.txt', '', 'disk location']" :key="n">
-        <div class="ps-cell two-row" :class="{ 'two-free': !sys(layer, phase) }" :style="{ left: '760px', top: 146 + n * 84 + 'px', width: '500px' }" />
-        <div class="ps-cell two-row two-text" :class="{ 'ps-off': !sys(layer, phase) }" :style="{ left: '760px', top: 146 + n * 84 + 'px', width: '500px' }">{{ t }}</div>
+        <div class="ps-cell two-row" :class="{ 'two-free': !sys(layer, phase) }" :style="{ left: '760px', top: 146 + n * 84 + 'px', width: '500px' }"><TypeText :key="jump" :text="!sys(layer, phase) ? '' : n === 1 ? 'open count ' + count(layer, phase) : t" /></div>
       </template>
-      <div class="ps-cell two-row two-text" :class="{ 'ps-off': (layer === 1 && phase < 2) || (layer === 3 && phase >= 2) || layer === 4 || layer === 5 || (layer === 6 && phase < 2) }" style="left: 760px; top: 230px; width: 500px">open count 1</div>
-      <div class="ps-cell two-row two-text" :class="{ 'ps-off': layer < 3 || (layer === 3 && phase < 2) || (layer === 6 && phase >= 2) }" style="left: 760px; top: 230px; width: 500px">open count 2</div>
       <div class="ps-mark two-entry" :class="{ 'ps-off': layer !== 1 || phase < 1 }" style="width: 500px; transform: translate(760px, 146px)" />
       <div class="ps-mark two-row" :class="{ 'ps-off': (layer !== 3 && layer !== 6) || phase < 1 }" style="width: 500px; transform: translate(760px, 230px)" />
     </div>
@@ -61,5 +57,4 @@ const p2 = (l, p) => from(l, p, 4, 2)
 .two .ps .two-row { height: 84px; }
 .two .ps .two-entry { height: 252px; }
 .two .ps .two-free { background: var(--bg); }
-.two .ps .two-text { background: none; border-color: transparent; }
 </style>

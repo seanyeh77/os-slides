@@ -1,5 +1,6 @@
 <script setup>
 import ProcessStage from './ProcessStage.vue'
+import TypeText from './TypeText.vue'
 
 // One run of demo.c followed through the structures of open() and read():
 //   fd = open("grades.txt", O_RDONLY); chmod("grades.txt", 0); read(fd, buf, 9); open("grades.txt", O_RDONLY)
@@ -20,7 +21,7 @@ const FDS = ['stdin', 'stdout', 'stderr', 'entry of inode 3415197, read']
 </script>
 
 <template>
-  <ProcessStage v-slot="{ layer, phase }" class="opr" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
+  <ProcessStage v-slot="{ layer, phase, jump }" class="opr" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': layer !== 1 }">
       <div v-for="(f, n) in ['demo', 'demo.c', 'grades.txt']" :key="f" class="ps-cell" :style="{ left: 0, top: 100 + n * 96 + 'px', width: '400px' }">{{ f }}</div>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '400px', transform: `translate(0, ${100 + Math.min(Math.max(phase, 1) - 1, 2) * 96}px)` }" />
@@ -42,18 +43,16 @@ const FDS = ['stdin', 'stdout', 'stderr', 'entry of inode 3415197, read']
     </div>
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 3 }">
-      <div v-for="n in 3" :key="n" class="ps-cell" :class="{ 'opr-free': n === 3 }" :style="{ left: 0, top: 4 + n * 96 + 'px', width: '640px' }">{{ n === 3 ? '' : '...' }}</div>
+      <div v-for="n in 3" :key="n" class="ps-cell" :class="{ 'opr-free': n === 3 }" :style="{ left: 0, top: 4 + n * 96 + 'px', width: '640px' }"><TypeText :key="jump" :text="n < 3 ? '...' : phase < 2 ? '' : 'inode 3415197'" /></div>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" style="width: 640px; transform: translate(0, 292px)" />
-      <div class="ps-cell opr-text" :class="{ 'ps-off': phase < 2 }" style="left: 0; top: 292px; width: 640px">inode 3415197</div>
     </div>
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 4 && layer !== 5 }">
       <template v-for="(t, n) in FDS" :key="t">
         <div class="ps-cell opr-row" :style="{ left: 0, top: 104 + n * 80 + 'px', width: '90px' }">{{ n }}</div>
-        <div class="ps-cell opr-row" :class="{ 'opr-free': n === 3 && layer === 4 }" :style="{ left: '90px', top: 104 + n * 80 + 'px', width: '680px' }">{{ n === 3 ? '' : t }}</div>
+        <div class="ps-cell opr-row" :class="{ 'opr-free': n === 3 && layer === 4 }" :style="{ left: '90px', top: 104 + n * 80 + 'px', width: '680px' }"><TypeText :key="jump" :text="n === 3 && layer === 4 && phase < 2 ? '' : t" /></div>
       </template>
       <div class="ps-mark opr-row" :class="{ 'ps-off': phase < 1 }" style="width: 770px; transform: translate(0, 344px)" />
-      <div class="ps-cell opr-row opr-text" :class="{ 'ps-off': layer === 4 && phase < 2 }" style="left: 90px; top: 344px; width: 680px">{{ FDS[3] }}</div>
       <div class="ps-arrow ps-right" :class="{ 'ps-off': layer !== 5 || phase < 2 }" style="left: 782px; top: 383px; width: 100px" />
       <div class="ps-cell ps-found" :class="{ 'ps-off': layer !== 5 || phase < 3 }" style="left: 894px; top: 336px; width: 370px">inode 3415197</div>
     </div>
@@ -75,6 +74,5 @@ const FDS = ['stdin', 'stdout', 'stderr', 'entry of inode 3415197, read']
 .opr .ps .opr-mid { text-align: center; }
 .opr .ps .opr-row { height: 80px; }
 .opr .ps .opr-free { background: var(--bg); }
-.opr .ps .opr-text { background: none; border-color: transparent; }
 .opr .ps .opr-data { background: #6eea9e; }
 </style>
