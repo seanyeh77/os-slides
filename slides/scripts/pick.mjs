@@ -82,7 +82,8 @@ export function mechanisms(root) {
   return { decks, find, of: (...key) => find(...key).uses, needed: new Set([...NAMED, ...Object.keys(decks).filter((m) => decks[m].size > 1)]) }
 }
 
-/** Changed files, as paths from the repository root: the decks they belong to, the shared ones, the ones no check looks at. */
+/** Changed files, as paths from the repository root: the decks they belong to (for motion/, the decks with MotionCanvas), the shared
+ *  ones, the ones no check looks at. */
 export function pick(files, root) {
   const names = deckNames(root), decks = new Set(), shared = [], ignored = []
   let all
@@ -90,6 +91,8 @@ export function pick(files, root) {
     const own = file.match(/^slides\/pages\/([^/]+)\/|^slides\/([^/]+)\.md$|^(?:OUTLINE|NOTES|FACTS)-(.+)\.(?:md|json)$/)?.slice(1).find(Boolean)
     const component = file.match(/^slides\/components\/(\w+)\.vue$/)?.[1]
     if (own && names.includes(own)) decks.add(own)
+    // The animations (../motion) reach the decks through <MotionCanvas>; scripts/check-motion.sh checks the scenes themselves.
+    else if (file.startsWith('motion/')) for (const d of (all ??= mechanisms(root)).decks.MotionCanvas ?? []) decks.add(d)
     else if (component) {
       const by = [...(all ??= mechanisms(root)).decks[component] ?? []]
       if (by.length === 1) decks.add(by[0])

@@ -13,6 +13,7 @@ on:
   pull_request:
     paths:
       - 'slides/**'
+      - 'motion/**'
       - 'FACTS-*.json'
       - 'NOTES-*.md'
       - 'OUTLINE-*.md'
@@ -41,13 +42,20 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: slides/package-lock.json
+          cache-dependency-path: |
+            slides/package-lock.json
+            motion/package-lock.json
       - run: npm ci
+      - run: npm ci
+        working-directory: motion
       - run: node --test scripts/pick.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
+      # Typechecks motion/ (npx tsc --noEmit -p .), builds it into public/motion/ for the decks, and checks every scene of
+      # motion/src/project.ts on the player page and with ?embed=1. A failure here stops the job before the decks.
+      - run: OUT=$RUNNER_TEMP/check PY=python scripts/check-motion.sh
       - run: OUT=$RUNNER_TEMP/check PY=python scripts/check-all.sh --all
       - if: always()
         uses: actions/upload-artifact@v4

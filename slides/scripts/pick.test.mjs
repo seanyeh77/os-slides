@@ -19,6 +19,9 @@ write('slides/pages/c/01.md', '---\nlayout: figure\n---\n\n# Three\n\n<Dg label=
 write('slides/components/Own.vue', '<script setup>\n// like <Dg>\n</script>\n<template><Frame /></template>')
 write('slides/components/Frame.vue', '<template><p /></template>')
 write('slides/components/Dg.vue', '<template><svg /></template>')
+write('slides/b.md', '---\nlayout: cover\n---\n\n# b\n\n---\nsrc: ./pages/b/01.md\n---\n\n---\nsrc: ./pages/b/02.md\n---\n')
+write('slides/pages/b/02.md', '---\nlayout: figure\n---\n\n# Anim\n\n<MotionCanvas scene="rr" />\n')
+write('slides/components/MotionCanvas.vue', '<template><iframe /></template>')
 
 test('files of a deck', () => {
   for (const [file, deck] of [['slides/a.md', 'a'], ['slides/pages/b/01.md', 'b'], ['OUTLINE-c.md', 'c'], ['NOTES-a.md', 'a'], ['FACTS-b.json', 'b'],
@@ -35,8 +38,15 @@ test('shared files', () => {
 })
 
 test('files without a check, and several files at once', () => {
-  assert.deepEqual(pick(['README.md', 'slides/site/index.html', 'motion/src/a.tsx', 'slides/c.md', 'slides/a.md', 'NOTES-a.md'], root),
-    { decks: ['a', 'c'], shared: [], ignored: ['README.md', 'slides/site/index.html', 'motion/src/a.tsx'] })
+  assert.deepEqual(pick(['README.md', 'slides/site/index.html', 'slides/c.md', 'slides/a.md', 'NOTES-a.md'], root),
+    { decks: ['a', 'c'], shared: [], ignored: ['README.md', 'slides/site/index.html'] })
+})
+
+test('a change in motion/ reaches the decks that embed MotionCanvas, and only those', () => {
+  for (const file of ['motion/src/scenes/rr.tsx', 'motion/package-lock.json', 'motion/index.html']) {
+    assert.deepEqual(pick([file], root), { decks: ['b'], shared: [], ignored: [] }, file)
+  }
+  assert.deepEqual(pick(['motion/src/a.tsx', 'slides/a.md'], root), { decks: ['a', 'b'], shared: [], ignored: [] })
 })
 
 test('mechanisms of a slide', () => {
