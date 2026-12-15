@@ -55,7 +55,7 @@ Note：
 
 ## 第 12 張　SSTF：先服務最近的 Request
 
-講稿：SSTF 類似 CPU scheduling 的 SJF，總移動量降到 236，但會 starvation。
+講稿：SSTF 類似 CPU scheduling 的 SJF，服務順序是 65、67、37、14、98、122、124、183，總移動量降到 236，但會 starvation。
 
 ## 第 13 張　SCAN：從一端掃到另一端
 
