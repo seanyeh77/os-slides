@@ -69,7 +69,9 @@ for s in "${scenes[@]}"; do
     SECONDS=0
     $PY "$MOTION_CHECKER" "$url" --scene "$s" ${SHOTS:+--shots "$OUT/motion-shots-$s-$mode"} >"$OUT/motion-$s-$mode.txt" 2>&1
     code=$?
-    echo "$s ($mode): $(tail -1 "$OUT/motion-$s-$mode.txt") ($SECONDS s)"
+    # The summary line of the checker; its last line when it ended without one (a crash shows there).
+    res=$(grep -E '^[0-9]+ problem\(s\):|^all steps clean' "$OUT/motion-$s-$mode.txt" | tail -1)
+    echo "$s ($mode): ${res:-$(tail -1 "$OUT/motion-$s-$mode.txt")} ($SECONDS s)"
     [ $code = 0 ] || { grep -E '^  ' "$OUT/motion-$s-$mode.txt" | head -10; echo "$s ($mode): failed (see $OUT/motion-$s-$mode.txt)"; bad=1; }
   done
 done
