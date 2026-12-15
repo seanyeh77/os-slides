@@ -1,6 +1,6 @@
 <script setup>
 import ProcessStage from './ProcessStage.vue'
-import TypeText from './TypeText.vue'
+import StageText from './StageText.vue'
 
 // One blocking read() followed from the process to the disk and back.
 // Terminal output: real run on 2026-12-14, Debian 13 (Linux 6.12.63), ext4 with 4 KB blocks, strace 6.13.
@@ -43,7 +43,7 @@ const queued = (layer, phase, n) => (demoAt(layer, phase) === n ? 'demo' : n ===
     <div class="ps-work" :class="{ 'ps-off': layer !== 2 }">
       <div class="ps-note" style="top: 134px">page cache</div>
       <div class="ps-cell" style="left: 260px; top: 110px; width: 480px">notes.txt, block 0</div>
-      <div class="ps-cell rdl-free" style="left: 740px; top: 110px; width: 400px"><TypeText :key="jump" :text="phase < 2 ? '' : 'empty'" /></div>
+      <div class="ps-cell rdl-free" style="left: 740px; top: 110px; width: 400px"><StageText :on="layer === 2" :jump="jump" :text="phase < 2 ? '' : 'empty'" /></div>
       <div class="ps-note" style="top: 324px">FCB</div>
       <div class="ps-cell" style="left: 260px; top: 300px; width: 480px">block 0</div>
       <div class="ps-cell" style="left: 740px; top: 300px; width: 400px">38568951</div>
@@ -53,7 +53,7 @@ const queued = (layer, phase, n) => (demoAt(layer, phase) === n ? 'demo' : n ===
     <div class="ps-work" :class="{ 'ps-off': layer !== 3 && layer !== 7 }">
       <template v-for="(q, n) in QUEUES" :key="q">
         <div class="ps-note" :style="{ top: 128 + n * 112 + 'px' }">{{ q }}</div>
-        <div class="ps-cell rdl-free" :style="{ left: '260px', top: 104 + n * 112 + 'px', width: '440px' }"><TypeText :key="jump" :text="queued(layer, phase, n)" /></div>
+        <div class="ps-cell rdl-free" :style="{ left: '260px', top: 104 + n * 112 + 'px', width: '440px' }"><StageText :on="layer === 3 || layer === 7" :jump="jump" :text="queued(layer, phase, n)" /></div>
       </template>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '440px', transform: `translate(260px, ${104 + (layer === 3 ? 2 : phase < 2 ? 1 : 0) * 112}px)` }" />
       <div class="ps-arrow ps-right" :class="{ 'ps-off': layer !== 7 || phase < 3 }" style="left: 712px; top: 151px; width: 108px" />
@@ -65,7 +65,7 @@ const queued = (layer, phase, n) => (demoAt(layer, phase) === n ? 'demo' : n ===
       <div class="ps-cell" style="left: 190px; top: 110px; width: 1050px">block 38568951</div>
       <div class="ps-note" style="top: 324px">command</div>
       <template v-for="(c, n) in COMMAND" :key="c">
-        <div class="ps-cell rdl-free" :style="{ left: [190, 360, 870][n] + 'px', top: '300px', width: [170, 510, 370][n] + 'px' }"><TypeText :key="jump" :text="phase < n + 1 ? '' : c" /></div>
+        <div class="ps-cell rdl-free" :style="{ left: [190, 360, 870][n] + 'px', top: '300px', width: [170, 510, 370][n] + 'px' }"><StageText :on="layer === 4" :jump="jump" :text="phase < n + 1 ? '' : c" /></div>
       </template>
     </div>
 
@@ -78,7 +78,7 @@ const queued = (layer, phase, n) => (demoAt(layer, phase) === n ? 'demo' : n ===
     <div class="ps-work" :class="{ 'ps-off': layer !== 6 }">
       <div class="ps-note" style="top: 134px">request</div>
       <div class="ps-cell" style="left: 190px; top: 110px; width: 520px">read 38568951</div>
-      <div class="ps-cell" style="left: 710px; top: 110px; width: 340px"><TypeText :key="jump" :text="phase < 2 ? 'waiting' : 'complete'" /></div>
+      <div class="ps-cell" style="left: 710px; top: 110px; width: 340px"><StageText :on="layer === 6" :jump="jump" :text="phase < 2 ? 'waiting' : 'complete'" /></div>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" style="width: 860px; transform: translate(190px, 110px)" />
       <div class="ps-note ps-ink" :class="{ 'ps-off': phase < 3 }" style="left: 190px; top: 324px">no error</div>
     </div>

@@ -1,6 +1,6 @@
 <script setup>
 import ProcessStage from './ProcessStage.vue'
-import TypeText from './TypeText.vue'
+import StageText from './StageText.vue'
 
 // Two processes open the same file; both open-file tables stay in view.
 // Terminal output: real run of two.c on 2026-12-14, Debian 13 (Linux 6.12.63), as uid 1000; every
@@ -30,20 +30,20 @@ const count = (l, p) => (from(l, p, 3, 2) && !from(l, p, 6, 2) ? 2 : 1)
   <ProcessStage v-slot="{ layer, phase, jump }" class="two" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': !layer }">
       <div class="ps-note" style="top: 92px">P1 table</div>
-      <div class="ps-cell two-row" :class="{ 'two-free': !p1(layer, phase) }" style="left: 0; top: 146px; width: 130px"><TypeText :key="jump" :text="p1(layer, phase) ? 'fd 3' : ''" /></div>
-      <div class="ps-cell two-row" :class="{ 'two-free': !p1(layer, phase) }" style="left: 130px; top: 146px; width: 360px"><TypeText :key="jump" :text="p1(layer, phase) ? 'pointer ' + (layer < 3 ? 0 : 8) : ''" /></div>
+      <div class="ps-cell two-row" :class="{ 'two-free': !p1(layer, phase) }" style="left: 0; top: 146px; width: 130px"><StageText :on="layer > 0" :jump="jump" :text="p1(layer, phase) ? 'fd 3' : ''" /></div>
+      <div class="ps-cell two-row" :class="{ 'two-free': !p1(layer, phase) }" style="left: 130px; top: 146px; width: 360px"><StageText :on="layer > 0" :jump="jump" :text="p1(layer, phase) ? 'pointer ' + (layer < 3 ? 0 : 8) : ''" /></div>
       <div class="ps-arrow ps-right" :class="{ 'ps-off': layer < 2 || (layer === 2 && phase < 3) || (layer === 5 && phase >= 2) || layer > 5 }" style="left: 502px; top: 184px; width: 246px" />
       <div class="ps-mark two-row" :class="{ 'ps-off': (layer !== 2 && layer !== 5) || phase < 1 }" style="width: 490px; transform: translate(0, 146px)" />
 
       <div class="ps-note" style="top: 260px">P2 table</div>
-      <div class="ps-cell two-row" :class="{ 'two-free': !p2(layer, phase) }" style="left: 0; top: 314px; width: 130px"><TypeText :key="jump" :text="p2(layer, phase) ? 'fd 3' : ''" /></div>
-      <div class="ps-cell two-row" :class="{ 'two-free': !p2(layer, phase) }" style="left: 130px; top: 314px; width: 360px"><TypeText :key="jump" :text="p2(layer, phase) ? 'pointer 0' : ''" /></div>
+      <div class="ps-cell two-row" :class="{ 'two-free': !p2(layer, phase) }" style="left: 0; top: 314px; width: 130px"><StageText :on="layer > 0" :jump="jump" :text="p2(layer, phase) ? 'fd 3' : ''" /></div>
+      <div class="ps-cell two-row" :class="{ 'two-free': !p2(layer, phase) }" style="left: 130px; top: 314px; width: 360px"><StageText :on="layer > 0" :jump="jump" :text="p2(layer, phase) ? 'pointer 0' : ''" /></div>
       <div class="ps-arrow ps-right" :class="{ 'ps-off': layer < 4 || (layer === 4 && phase < 3) }" style="left: 502px; top: 352px; width: 246px" />
       <div class="ps-mark two-row" :class="{ 'ps-off': layer !== 4 || phase < 1 }" style="width: 490px; transform: translate(0, 314px)" />
 
       <div class="ps-note" style="left: 760px; top: 92px">System-wide table</div>
       <template v-for="(t, n) in ['foo.txt', '', 'disk location']" :key="n">
-        <div class="ps-cell two-row" :class="{ 'two-free': !sys(layer, phase) }" :style="{ left: '760px', top: 146 + n * 84 + 'px', width: '500px' }"><TypeText :key="jump" :text="!sys(layer, phase) ? '' : n === 1 ? 'open count ' + count(layer, phase) : t" /></div>
+        <div class="ps-cell two-row" :class="{ 'two-free': !sys(layer, phase) }" :style="{ left: '760px', top: 146 + n * 84 + 'px', width: '500px' }"><StageText :on="layer > 0" :jump="jump" :text="!sys(layer, phase) ? '' : n === 1 ? 'open count ' + count(layer, phase) : t" /></div>
       </template>
       <div class="ps-mark two-entry" :class="{ 'ps-off': layer !== 1 || phase < 1 }" style="width: 500px; transform: translate(760px, 146px)" />
       <div class="ps-mark two-row" :class="{ 'ps-off': (layer !== 3 && layer !== 6) || phase < 1 }" style="width: 500px; transform: translate(760px, 230px)" />

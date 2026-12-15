@@ -60,7 +60,7 @@ const { phase, busy, quick } = usePhases(step, (s) => {
   return layerOf(s) ? Array.from({ length: props.phases[layerOf(s) - 1] }, (_, n) => (n ? NEXT : FIRST)) : []
 })
 // Steps reached other than by one click forward (going back, loading a step): their count, passed to
-// the slot as `jump`. A <TypeText :key="jump"> is new after such a step and shows its text at once.
+// the slot as `jump`. A <StageText :jump="jump"> in a shown group shows its text at once after such a step.
 const jump = ref(0)
 watch(step, (now, old) => { if (now !== old + 1) jump.value++ })
 const typed = computed(() => [0, phase.value][step.value] ?? props.cmd.length)

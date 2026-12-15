@@ -1,6 +1,6 @@
 <script setup>
 import ProcessStage from './ProcessStage.vue'
-import TypeText from './TypeText.vue'
+import StageText from './StageText.vue'
 
 // One disk interrupt that arrives while a program computes on the same CPU.
 // Terminal output: real run on 2026-12-14, Debian 13 (Linux 6.12.63, x86-64 VM with a virtio disk).
@@ -27,7 +27,7 @@ const TABLE = [['0', 'divide error'], ['14', 'page fault'], ['n', 'disk handler'
       <div class="ps-note" style="top: 134px">data</div>
       <div v-for="n in 8" :key="n" class="ps-cell irq-sector" :class="{ 'irq-read': layer === 1 && phase >= 1 }" :style="{ left: 60 + n * 130 + 'px', top: '110px', width: '130px', '--wait': n * 45 + 'ms' }">512</div>
       <div class="ps-note" style="top: 324px">status</div>
-      <div class="ps-cell" style="left: 190px; top: 300px; width: 340px"><TypeText :key="jump" :text="phase < 3 ? 'busy' : 'done'" /></div>
+      <div class="ps-cell" style="left: 190px; top: 300px; width: 340px"><StageText :on="layer === 1" :jump="jump" :text="phase < 3 ? 'busy' : 'done'" /></div>
       <div class="ps-mark" :class="{ 'ps-off': phase < 3 }" style="width: 340px; transform: translate(190px, 300px)" />
     </div>
 
@@ -43,8 +43,8 @@ const TABLE = [['0', 'divide error'], ['14', 'page fault'], ['n', 'disk handler'
       <div class="ps-note" style="top: 134px">CPU</div>
       <div class="ps-note" style="top: 324px">kernel stack</div>
       <template v-for="(t, n) in STATE" :key="t">
-        <div class="ps-cell irq-free" :style="{ left: 260 + n * 340 + 'px', top: '110px', width: '340px' }"><TypeText :key="jump" :text="layer === 6 && phase < 3 - n ? '' : t" /></div>
-        <div class="ps-cell irq-free" :style="{ left: 260 + n * 340 + 'px', top: '300px', width: '340px' }"><TypeText :key="jump" :text="(layer === 3 ? phase < n + 1 : layer === 6 && phase >= 3 - n) ? '' : t" /></div>
+        <div class="ps-cell irq-free" :style="{ left: 260 + n * 340 + 'px', top: '110px', width: '340px' }"><StageText :on="layer === 3 || layer === 6" :jump="jump" :text="layer === 6 && phase < 3 - n ? '' : t" /></div>
+        <div class="ps-cell irq-free" :style="{ left: 260 + n * 340 + 'px', top: '300px', width: '340px' }"><StageText :on="layer === 3 || layer === 6" :jump="jump" :text="(layer === 3 ? phase < n + 1 : layer === 6 && phase >= 3 - n) ? '' : t" /></div>
       </template>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '340px', transform: `translate(${260 + (layer === 6 ? 3 - Math.min(Math.max(phase, 1), 3) : Math.min(Math.max(phase, 1), 3) - 1) * 340}px, ${layer === 6 ? 110 : 300}px)` }" />
     </div>
@@ -62,7 +62,7 @@ const TABLE = [['0', 'divide error'], ['14', 'page fault'], ['n', 'disk handler'
     <div class="ps-work" :class="{ 'ps-off': layer !== 5 }">
       <div class="ps-note" style="top: 134px">request</div>
       <div class="ps-cell" style="left: 260px; top: 110px; width: 480px">read 4096 bytes</div>
-      <div class="ps-cell" style="left: 740px; top: 110px; width: 340px"><TypeText :key="jump" :text="phase < 2 ? 'waiting' : 'complete'" /></div>
+      <div class="ps-cell" style="left: 740px; top: 110px; width: 340px"><StageText :on="layer === 5" :jump="jump" :text="phase < 2 ? 'waiting' : 'complete'" /></div>
       <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" style="width: 820px; transform: translate(260px, 110px)" />
       <div class="ps-note ps-ink" :class="{ 'ps-off': phase < 3 }" style="left: 260px; top: 324px">acknowledge: end of interrupt</div>
     </div>
