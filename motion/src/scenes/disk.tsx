@@ -16,7 +16,7 @@ import {
 } from '@motion-canvas/core';
 import {COLOR, FONT, STROKE, SHOW_CAPTIONS} from '../theme';
 import {FONT_FAMILY, Label} from '../components/parts';
-import {flash, pointOnPath, step, type Point} from '../components/motion';
+import {flash, pointOnPath, step, swapText, type Point} from '../components/motion';
 
 export const QUEUE = [98, 183, 37, 122, 14, 124, 65, 67];
 export const START = 53;
@@ -42,7 +42,8 @@ export function diskScene(name: string, moves: Move[]) {
     const rowH = Math.min(76, 600 / moves.length);
     const rowY = (k: number) => TOP_ROW + k * rowH;
 
-    const total = createSignal(0);
+    let total = 0;
+    const totalText = createRef<Txt>();
     const totalBox = createRef<Rect>();
     const caption = createRef<Txt>();
     const stepLabel = createRef<Txt>();
@@ -78,7 +79,8 @@ export function diskScene(name: string, moves: Move[]) {
           opacity={0}
         >
           <Txt
-            text={() => `Total ${Math.round(total())} cylinders`}
+            ref={totalText}
+            text="Total 0 cylinders"
             fontFamily={FONT_FAMILY}
             fontSize={LABEL}
             fill={COLOR.ink}
@@ -148,9 +150,7 @@ export function diskScene(name: string, moves: Move[]) {
 
     function* say(text: string) {
       if (!SHOW_CAPTIONS) return;
-      if (caption().opacity() > 0) yield* caption().opacity(0, 0.12);
-      caption().text(text);
-      yield* caption().opacity(1, 0.2);
+      yield* swapText(caption(), text);
     }
 
     const steps = moves.length;
@@ -199,19 +199,19 @@ export function diskScene(name: string, moves: Move[]) {
         : `從 ${at} 移到 ${mv.to}，移動 ${dist} 個 cylinder。`;
 
       yield* step(`move ${k + 1}`);
-      stepLabel().text(`Step ${k + 1} of ${steps}  ${name}`);
+
       const m = markers.get(mv.to);
+      total += dist;
       yield* all(
         say(text),
+        swapText(stepLabel(), `Step ${k + 1} of ${steps}  ${name}`),
         progress(1, dur, easeInOutCubic),
         delay(dur, all(
           pt.dot.scale(1, 0.17, easeOutCubic),
           pt.label.opacity(1, 0.2),
           token.opacity(0, 0.17),
-          (function* () {
-            total(total() + dist);
-            yield* flash(totalBox(), COLOR.node);
-          })(),
+          swapText(totalText(), `Total ${total} cylinders`),
+          flash(totalBox(), COLOR.node),
           ...(m ? [flash(m, COLOR.storage)] : []),
         )),
       );

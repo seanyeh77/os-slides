@@ -7,7 +7,7 @@ import {Node, Rect, Txt, makeScene2D} from '@motion-canvas/2d';
 import {all, createRef, createSignal} from '@motion-canvas/core';
 import {COLOR, FONT, STROKE, SHOW_CAPTIONS} from '../theme';
 import {FONT_FAMILY, Label} from '../components/parts';
-import {step, flash} from '../components/motion';
+import {step, flash, swapText} from '../components/motion';
 import {addProc, Area, move, TOKEN, type Proc} from '../components/os';
 
 const MONO = '"Geist Mono", "JetBrains Mono", Menlo, monospace';
@@ -23,6 +23,7 @@ export default makeScene2D(function* (view) {
   view.fill(COLOR.page);
   const value = createSignal(1);
   const sBox = createRef<Rect>();
+  const valueText = createRef<Txt>();
   const layer = createRef<Node>();
   const caption = createRef<Txt>();
 
@@ -36,7 +37,8 @@ export default makeScene2D(function* (view) {
       <Rect ref={sBox} x={S.x} y={S.y} width={S.w} height={S.h} fill={COLOR.storage} stroke={COLOR.ink} lineWidth={STROKE}
         layout direction="row" justifyContent="space-between" alignItems="center" padding={[0, 28]}>
         <Txt text="S.value" fontFamily={MONO} fontSize={FONT.label} fontWeight={600} fill={COLOR.ink} />
-        <Txt text={() => String(Math.round(value()))} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} />
+        {/* layout={false}: outside the row layout so swapText can move it. */}
+        <Txt ref={valueText} layout={false} text={String(value())} x={S.w / 2 - 28} offset={[1, 0]} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} />
       </Rect>
       <Area title="S.L  waiting list" x={QUEUE.x} y={QUEUE.y} width={QUEUE.w} height={QUEUE.h} />
       <Area title="Critical section" x={CS.x} y={CS.y} width={CS.w} height={CS.h} />
@@ -57,8 +59,8 @@ export default makeScene2D(function* (view) {
   const ROW_TOP = S.y + S.h / 2 + 75; // horizontal lane under the semaphore box
 
   function* waitCall(p: Proc, i: number) {
-    value(value() - 1); // an integer: change at once, never tween through fractions
-    yield* flash(sBox(), COLOR.storage);
+    value(value() - 1); // an integer: swap to the next value, never tween through fractions
+    yield* all(swapText(valueText(), String(value())), flash(sBox(), COLOR.storage));
     const from = p.rect().position();
     if (value() >= 0) {
       yield* move(p.rect(), [[from.x, from.y], [LANE_X, from.y], [LANE_X, ROW_TOP], [CS.x, ROW_TOP], [CS.x, CS.y]], 1.0);
@@ -77,6 +79,7 @@ export default makeScene2D(function* (view) {
     value(value() + 1);
     yield* all(
       move(p.rect(), [[here.x, here.y], [here.x, EXIT.y - 140], [EXIT.xs[exits], EXIT.y - 140], [EXIT.xs[exits++], EXIT.y]], 0.7),
+      swapText(valueText(), String(value())),
       flash(sBox(), COLOR.storage),
     );
     if (waiting.length) {

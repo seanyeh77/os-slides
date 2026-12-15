@@ -7,7 +7,7 @@ import {Line, Node, Rect, Txt, makeScene2D} from '@motion-canvas/2d';
 import {all, createRef, createSignal} from '@motion-canvas/core';
 import {COLOR, FONT, STROKE, SHOW_CAPTIONS} from '../theme';
 import {FONT_FAMILY, Label} from '../components/parts';
-import {step, flash} from '../components/motion';
+import {step, flash, swapText} from '../components/motion';
 import {move} from '../components/os';
 
 const MONO = '"Geist Mono", "JetBrains Mono", Menlo, monospace';
@@ -32,7 +32,8 @@ export default makeScene2D(function* (view) {
   const layer = createRef<Node>();
   const caption = createRef<Txt>();
   const rows = ALLOC.map(() => createRef<Rect>());
-  const fin = ALLOC.map(() => createSignal('false'));
+  const fin = ALLOC.map(() => createRef<Txt>());
+  const workText = createRef<Txt>();
 
   view.add(
     <Node>
@@ -47,13 +48,13 @@ export default makeScene2D(function* (view) {
           <Txt text={`P${i}`} fontFamily={FONT_FAMILY} fontSize={FONT.label} fontWeight={600} fill={COLOR.ink} x={COL.name - T.x0 - T.w / 2} offset={[-1, 0]} />
           <Txt text={fmt(a)} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} x={COL.alloc - T.x0 - T.w / 2} offset={[-1, 0]} />
           <Txt text={fmt(NEED[i])} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} x={COL.need - T.x0 - T.w / 2} offset={[-1, 0]} />
-          <Txt text={() => fin[i]()} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} x={COL.fin - T.x0 - T.w / 2} offset={[-1, 0]} />
+          <Txt ref={fin[i]} text="false" fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} x={COL.fin - T.x0 - T.w / 2} offset={[-1, 0]} />
         </Rect>
       ))}
       <Label text="Work  (A B C)" fontSize={FONT.label} fontWeight={600} x={W.x - W.w / 2} y={W.y - W.h / 2 - 32} offset={[-1, 0]} />
       <Rect ref={workBox} x={W.x} y={W.y} width={W.w} height={W.h} fill={COLOR.storage} stroke={COLOR.ink} lineWidth={STROKE}
-        justifyContent="center" alignItems="center" layout>
-        <Txt text={() => fmt(work())} fontFamily={MONO} fontSize={FONT.title} fill={COLOR.ink} />
+        justifyContent="center" alignItems="center">
+        <Txt ref={workText} text={fmt(work())} fontFamily={MONO} fontSize={FONT.title} fill={COLOR.ink} />
       </Rect>
       <Txt ref={check} text="" fontFamily={MONO} fontSize={FONT.caption} fill={COLOR.ink} x={W.x - W.w / 2} y={W.y + W.h / 2 + 60} offset={[-1, 0]} />
       <Label text="Safe sequence" fontSize={FONT.label} fontWeight={600} x={SEQ.x0 - SEQ.w / 2} y={SEQ.y - 45 - 42} offset={[-1, 0]} />
@@ -71,8 +72,7 @@ export default makeScene2D(function* (view) {
     yield* step(`P${i}`);
     const w = work();
     say(`第 ${k + 1} 輪：P${i} 的 Need (${NEED[i].join(', ')}) ≤ Work (${w.join(', ')})，可以完成，歸還 Allocation (${ALLOC[i].join(', ')})。`);
-    check().text(`Need ${fmt(NEED[i])} <= Work ${fmt(w)}`);
-    yield* all(rows[i]().fill(COLOR.service, 0.25), check().opacity(1, 0.2));
+    yield* all(rows[i]().fill(COLOR.service, 0.25), swapText(check(), `Need ${fmt(NEED[i])} <= Work ${fmt(w)}`));
     // The Allocation travels from the row to Work along the lane right of the table.
     const card = createRef<Rect>();
     const start: [number, number] = [T.x0 + T.w, rowY(i)];
@@ -87,7 +87,6 @@ export default makeScene2D(function* (view) {
     yield* card().scale(0, 0.17);
     card().remove();
     work([w[0] + ALLOC[i][0], w[1] + ALLOC[i][1], w[2] + ALLOC[i][2]]);
-    fin[i]('true');
     const seq = createRef<Rect>();
     layer().add(
       <Rect ref={seq} x={SEQ.x0 + k * (SEQ.w + SEQ.gap)} y={SEQ.y} width={SEQ.w} height={90} fill={COLOR.service} stroke={COLOR.ink} lineWidth={STROKE}
@@ -95,15 +94,20 @@ export default makeScene2D(function* (view) {
         <Txt text={`P${i}`} fontFamily={FONT_FAMILY} fontSize={FONT.label} fontWeight={600} fill={COLOR.ink} />
       </Rect>,
     );
-    yield* all(flash(workBox(), COLOR.storage), rows[i]().fill(COLOR.node, 0.25), seq().scale(1, 0.17));
+    yield* all(
+      swapText(workText(), fmt(work())),
+      flash(workBox(), COLOR.storage),
+      swapText(fin[i](), 'true'),
+      rows[i]().fill(COLOR.node, 0.25),
+      seq().scale(1, 0.17),
+    );
   }
   yield* step('safe');
   say('五個 process 都能完成，系統是 safe state，safe sequence 為 P1、P3、P4、P2、P0。');
-  check().text('');
   const box = createRef<Rect>();
   layer().add(
     <Rect ref={box} x={SEQ.x0 + 2 * (SEQ.w + SEQ.gap)} y={SEQ.y} width={5 * SEQ.w + 4 * SEQ.gap + 24} height={112}
       stroke={COLOR.accent} lineWidth={4} opacity={0} />,
   );
-  yield* box().opacity(1, 0.25);
+  yield* all(swapText(check(), ''), box().opacity(1, 0.25));
 });

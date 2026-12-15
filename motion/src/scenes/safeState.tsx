@@ -9,7 +9,7 @@ import {Line, Node, Rect, Txt, makeScene2D} from '@motion-canvas/2d';
 import {all, createRef, delay, waitFor, type Reference} from '@motion-canvas/core';
 import {COLOR, FONT, STROKE, SHOW_CAPTIONS} from '../theme';
 import {FONT_FAMILY, Label} from '../components/parts';
-import {step, flash, type Point} from '../components/motion';
+import {step, flash, type Point, swapText} from '../components/motion';
 import {move} from '../components/os';
 
 const MAX = [10, 4, 9];
@@ -78,7 +78,7 @@ export default makeScene2D(function* (view) {
   // Drive tokens: pool holds the free ones in order, held[p] the ones in row p's slots.
   let pool: Rect[] = [];
   let held: Rect[][] = [[], [], []];
-  const setFree = () => freeCount().text(`${pool.length} drives`);
+  const setFree = () => swapText(freeCount(), `${pool.length} drives`);
   const drive = (at: Point, fill: string = COLOR.storage) => {
     const r = createRef<Rect>();
     layer().add(<Rect ref={r} position={at} size={SLOT.w - 16} fill={fill} stroke={COLOR.ink} lineWidth={STROKE} scale={0} />);
@@ -87,9 +87,8 @@ export default makeScene2D(function* (view) {
   function* build(holding: number[], free: number, extra?: number) {
     pool = Array.from({length: free}, (_, k) => drive(poolPos(k)));
     held = holding.map((h, p) => Array.from({length: h}, (_, k) => drive(slotPos(p, k), p === extra && k === h - 1 ? COLOR.accent : COLOR.storage)));
-    setFree();
     const all_ = [...held.flat(), ...pool];
-    yield* all(...all_.map((d, i) => delay(i * 0.03, d.scale(1, 0.17))));
+    yield* all(setFree(), ...all_.map((d, i) => delay(i * 0.03, d.scale(1, 0.17))));
   }
 
   // The drives a process still needs travel from the pool into its empty slots.
@@ -97,8 +96,8 @@ export default makeScene2D(function* (view) {
     const moving = pool.splice(pool.length - n, n).reverse();
     const start = held[p].length;
     held[p].push(...moving);
-    setFree();
     yield* all(
+      setFree(),
       ...moving.map((d, i) => {
         const from = d.position() as unknown as {x: number; y: number};
         const to = slotPos(p, start + i);
@@ -118,7 +117,7 @@ export default makeScene2D(function* (view) {
         return delay(i * 0.05, all(move(d, [[from.x, from.y], [to[0], from.y], to], 0.8), d.fill(COLOR.storage, 0.3)));
       }),
     );
-    setFree();
+    yield* setFree();
   }
   let seqCount = 0;
   function* addSeq(p: number) {
@@ -133,17 +132,12 @@ export default makeScene2D(function* (view) {
   }
   function* finish(p: number) {
     const need = MAX[p] - held[p].length;
-    status[p]().text(`needs ${need}`);
-    yield* all(rows[p]().fill(COLOR.service, 0.25), take(p, need));
-    status[p]().text('done');
-    yield* giveBack(p);
+    yield* all(swapText(status[p](), `needs ${need}`), rows[p]().fill(COLOR.service, 0.25), take(p, need));
+    yield* all(swapText(status[p](), 'done'), giveBack(p));
     yield* all(rows[p]().fill(COLOR.node, 0.25), addSeq(p));
   }
   function* setVerdict(text: string, color = COLOR.ink) {
-    yield* verdict().opacity(0, 0.15);
-    verdict().text(text);
-    verdict().fill(color);
-    yield* verdict().opacity(1, 0.2);
+    yield* swapText(verdict(), text, () => verdict().fill(color));
   }
 
   // Opening: the table, then the drives: P0 holds 5, P1 2, P2 2, and 3 are free.
@@ -166,12 +160,16 @@ export default makeScene2D(function* (view) {
 
   yield* step('P2 gets 1 more');
   say('反例：回到開始，但先多給 P2 一台。P2 持有 3 台，只剩 2 台。');
-  yield* all(verdict().opacity(0, 0.2), seqLayer().opacity(0, 0.2), ...[...pool, ...held.flat()].map(d => d.scale(0, 0.17)));
+  yield* all(
+    swapText(verdict(), ''),
+    ...status.map(t => swapText(t(), '')),
+    seqLayer().opacity(0, 0.2),
+    ...[...pool, ...held.flat()].map(d => d.scale(0, 0.17)),
+  );
   layer().removeChildren();
   seqLayer().removeChildren();
   seqLayer().opacity(1);
   seqCount = 0;
-  status.forEach(s => s().text(''));
   rows.forEach(r => r().fill(COLOR.page));
   yield* build([5, 2, 3], 2, 2);
 
@@ -184,9 +182,9 @@ export default makeScene2D(function* (view) {
       delay(i * 0.15, all(rows[p]().stroke(COLOR.accent, 0.25), rows[p]().lineWidth(5, 0.25))),
     ),
   );
-  status[0]().text(`needs 5`);
-  status[2]().text(`needs 6`);
-  status[0]().fill(COLOR.accentText);
-  status[2]().fill(COLOR.accentText);
-  yield* setVerdict('Unsafe', COLOR.accentText);
+  yield* all(
+    swapText(status[0](), 'needs 5', () => status[0]().fill(COLOR.accentText)),
+    swapText(status[2](), 'needs 6', () => status[2]().fill(COLOR.accentText)),
+    setVerdict('Unsafe', COLOR.accentText),
+  );
 });

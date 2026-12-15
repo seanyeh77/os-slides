@@ -11,7 +11,7 @@ import {Circle, Line, Node, Rect, Txt, makeScene2D} from '@motion-canvas/2d';
 import {all, createRef, delay, easeInOutCubic, waitFor, type Reference} from '@motion-canvas/core';
 import {COLOR, FONT, STROKE, SHOW_CAPTIONS} from '../theme';
 import {FONT_FAMILY, Label} from '../components/parts';
-import {step, flash, type Point} from '../components/motion';
+import {step, flash, type Point, swapText} from '../components/motion';
 
 const P = {r: 90, x: 680};
 const R = {w: 280, h: 170, y: 300};
@@ -103,16 +103,14 @@ export default makeScene2D(function* (view) {
     line.lineDash(kind === 'claim' ? DASH : []);
     line.stroke(color);
     line.lineWidth(color === COLOR.line ? STROKE + 1 : 6);
-    e.label().text(text);
-    e.label().fill(color === COLOR.line ? COLOR.dim : COLOR.accentText);
-    yield* line.end(1, 0.5, easeInOutCubic);
+    yield* all(
+      line.end(1, 0.5, easeInOutCubic),
+      swapText(e.label(), text, () => e.label().fill(color === COLOR.line ? COLOR.dim : COLOR.accentText)),
+    );
   }
 
   function* say2(text: string, color = COLOR.ink) {
-    yield* verdict().opacity(0, 0.15);
-    verdict().text(text);
-    verdict().fill(color);
-    yield* verdict().opacity(1, 0.2);
+    yield* swapText(verdict(), text, () => verdict().fill(color));
   }
 
   // Opening: the four nodes, then every claim edge (both processes claim both resources).

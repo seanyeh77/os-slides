@@ -7,7 +7,7 @@ import {Node, Rect, Txt, makeScene2D} from '@motion-canvas/2d';
 import {all, createRef, createSignal, type ThreadGenerator} from '@motion-canvas/core';
 import {COLOR, FONT, STROKE, SHOW_CAPTIONS} from '../theme';
 import {FONT_FAMILY, Label} from '../components/parts';
-import {step, flash} from '../components/motion';
+import {step, flash, swapText} from '../components/motion';
 import {move} from '../components/os';
 
 const MONO = '"Geist Mono", "JetBrains Mono", Menlo, monospace';
@@ -36,6 +36,8 @@ export default makeScene2D(function* (view) {
   };
   const regName = {P: 'ax', C: 'bx'};
   const regVal = {P: ax, C: bx};
+  const valText = {P: createRef<Txt>(), C: createRef<Txt>()};
+  const counterText = createRef<Txt>();
   const regX = (s: 'P' | 'C') => SIDE[s] + BOX.w / 2 - 30 - REG.w / 2;
   const regY = BOX.y + REG.dy;
 
@@ -52,7 +54,8 @@ export default makeScene2D(function* (view) {
       <Rect ref={regBox[s]} x={regX(s)} y={regY} width={REG.w} height={REG.h} fill={COLOR.service} stroke={COLOR.ink} lineWidth={STROKE}
         layout direction="row" justifyContent="space-between" alignItems="center" padding={[0, 20]}>
         <Txt text={regName[s]} fontFamily={MONO} fontSize={FONT.label} fontWeight={600} fill={COLOR.ink} />
-        <Txt text={() => (regVal[s]() === null ? '' : String(regVal[s]()))} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} />
+        {/* layout={false}: the value sits outside the row layout so swapText can move it. */}
+        <Txt ref={valText[s]} layout={false} text="" x={REG.w / 2 - 20} offset={[1, 0]} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} />
       </Rect>
     </Node>
   );
@@ -66,7 +69,7 @@ export default makeScene2D(function* (view) {
       <Rect ref={memBox} x={MEM.x} y={MEM.y} width={MEM.w} height={MEM.h} fill={COLOR.storage} stroke={COLOR.ink} lineWidth={STROKE}
         layout direction="row" justifyContent="space-between" alignItems="center" padding={[0, 28]}>
         <Txt text="counter" fontFamily={MONO} fontSize={FONT.label} fontWeight={600} fill={COLOR.ink} />
-        <Txt text={() => String(counter())} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} />
+        <Txt ref={counterText} layout={false} text={String(counter())} x={MEM.w / 2 - 28} offset={[1, 0]} fontFamily={MONO} fontSize={FONT.label} fill={COLOR.ink} />
       </Rect>
       {side('P', 'Producer')}
       {side('C', 'Consumer')}
@@ -114,38 +117,38 @@ export default makeScene2D(function* (view) {
   yield* highlight('P', 0);
   yield* carry(5, true, 'P');
   ax(5);
-  yield* flash(regBox.P());
+  yield* all(swapText(valText.P(), '5'), flash(regBox.P()));
 
   yield* step('P2');
   say('Producer 指令 2：ax 加 1，此時發生 context switch。');
   yield* highlight('P', 1);
   ax(6);
-  yield* flash(regBox.P());
+  yield* all(swapText(valText.P(), '6'), flash(regBox.P()));
 
   yield* step('C1');
   say('Consumer 指令 1：counter 仍是 5，讀進 bx。');
   yield* highlight('C', 0);
   yield* carry(5, true, 'C');
   bx(5);
-  yield* flash(regBox.C());
+  yield* all(swapText(valText.C(), '5'), flash(regBox.C()));
 
   yield* step('C2');
   say('Consumer 指令 2：bx 減 1。');
   yield* highlight('C', 1);
   bx(4);
-  yield* flash(regBox.C());
+  yield* all(swapText(valText.C(), '4'), flash(regBox.C()));
 
   yield* step('P3');
   say('Producer 指令 3：ax 的 6 寫回 counter。');
   yield* highlight('P', 2);
   yield* carry(6, false, 'P');
   counter(6);
-  yield* flash(memBox(), COLOR.storage);
+  yield* all(swapText(counterText(), '6'), flash(memBox(), COLOR.storage));
 
   yield* step('C3');
   say('Consumer 指令 3：bx 的 4 蓋掉 6，最後是 4，正確答案應為 5。');
   yield* highlight('C', 2);
   yield* carry(4, false, 'C');
   counter(4);
-  yield* all(memBox().stroke(COLOR.accent, 0.25), memBox().lineWidth(5, 0.25), verdict().opacity(1, 0.25));
+  yield* all(swapText(counterText(), '4'), memBox().stroke(COLOR.accent, 0.25), memBox().lineWidth(5, 0.25), verdict().opacity(1, 0.25));
 });
