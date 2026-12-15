@@ -53,3 +53,6 @@
 - 第 9 張：P1 等 R1（P2 持有），P2 等 R3（P3 持有），P3 等 R2（P1、P2 持有）。沒有任何 process 可以先完成。
 - 第 10 張：P4 完成並釋放 R2 的 instance，P3 的 request edge 變成 assignment edge，cycle 消失，P3 完成後 P1 也能繼續。
 - 兩張圖都是課本的例子，edge 已用 deadlock detection 演算法檢查，結果在 NOTES。Graph 是 OS 內部的模型，不放 terminal。
+- 第 22 張：Resource-Allocation Graph Algorithm（Motion Canvas 動畫，表格規則抓不到）
+- 第 23 張：Safe State：12 台 Tape Drive（Motion Canvas 動畫，表格規則抓不到）
+- 第 27 張：執行 Safety Algorithm（Motion Canvas 動畫，表格規則抓不到）

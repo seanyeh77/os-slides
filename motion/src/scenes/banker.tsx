@@ -66,7 +66,7 @@ export default makeScene2D(function* (view) {
   );
   const say = (s: string) => (caption() ? caption().text(s) : undefined);
 
-  say('Work 從 Available (3, 3, 2) 開始，每一輪從編號小的 process 開始找 Need ≤ Work。');
+  say('Work 從 Available (3, 3, 2) 開始，每一輪任選一個 Need ≤ Work 的 process。');
   for (let k = 0; k < ORDER.length; k++) {
     const i = ORDER[k];
     yield* step(`P${i}`);
