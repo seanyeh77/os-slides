@@ -37,7 +37,7 @@ Process 連續使用 CPU 計算的一段時間。相對地，等待 I/O 完成�
 layout: figure
 chapter: Ch 1 · Basic Concepts
 clicks: 3
-takeaway: Process 的執行是 CPU burst 與 I/O burst 交替的循環。
+takeaway: CPU burst 與 I/O burst 交替出現；實測 burst 多為短的，長度近似指數或 hyperexponential 分布。
 ---
 
 # CPU-I/O Burst Cycle
@@ -50,7 +50,7 @@ takeaway: Process 的執行是 CPU burst 與 I/O burst 交替的循環。
     'Process 先使用 CPU 計算一段時間。',
     '發出 I/O request 後，I/O 完成前不需要 CPU；CPU 改給另一個 process，若沒有則閒置。',
     'I/O 完成後又回到 CPU 繼續計算。',
-    '重複這個循環直到 process 結束。實測的 burst 長度呈指數分布，短的多、長的少。',
+    '重複這個循環，直到 process 結束。',
   ]"
 />
 
@@ -88,7 +88,7 @@ Ready queue 中有 P1、P2、P3 在等 CPU，scheduler 決定接下來由誰執�
 layout: figure
 chapter: Ch 1 · Basic Concepts
 clicks: 4
-takeaway: 只在時機 1 與 4 排程稱為 non-preemptive；時機 2 與 3 也會排程則稱為 preemptive。
+takeaway: 只在 running 轉 waiting 與 process 結束時排程為 non-preemptive；轉回 ready 時也排程則為 preemptive。
 ---
 
 # Scheduling 的四個時機

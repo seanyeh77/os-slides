@@ -42,8 +42,8 @@
 - 步驟 1：Process 先使用 CPU 計算一段時間。
 - 步驟 2：發出 I/O request 後，I/O 完成前不需要 CPU；CPU 改給另一個 process，若沒有則閒置。
 - 步驟 3：I/O 完成後又回到 CPU 繼續計算。
-- 步驟 4：重複這個循環直到 process 結束。實測的 burst 長度呈指數分布，短的多、長的少。
-- 結論：Process 的執行是 CPU burst 與 I/O burst 交替的循環。
+- 步驟 4：重複這個循環，直到 process 結束。
+- 結論：CPU burst 與 I/O burst 交替出現；實測 burst 多為短的，長度近似指數或 hyperexponential 分布。
 - 補充：實際量測 CPU burst 的長度，畫成直方圖是大量短 burst、少數長 burst 的分布 (課本 Figure 6.2)。
 
 ## 第 7 張：兩種 Process
@@ -72,7 +72,7 @@
 - 步驟 3：時機 2，接手的 P2 用完 CPU 時間，timer interrupt 把它換回 ready。
 - 步驟 4：時機 3，P1 的 I/O 完成，從 waiting 回到 ready。這時 CPU 上可能有別的 process，換不換由 scheduler 決定。
 - 步驟 5：時機 4，P2 再次拿到 CPU 並做完。CPU 空出來，必須選下一個。
-- 結論：只在時機 1 與 4 排程稱為 non-preemptive；時機 2 與 3 也會排程則稱為 preemptive。
+- 結論：只在 running 轉 waiting 與 process 結束時排程為 non-preemptive；轉回 ready 時也排程則為 preemptive。
 
 例子來源：課本（Silberschatz）的四個時機，編號相同。P1 與 P2 的順序是說明用的例子，不是實際執行的輸出。
 
