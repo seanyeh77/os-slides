@@ -88,6 +88,7 @@ Ready queue 中有 P1、P2、P3 在等 CPU，scheduler 決定接下來由誰執�
 layout: figure
 chapter: Ch 1 · Basic Concepts
 clicks: 4
+takeaway: 只在時機 1 與 4 排程稱為 non-preemptive；時機 2 與 3 也會排程則稱為 preemptive。
 ---
 
 # Scheduling 的四個時機

@@ -63,7 +63,7 @@ items:
 layout: figure
 chapter: Ch 2 · Scheduling Algorithms
 clicks: 3
-takeaway: Waiting = 完成 − arrival − burst：P1 0、P2 4、P3 6 ms，平均 (0 + 4 + 6) / 3 = 3.33 ms
+takeaway: Waiting time = 完成 − arrival − burst：P1 0、P2 4、P3 6 ms，平均 (0 + 4 + 6) / 3 = 3.33 ms
 ---
 
 # 範例：FCFS，到達時間不同
@@ -73,7 +73,7 @@ takeaway: Waiting = 完成 − arrival − burst：P1 0、P2 4、P3 6 ms，平�
   :segs="[['P1', 0, 5], ['P2', 5, 8], ['P3', 8, 10]]"
   :show="[0, 1, 2, 3]"
   :captions="[
-    '時間軸從 0 開始，依 Step 1 到 4 一格一格畫。',
+    '畫 Gantt chart：每個 process 的開始時間取前一個的完成時間與自己 arrival 的較大者。',
     '時間 0 只有 P1 到達，P1 執行到 burst 用完，5 ms 結束。',
     '5 ms 時 P2 與 P3 都已到達，FCFS 選先到的 P2，執行到 8 ms。',
     '8 ms 只剩 P3，執行到 10 ms，全部完成。',

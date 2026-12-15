@@ -72,6 +72,7 @@
 - 步驟 3：時機 2，接手的 P2 用完 CPU 時間，timer interrupt 把它換回 ready。
 - 步驟 4：時機 3，P1 的 I/O 完成，從 waiting 回到 ready。這時 CPU 上可能有別的 process，換不換由 scheduler 決定。
 - 步驟 5：時機 4，P2 再次拿到 CPU 並做完。CPU 空出來，必須選下一個。
+- 結論：只在時機 1 與 4 排程稱為 non-preemptive；時機 2 與 3 也會排程則稱為 preemptive。
 
 例子來源：課本（Silberschatz）的四個時機，編號相同。P1 與 P2 的順序是說明用的例子，不是實際執行的輸出。
 
@@ -170,6 +171,7 @@ NOTE 欄：
 講稿：
 
 - P1 在 0 ms 到達、burst 5 ms；P2 在 1 ms 到達、burst 3 ms；P3 在 2 ms 到達、burst 2 ms。
+- 畫 Gantt chart：每個 process 的開始時間取前一個的完成時間與自己 arrival 的較大者。
 - 時間 0 只有 P1，執行到 5 ms；5 ms 時 P2 與 P3 都到了，FCFS 選先到的 P2，到 8 ms；最後 P3 到 10 ms。
 - Waiting time = 完成時間 − arrival − burst：P1 5 − 0 − 5 = 0、P2 8 − 1 − 3 = 4、P3 10 − 2 − 2 = 6 ms，平均 3.33 ms。
 
