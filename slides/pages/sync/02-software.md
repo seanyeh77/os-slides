@@ -131,14 +131,14 @@ P1 重新進入時執行 turn = 0，覆蓋 P0 的設定，所以 P0 最多等 P1
 ---
 layout: textbook
 chapter: Ch 2 · Software Solutions
-clicks: 2
+clicks: 5
 ---
 
 # Producer 與 Consumer 的 CS 範圍
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
 
-```c {3-6|5-6|5}{at:1}
+```c {3-6|3-6|5-6|5-6|5|5}{at:1}
 // producer
 while (true) {
   while (counter == SIZE) ;
@@ -148,7 +148,7 @@ while (true) {
 }
 ```
 
-```c {3-6|5-6|5}{at:1}
+```c {3-6|3-6|5-6|5-6|5|5}{at:1}
 // consumer
 while (true) {
   while (counter == 0) ;
@@ -162,7 +162,7 @@ while (true) {
 
 ::note::
 
-<Note :notes="['整個迴圈都在 CS 內：consumer 在 CS 內等資料，producer 進不了 CS，deadlock。', 'counter 與 computing() 在 CS 內：正確，但 computing 也被鎖住，效能差。', '只有 counter++ 與 counter-- 在 CS 內：正確，concurrency 最高。']" />
+<Note :notes="['整個迴圈都包在 CS 內，結果正確嗎？', '錯誤：consumer 在 CS 內等資料，producer 進不了 CS，deadlock。', '只包 counter 與 computing()，結果如何？', '正確，但 computing() 不碰共用資料也被鎖住，效能差。', '只包 counter++ 與 counter--，結果如何？', '正確，CS 最短，concurrency 最高。']" />
 
 ---
 layout: definition
