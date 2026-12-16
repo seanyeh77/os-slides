@@ -60,12 +60,12 @@ clicks: 8
     '沒有 handler 就執行預設動作：結束 process。結束作用在所有 thread，四個一起結束，exit status 為 143。',
   ]"
   :boxes="[
-    { x: 0, y: 120, w: 1400, h: 380, c: 'outer', t: 'Process, pid 548', at: 'top' },
+    { x: 0, y: 120, w: 1400, h: 380, c: 'outer', t: 'Process, pid 3971789', at: 'top' },
     { x: 1025, y: 160, w: 340, h: 70, c: 'node', t: 'Process pending' },
-    { x: 55, y: 300, w: 300, h: 130, c: 'svc', t: 'main, tid 548\nblocks SIGINT\nblocks SIGUSR2', hl: [9] },
-    { x: 385, y: 300, w: 300, h: 130, c: 'svc', t: 'T1, tid 549\nblocks SIGINT\nblocks SIGUSR2', hl: [9] },
-    { x: 715, y: 300, w: 300, h: 130, c: 'svc', t: 'T2, tid 550\nblocks SIGUSR2', hl: [3, 5, 9] },
-    { x: 1045, y: 300, w: 300, h: 130, c: 'svc', t: 'S, tid 551\nblocks SIGUSR2\nwaits in sigwait()', hl: [7, 9] },
+    { x: 55, y: 300, w: 300, h: 130, c: 'svc', t: 'main, tid 3971789\nblocks SIGINT\nblocks SIGUSR2', hl: [9] },
+    { x: 385, y: 300, w: 300, h: 130, c: 'svc', t: 'T1, tid 3971790\nblocks SIGINT\nblocks SIGUSR2', hl: [9] },
+    { x: 715, y: 300, w: 300, h: 130, c: 'svc', t: 'T2, tid 3971791\nblocks SIGUSR2', hl: [3, 5, 9] },
+    { x: 1045, y: 300, w: 300, h: 130, c: 'svc', t: 'S, tid 3971792\nblocks SIGUSR2\nwaits in sigwait()', hl: [7, 9] },
     { x: 450, y: 0, w: 500, h: 80, c: 'bar', t: 'SIGSEGV\nT2 writes to address 0', from: 2, until: 3 },
     { x: 450, y: 0, w: 500, h: 80, c: 'bar', t: 'SIGINT\nkill(pid, SIGINT)', from: 4, until: 5 },
     { x: 450, y: 0, w: 500, h: 80, c: 'bar', t: 'SIGUSR2\nkill(pid, SIGUSR2)', from: 6, until: 7 },

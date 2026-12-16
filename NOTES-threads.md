@@ -149,29 +149,29 @@ Note：
 
 - 開始：機制分兩部分。第一，signal 的對象：由某個 thread 自己的指令引起的（例如存取違規），對象就是那個 thread；用 kill() 送的，對象是整個 process，先放進 process pending。第二，每個 thread 有自己的 signal mask，被遮蔽的 signal 不會交給它。這個程式中 main 與 T1 遮蔽 SIGINT，四個 thread 都遮蔽 SIGUSR2，S 則呼叫 sigwait() 等 SIGUSR2。
 - 第 1 次點擊：T2 寫入位址 0，CPU 產生 exception，kernel 轉成 SIGSEGV。原因是 T2 自己的那條指令，所以直接交給 T2，不會給別的 thread。這對應課本的「送給對應的 thread」。
-- 第 2 次點擊：T2 沒有遮蔽 SIGSEGV，kernel 讓 T2 中斷目前的工作，在 T2 上執行 handler，輸出「Segmentation fault handled in T2 (tid 550)」。
+- 第 2 次點擊：T2 沒有遮蔽 SIGSEGV，kernel 讓 T2 中斷目前的工作，在 T2 上執行 handler，輸出「Segmentation fault handled in T2 (tid 3971791)」。
 - 第 3 次點擊：kill(pid, SIGINT) 指定 process，不是 thread，所以 SIGINT 先放進 process pending。
-- 第 4 次點擊：Kernel 找一個沒有遮蔽 SIGINT 的 thread。Main 與 T1 遮蔽，只剩 T2，於是在 T2 上執行 handler，輸出「Interrupt handled in T2 (tid 550)」。這對應「送給某些 thread」：只有沒遮蔽的 thread 會收到。
+- 第 4 次點擊：Kernel 找一個沒有遮蔽 SIGINT 的 thread。Main 與 T1 遮蔽，只剩 T2，於是在 T2 上執行 handler，輸出「Interrupt handled in T2 (tid 3971791)」。這對應「送給某些 thread」：只有沒遮蔽的 thread 會收到。
 - 第 5 次點擊：kill(pid, SIGUSR2) 同樣先放進 process pending。
-- 第 6 次點擊：四個 thread 都遮蔽 SIGUSR2，平常會一直留在 pending；但 S 正在 sigwait() 等它，kernel 把它從 pending 取出，讓 sigwait() 回傳 SIGUSR2，不執行 handler。輸出「User defined signal 2 taken by sigwait in S (tid 551)」。這對應「指定一個 thread 接收」：其他 thread 全部遮蔽，只讓一個專門的 thread 等。
+- 第 6 次點擊：四個 thread 都遮蔽 SIGUSR2，平常會一直留在 pending；但 S 正在 sigwait() 等它，kernel 把它從 pending 取出，讓 sigwait() 回傳 SIGUSR2，不執行 handler。輸出「User defined signal 2 taken by sigwait in S (tid 3971792)」。這對應「指定一個 thread 接收」：其他 thread 全部遮蔽，只讓一個專門的 thread 等。
 - 第 7 次點擊：kill(pid, SIGTERM) 放進 process pending，這個程式沒有為 SIGTERM 設定 handler。
 - 第 8 次點擊：沒有 handler 就執行預設動作，SIGTERM 的預設動作是結束 process。結束作用在 process 的所有 thread，四個一起結束，shell 顯示 Terminated，exit status 143（128 + 15）。這對應「送給每個 thread」。
 
 被問到時：Linux 上送給 process 的 signal 只交給一個沒有遮蔽它的 thread 處理；若有多個符合，由 kernel 挑選，程式不能指定。結束、停止這類預設動作則作用在整個 process。
 
-程式與輸出來源：slides/demos/threads/signals.c，2026-12-17 在 Linux 6.18 上以 `gcc -O2 -pthread` 編譯執行。輸出：
+程式與輸出來源：slides/demos/threads/signals.c，2026-12-17 在 Debian 13 主機 service 上以 `gcc -O2 -pthread` 編譯執行（thread 的建立順序每次可能不同，輸出前幾行的順序也會不同）。輸出：
 
 ```
-pid 548, main tid 548
-T1 tid 549
-T2 tid 550
-S tid 551
+pid 3971789, main tid 3971789
+T1 tid 3971790
+S tid 3971792
+T2 tid 3971791
 1. T2 writes to address 0
-   Segmentation fault handled in T2 (tid 550)
+   Segmentation fault handled in T2 (tid 3971791)
 2. kill(pid, SIGINT), main and T1 block SIGINT
-   Interrupt handled in T2 (tid 550)
+   Interrupt handled in T2 (tid 3971791)
 3. kill(pid, SIGUSR2), only S waits for it
-   User defined signal 2 taken by sigwait in S (tid 551)
+   User defined signal 2 taken by sigwait in S (tid 3971792)
 4. kill(pid, SIGTERM), no handler
 Terminated
 exit status 143

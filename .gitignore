@@ -3,3 +3,4 @@ dist/
 slides/public/motion/
 slides/check-sample-*.md
 .DS_Store
+slides/demos/threads/signals
