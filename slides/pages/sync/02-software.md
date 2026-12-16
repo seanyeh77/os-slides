@@ -160,9 +160,7 @@ while (true) {
 
 </div>
 
-::note::
-
-<Note :notes="['整個迴圈都包在 CS 內，結果正確嗎？', '錯誤：consumer 在 CS 內等資料，producer 進不了 CS，deadlock。', '只包 counter 與 computing()，結果如何？', '正確，但 computing() 不碰共用資料也被鎖住，效能差。', '只包 counter++ 與 counter--，結果如何？', '正確，CS 最短，concurrency 最高。']" />
+<ClickLine :lines="['整個迴圈都包在 CS 內，結果正確嗎？', '!錯誤：consumer 在 CS 內等資料，producer 進不了 CS，deadlock。', '只包 counter 與 computing()，結果正確嗎？', '!正確，但 computing() 不碰共用資料也被鎖住，效能差。', '只包 counter++ 與 counter--，結果正確嗎？', '!正確，CS 最短，concurrency 最高。']" />
 
 ---
 layout: definition
