@@ -1,52 +1,680 @@
 {
   "slides": [
-    {"n": 5, "title": "Layered File System", "items": [
-      {"say": "Application programs enter the file system through system calls at the top.", "kind": "step", "must": true, "any": ["application program", "應用程式", "system call", "系統呼叫", "read(", "write("]},
-      {"say": "The logical file system manages metadata: directories and file-control blocks.", "kind": "step", "must": true, "any": ["logical file system", "邏輯檔案系統", "metadata", "中繼資料", "FCB", "inode"]},
-      {"say": "The logical file system checks protection before the request goes down.", "kind": "check", "must": true, "any": ["protection", "permission", "權限", "保護", "存取控制", "EACCES"]},
-      {"say": "The file-organization module maps logical block numbers to physical block numbers.", "kind": "step", "must": true, "any": ["file-organization module", "file organization module", "檔案組織模組", "logical block", "邏輯區塊", "physical block"]},
-      {"say": "The file-organization module also tracks unallocated blocks with the free-space manager.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["free-space", "free space", "可用空間", "空閒空間", "未配置", "bitmap"]},
-      {"say": "The basic file system issues generic block read/write commands to the right driver.", "kind": "step", "must": true, "any": ["basic file system", "基本檔案系統", "generic command", "通用命令", "block I/O", "read block"]},
-      {"say": "The basic file system manages the memory buffers and caches that hold blocks.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["buffer", "cache", "緩衝", "快取", "page cache"]},
-      {"say": "I/O control (device drivers and interrupt handlers) turns the commands into hardware-specific instructions for the device.", "kind": "step", "must": true, "any": ["I/O control", "I/O 控制", "device driver", "驅動程式", "interrupt handler", "中斷處理"]}
-    ]},
-    {"n": 8, "title": "open() 與 read() 的流程", "items": [
-      {"say": "open() first searches the system-wide open-file table to see whether the file is already in use.", "kind": "check", "must": true, "any": ["system-wide open-file table", "system-wide", "全系統", "已經開啟", "已被開啟", "already open"]},
-      {"say": "If it is not already open, the directory structure is searched for the name and the FCB is copied into memory.", "kind": "step", "must": true, "any": ["directory structure", "搜尋目錄", "目錄結構", "查目錄", "FCB", "inode"]},
-      {"say": "If the name does not exist, open() fails with an error.", "kind": "failure", "must": false, "reason": "optional in the blind ledger", "any": ["ENOENT", "No such file", "不存在", "找不到", "-1"]},
-      {"say": "open() checks the access permissions against the requested mode.", "kind": "check", "must": true, "any": ["permission", "權限", "access rights", "O_RDONLY", "EACCES", "Permission denied"]},
-      {"say": "An entry in the per-process open-file table is made that points to the system-wide entry.", "kind": "step", "must": true, "any": ["per-process", "每個 process 的", "file descriptor table", "fd table", "fd 表"]},
-      {"say": "open() returns an index into the per-process table (file descriptor).", "kind": "step", "must": true, "any": ["file descriptor", "檔案描述子", "檔案描述符", "fd =", "fd=", "file handle"]},
-      {"say": "read() uses the descriptor, not the name, to reach the FCB through the tables.", "kind": "step", "must": true, "any": ["read(fd", "以 fd", "用 fd", "透過 fd", "index 找", "不再搜尋目錄"]},
-      {"say": "read() locates the data blocks from the FCB and copies the data to the user's buffer, advancing the offset.", "kind": "step", "must": true, "any": ["data block", "資料區塊", "資料 block", "buffer", "offset", "位移"]}
-    ]},
-    {"n": 19, "title": "Linked Allocation", "items": [
-      {"say": "The directory entry holds the pointer to the first block (and the last or the length).", "kind": "step", "must": true, "any": ["start", "first block", "起始", "第一個 block", "第一個區塊", "開頭"]},
-      {"say": "Each block holds a pointer to the next block, so blocks may be anywhere on the disk.", "kind": "step", "must": true, "any": ["next", "下一個 block", "下一個區塊", "指向下一", "散佈", "scattered"]},
-      {"say": "The last block holds an end marker, which ends the chain.", "kind": "step", "must": true, "any": ["-1", "null", "nil", "EOF", "end-of-file", "結尾", "檔案到此結束"]},
-      {"say": "Reaching block i requires following the chain from the start, so direct access is inefficient.", "kind": "step", "must": true, "any": ["從頭", "direct access", "random access", "隨機存取", "直接存取", "sequential"]},
-      {"say": "The pointer takes space in every block, reducing the usable data per block.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["508", "指標佔", "指標空間", "pointer overhead", "4 bytes", "額外空間"]},
-      {"say": "There is no external fragmentation and the file grows with any free block.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["external fragmentation", "外部碎片", "外部斷裂", "任何空閒", "free block", "成長"]},
-      {"say": "A lost or damaged pointer makes the rest of the file unreachable or wrong.", "kind": "failure", "must": true, "any": ["reliability", "可靠性", "可靠度", "指標損壞", "指標遺失", "斷掉", "lost pointer", "next 也遺失"]}
-    ]},
-    {"n": 21, "title": "FAT：把所有指標集中在一張表", "items": [
-      {"say": "The table is kept at the beginning of the volume with one entry per block, indexed by block number.", "kind": "step", "must": true, "any": ["每個 block 一", "每個 block 對應", "one entry per block", "indexed by block", "以 block 編號", "entry", "volume 開頭"]},
-      {"say": "The directory entry holds the first block number.", "kind": "step", "must": true, "any": ["start block", "first block", "起始 block", "起始區塊", "第一個 block", "directory entry", "目錄項目", "起點 block"]},
-      {"say": "Each entry holds the number of the next block of the same file.", "kind": "step", "must": true, "any": ["next block", "下一個 block", "下一個區塊", "下一塊", "沿著", "217 → 618"]},
-      {"say": "A special value marks the last block and stops the walk.", "kind": "check", "must": true, "any": ["EOF", "end-of-file", "結束標記", "檔案結尾", "0xFFFF", "-1"]},
-      {"say": "An unused block is marked by 0, so allocation looks for the first 0 entry.", "kind": "check", "must": false, "reason": "optional in the blind ledger", "any": ["= 0", "值為 0", "為 0", "free block", "未使用", "空閒"]},
-      {"say": "Random access improves because the chain is followed in the table, not by reading the data blocks.", "kind": "step", "must": true, "any": ["random access", "direct access", "隨機存取", "直接存取", "不必讀", "不用讀"]},
-      {"say": "The table must be cached in memory or head seeks between table and data become many.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["cache", "快取", "seek", "磁頭", "記憶體中", "載入記憶體"]},
-      {"say": "Damage to the table loses the chains of many files, so a second copy is kept.", "kind": "failure", "must": false, "reason": "optional in the blind ledger", "any": ["備份", "duplicate", "副本", "兩份", "FAT2", "損壞"]}
-    ]},
-    {"n": 26, "title": "Combined Scheme：UNIX Inode", "items": [
-      {"say": "The inode holds metadata such as mode, owners, timestamps and size.", "kind": "step", "must": true, "any": ["mode", "owner", "timestamp", "size", "metadata", "擁有者", "權限"]},
-      {"say": "The first 12 pointers point directly to data blocks.", "kind": "step", "must": true, "any": ["direct block", "12 個", "direct pointer", "直接區塊", "直接指標", "直接指向"]},
-      {"say": "A single indirect pointer points to an index block of data-block addresses.", "kind": "step", "must": true, "any": ["single indirect", "單層間接", "一層間接", "單一間接", "一級間接", "單重間接"]},
-      {"say": "A double indirect pointer reaches data through two levels of index blocks.", "kind": "step", "must": true, "any": ["double indirect", "雙層間接", "兩層間接", "二級間接", "雙重間接", "二層間接"]},
-      {"say": "A triple indirect pointer reaches data through three levels of index blocks.", "kind": "step", "must": true, "any": ["triple indirect", "三層間接", "三級間接", "三重間接", "三次間接"]},
-      {"say": "The logical block number decides which range (direct or which indirect level) is used.", "kind": "check", "must": true, "any": ["小檔案", "大檔案", "small file", "large file", "範圍", "4 KB", "4KB", "48 KB"]},
-      {"say": "The maximum file size follows from the pointers per block at each level.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["1024", "最大檔案", "maximum file size", "上限", "4 TB", "4 GB", "1,024"]}
-    ]}
+    {
+      "n": 5,
+      "title": "Layered File System",
+      "items": [
+        {
+          "say": "Application programs enter the file system through system calls at the top.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "application program",
+            "應用程式",
+            "system call",
+            "系統呼叫",
+            "read(",
+            "write("
+          ]
+        },
+        {
+          "say": "The logical file system manages metadata: directories and file-control blocks.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "logical file system",
+            "邏輯檔案系統",
+            "metadata",
+            "中繼資料",
+            "FCB",
+            "inode"
+          ]
+        },
+        {
+          "say": "The logical file system checks protection before the request goes down.",
+          "kind": "check",
+          "must": true,
+          "any": [
+            "protection",
+            "permission",
+            "權限",
+            "保護",
+            "存取控制",
+            "EACCES"
+          ]
+        },
+        {
+          "say": "The file-organization module maps logical block numbers to physical block numbers.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "file-organization module",
+            "file organization module",
+            "檔案組織模組",
+            "logical block",
+            "邏輯區塊",
+            "physical block"
+          ]
+        },
+        {
+          "say": "The file-organization module also tracks unallocated blocks with the free-space manager.",
+          "kind": "step",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "free-space",
+            "free space",
+            "可用空間",
+            "空閒空間",
+            "未配置",
+            "bitmap"
+          ]
+        },
+        {
+          "say": "The basic file system issues generic block read/write commands to the right driver.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "basic file system",
+            "基本檔案系統",
+            "generic command",
+            "通用命令",
+            "block I/O",
+            "read block"
+          ]
+        },
+        {
+          "say": "The basic file system manages the memory buffers and caches that hold blocks.",
+          "kind": "step",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "buffer",
+            "cache",
+            "緩衝",
+            "快取",
+            "page cache"
+          ]
+        },
+        {
+          "say": "I/O control (device drivers and interrupt handlers) turns the commands into hardware-specific instructions for the device.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "I/O control",
+            "I/O 控制",
+            "device driver",
+            "驅動程式",
+            "interrupt handler",
+            "中斷處理"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "title": "開機時經過的 On-Disk 結構",
+      "items": [
+        {
+          "say": "UEFI firmware reads the GPT header at LBA 1 (protective MBR at LBA 0), checks the signature \"EFI PART\" and its CRC32, then reads the partition entry array to find the partitions.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "GPT",
+            "LBA 1",
+            "EFI PART",
+            "partition table",
+            "分割表",
+            "partition entry",
+            "protective MBR"
+          ]
+        },
+        {
+          "say": "If the primary GPT header or entry array fails its CRC32 check, the firmware falls back to the backup GPT copy stored at the last LBA of the disk; if both are bad, no partition can be found and the firmware reports no bootable device.",
+          "kind": "failure",
+          "must": true,
+          "any": [
+            "CRC32",
+            "backup GPT",
+            "備份",
+            "last LBA",
+            "最後一個 LBA",
+            "no bootable device",
+            "checksum"
+          ]
+        },
+        {
+          "say": "The firmware locates the EFI System Partition by its type GUID (FAT32), and loads the boot loader file named in the NVRAM boot entry (e.g. \\EFI\\debian\\shimx64.efi then grubx64.efi); this ESP plays the role of the boot control block.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "EFI System Partition",
+            "ESP",
+            "grubx64.efi",
+            "shimx64.efi",
+            "/boot/efi",
+            "boot control block",
+            "開機控制區塊",
+            "NVRAM"
+          ]
+        },
+        {
+          "say": "With Secure Boot on, the firmware verifies the loader's signature; if the file is missing or the signature check fails, it skips to the next boot entry in BootOrder, or stops with an error.",
+          "kind": "failure",
+          "must": false,
+          "reason": "Secure Boot is a firmware policy detail, not an on-disk structure; the slide can stay with the structures.",
+          "any": [
+            "Secure Boot",
+            "signature",
+            "簽章",
+            "BootOrder",
+            "next boot entry",
+            "下一個開機項目"
+          ]
+        },
+        {
+          "say": "GRUB reads the superblock of the ext4 /boot partition (byte offset 1024, magic number 0xEF53), walks its directories to find vmlinuz and initrd.img and loads them into memory; if it cannot read the file system or find the files it drops to the grub rescue> prompt.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "GRUB",
+            "vmlinuz",
+            "initrd",
+            "grub rescue",
+            "/boot",
+            "kernel image",
+            "核心映像"
+          ]
+        },
+        {
+          "say": "The kernel mounts the root ext4 file system by reading its superblock (the partition control block): it checks the magic 0xEF53, block size, block and inode counts, and the incompatible feature flags.",
+          "kind": "check",
+          "must": true,
+          "any": [
+            "superblock",
+            "超級區塊",
+            "0xEF53",
+            "magic number",
+            "Block size",
+            "Inode count",
+            "partition control block",
+            "feature flags"
+          ]
+        },
+        {
+          "say": "If the superblock is unreadable, the magic is wrong, or an incompatible feature is unsupported, the mount fails: the kernel panics with \"VFS: Unable to mount root fs\" or the initramfs drops to an emergency shell; if the superblock marks the file system as not cleanly unmounted, the journal is replayed (or fsck runs) before mounting.",
+          "kind": "failure",
+          "must": true,
+          "any": [
+            "Unable to mount root fs",
+            "kernel panic",
+            "emergency shell",
+            "fsck",
+            "journal",
+            "日誌",
+            "needs_recovery",
+            "not clean"
+          ]
+        },
+        {
+          "say": "Path lookup starts at the root directory, whose inode number is fixed at 2: the kernel uses the group descriptor table to find the inode table holding inode 2, reads its directory blocks, and follows entries (sbin -> usr/sbin symlink) to the inode of /usr/lib/systemd/systemd.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "inode 2",
+            "root inode",
+            "根目錄",
+            "group descriptor",
+            "inode table",
+            "directory entry",
+            "目錄項目",
+            "ls -id /"
+          ]
+        },
+        {
+          "say": "The kernel reads init's inode (the file control block), checks its type and execute permission, follows its extents to the data blocks and executes it as PID 1; if no init can be found or executed, the kernel panics with \"No working init found\".",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "/sbin/init",
+            "systemd",
+            "PID 1",
+            "extent",
+            "data block",
+            "資料區塊",
+            "No working init found",
+            "file control block"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "title": "open() 與 read() 的流程",
+      "items": [
+        {
+          "say": "open() first searches the system-wide open-file table to see whether the file is already in use.",
+          "kind": "check",
+          "must": true,
+          "any": [
+            "system-wide open-file table",
+            "system-wide",
+            "全系統",
+            "已經開啟",
+            "已被開啟",
+            "already open"
+          ]
+        },
+        {
+          "say": "If it is not already open, the directory structure is searched for the name and the FCB is copied into memory.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "directory structure",
+            "搜尋目錄",
+            "目錄結構",
+            "查目錄",
+            "FCB",
+            "inode"
+          ]
+        },
+        {
+          "say": "If the name does not exist, open() fails with an error.",
+          "kind": "failure",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "ENOENT",
+            "No such file",
+            "不存在",
+            "找不到",
+            "-1"
+          ]
+        },
+        {
+          "say": "open() checks the access permissions against the requested mode.",
+          "kind": "check",
+          "must": true,
+          "any": [
+            "permission",
+            "權限",
+            "access rights",
+            "O_RDONLY",
+            "EACCES",
+            "Permission denied"
+          ]
+        },
+        {
+          "say": "An entry in the per-process open-file table is made that points to the system-wide entry.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "per-process",
+            "每個 process 的",
+            "file descriptor table",
+            "fd table",
+            "fd 表"
+          ]
+        },
+        {
+          "say": "open() returns an index into the per-process table (file descriptor).",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "file descriptor",
+            "檔案描述子",
+            "檔案描述符",
+            "fd =",
+            "fd=",
+            "file handle"
+          ]
+        },
+        {
+          "say": "read() uses the descriptor, not the name, to reach the FCB through the tables.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "read(fd",
+            "以 fd",
+            "用 fd",
+            "透過 fd",
+            "index 找",
+            "不再搜尋目錄"
+          ]
+        },
+        {
+          "say": "read() locates the data blocks from the FCB and copies the data to the user's buffer, advancing the offset.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "data block",
+            "資料區塊",
+            "資料 block",
+            "buffer",
+            "offset",
+            "位移"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "title": "Linked Allocation",
+      "items": [
+        {
+          "say": "The directory entry holds the pointer to the first block (and the last or the length).",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "start",
+            "first block",
+            "起始",
+            "第一個 block",
+            "第一個區塊",
+            "開頭"
+          ]
+        },
+        {
+          "say": "Each block holds a pointer to the next block, so blocks may be anywhere on the disk.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "next",
+            "下一個 block",
+            "下一個區塊",
+            "指向下一",
+            "散佈",
+            "scattered"
+          ]
+        },
+        {
+          "say": "The last block holds an end marker, which ends the chain.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "-1",
+            "null",
+            "nil",
+            "EOF",
+            "end-of-file",
+            "結尾",
+            "檔案到此結束"
+          ]
+        },
+        {
+          "say": "Reaching block i requires following the chain from the start, so direct access is inefficient.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "從頭",
+            "direct access",
+            "random access",
+            "隨機存取",
+            "直接存取",
+            "sequential"
+          ]
+        },
+        {
+          "say": "The pointer takes space in every block, reducing the usable data per block.",
+          "kind": "step",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "508",
+            "指標佔",
+            "指標空間",
+            "pointer overhead",
+            "4 bytes",
+            "額外空間"
+          ]
+        },
+        {
+          "say": "There is no external fragmentation and the file grows with any free block.",
+          "kind": "step",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "external fragmentation",
+            "外部碎片",
+            "外部斷裂",
+            "任何空閒",
+            "free block",
+            "成長"
+          ]
+        },
+        {
+          "say": "A lost or damaged pointer makes the rest of the file unreachable or wrong.",
+          "kind": "failure",
+          "must": true,
+          "any": [
+            "reliability",
+            "可靠性",
+            "可靠度",
+            "指標損壞",
+            "指標遺失",
+            "斷掉",
+            "lost pointer",
+            "next 也遺失"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 22,
+      "title": "FAT：把所有指標集中在一張表",
+      "items": [
+        {
+          "say": "The table is kept at the beginning of the volume with one entry per block, indexed by block number.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "每個 block 一",
+            "每個 block 對應",
+            "one entry per block",
+            "indexed by block",
+            "以 block 編號",
+            "entry",
+            "volume 開頭"
+          ]
+        },
+        {
+          "say": "The directory entry holds the first block number.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "start block",
+            "first block",
+            "起始 block",
+            "起始區塊",
+            "第一個 block",
+            "directory entry",
+            "目錄項目",
+            "起點 block"
+          ]
+        },
+        {
+          "say": "Each entry holds the number of the next block of the same file.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "next block",
+            "下一個 block",
+            "下一個區塊",
+            "下一塊",
+            "沿著",
+            "217 → 618"
+          ]
+        },
+        {
+          "say": "A special value marks the last block and stops the walk.",
+          "kind": "check",
+          "must": true,
+          "any": [
+            "EOF",
+            "end-of-file",
+            "結束標記",
+            "檔案結尾",
+            "0xFFFF",
+            "-1"
+          ]
+        },
+        {
+          "say": "An unused block is marked by 0, so allocation looks for the first 0 entry.",
+          "kind": "check",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "= 0",
+            "值為 0",
+            "為 0",
+            "free block",
+            "未使用",
+            "空閒"
+          ]
+        },
+        {
+          "say": "Random access improves because the chain is followed in the table, not by reading the data blocks.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "random access",
+            "direct access",
+            "隨機存取",
+            "直接存取",
+            "不必讀",
+            "不用讀"
+          ]
+        },
+        {
+          "say": "The table must be cached in memory or head seeks between table and data become many.",
+          "kind": "step",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "cache",
+            "快取",
+            "seek",
+            "磁頭",
+            "記憶體中",
+            "載入記憶體"
+          ]
+        },
+        {
+          "say": "Damage to the table loses the chains of many files, so a second copy is kept.",
+          "kind": "failure",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "備份",
+            "duplicate",
+            "副本",
+            "兩份",
+            "FAT2",
+            "損壞"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 27,
+      "title": "Combined Scheme：UNIX Inode",
+      "items": [
+        {
+          "say": "The inode holds metadata such as mode, owners, timestamps and size.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "mode",
+            "owner",
+            "timestamp",
+            "size",
+            "metadata",
+            "擁有者",
+            "權限"
+          ]
+        },
+        {
+          "say": "The first 12 pointers point directly to data blocks.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "direct block",
+            "12 個",
+            "direct pointer",
+            "直接區塊",
+            "直接指標",
+            "直接指向"
+          ]
+        },
+        {
+          "say": "A single indirect pointer points to an index block of data-block addresses.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "single indirect",
+            "單層間接",
+            "一層間接",
+            "單一間接",
+            "一級間接",
+            "單重間接"
+          ]
+        },
+        {
+          "say": "A double indirect pointer reaches data through two levels of index blocks.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "double indirect",
+            "雙層間接",
+            "兩層間接",
+            "二級間接",
+            "雙重間接",
+            "二層間接"
+          ]
+        },
+        {
+          "say": "A triple indirect pointer reaches data through three levels of index blocks.",
+          "kind": "step",
+          "must": true,
+          "any": [
+            "triple indirect",
+            "三層間接",
+            "三級間接",
+            "三重間接",
+            "三次間接"
+          ]
+        },
+        {
+          "say": "The logical block number decides which range (direct or which indirect level) is used.",
+          "kind": "check",
+          "must": true,
+          "any": [
+            "小檔案",
+            "大檔案",
+            "small file",
+            "large file",
+            "範圍",
+            "4 KB",
+            "4KB",
+            "48 KB"
+          ]
+        },
+        {
+          "say": "The maximum file size follows from the pointers per block at each level.",
+          "kind": "step",
+          "must": false,
+          "reason": "optional in the blind ledger",
+          "any": [
+            "1024",
+            "最大檔案",
+            "maximum file size",
+            "上限",
+            "4 TB",
+            "4 GB",
+            "1,024"
+          ]
+        }
+      ]
+    }
   ]
 }

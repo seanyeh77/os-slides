@@ -30,19 +30,35 @@ Note：
 
 數字來源：2026-12-14 在 Debian 13、ext4（block 為 4 KB）上實際執行的輸出，block 對應由 filefrag -v 取得，其他檔名與 page cache 中的 block 是示意。report.txt 有 120 行，每行 100 bytes。Sector 編號由 block 編號乘以 8 算出，從這個 volume 的開頭算起。Page cache 中沒有這個 block 是示意的情況，檔案剛寫入或剛讀過時會直接從 page cache 取得，不必讀磁碟。
 
-## 第 6 張　On-Disk 結構
+## 第 6 張　開機時經過的 On-Disk 結構
+
+動畫：上方是整顆磁碟的配置圖，第 3 步起加上 sda3 裡 root file system 的配置。每次點擊先在圖上標出這一步讀的位置，再顯示讀到的內容，最後是交給下一步的結果。
+
+講稿：
+
+- 開始：這是一台 Debian 13 虛擬機的磁碟，300 GB，用 GPT 分割成三個 partition：sda1 是 EFI System partition，sda2 是 /boot，sda3 是 LVM，裡面放 root file system。圖上的寬度不照比例。
+- 第 1 次點擊：開機時 UEFI firmware 先讀 sector 1 的 GPT header。Sector 0 是為了相容舊系統留下的 protective MBR，結尾是 55aa。GPT header 的 CRC32 正確才讀後面的 partition 清單，損壞時改讀磁碟最後一段的備份 GPT。清單裡找到 type 是 EFI System 的 sda1。
+- 第 2 次點擊：sda1 就是這台機器的 boot control block：firmware 載入它上面的 boot loader，boot loader 再讀 sda2 的 ext4，找到 kernel 與 initrd 載入記憶體。課本說 boot control block 是 partition 的第一個 block；UEFI 把這個角色交給一整個 EFI partition。
+- 第 3 次點擊：kernel 要 mount root file system，先讀它的 superblock，也就是 partition control block：block 大小 4096 bytes，總共 76827648 個 block、46259688 個可用，19210240 個 inode、18293264 個可用。Magic number 不是 0xEF53 或讀不到時無法 mount，開機在這裡停止。
+- 第 4 次點擊：root directory 固定是 inode 2。讀出 inode 2 的 data block，裡面是 directory entry：每個檔名對應一個 inode 號碼，例如 etc 是 2228225、home 是 655361。/sbin/init 是 symbolic link，指到 /usr/lib/systemd/systemd，kernel 由 usr、lib、systemd 一層一層往下找。
+- 第 5 次點擊：找到 systemd 的 inode 3023798，這就是它的 FCB：大小 133504 bytes，用 33 個 block，extent 0 記錄 logical block 0 到 32 放在 block 23249728 開始的連續 33 個 block。Kernel 也在這裡檢查它是可執行的一般檔案。
+- 第 6 次點擊：讀出這 33 個 block，kernel 把它當作第一個 process 執行，PID 是 1。找不到可執行的 init 時，kernel 會 panic。四種 on-disk 結構在這一次開機中都用到了，下一張把它們整理成表。
+
+數字來源：2026-12-16 在 Debian 13 主機（QEMU 虛擬磁碟，UEFI）上查得：`lsblk`、`fdisk -l /dev/sda`、`dd` 讀 sector 0、root file system 的 `dumpe2fs -h`、`debugfs -R "ls -l /"`、`readlink -f /sbin/init`、`ls -i` 與 `filefrag -v`。Boot loader 的檔名與 kernel 檔名沒有查，圖上不寫。
+
+## 第 7 張　On-Disk 結構
 
 動畫：四種結構逐一說明。
 
 講稿：四種結構的範圍由大到小：partition、file system、檔案。UFS 與 NTFS 的名稱只是對照，重點在每種結構記錄的內容。
 
-## 第 7 張　In-Memory 結構
+## 第 8 張　In-Memory 結構
 
 動畫：四種結構逐一說明。
 
 講稿：這四種結構在 mount 或開檔時建立，目的是避免每次都讀磁碟。後兩種就是前一份簡報的兩層 open-file table。
 
-## 第 8 張　open() 與 read() 的流程
+## 第 9 張　open() 與 read() 的流程
 
 動畫：terminal 輸入指令後停住，畫面換成 OS 內部，左側的索引把結構分成 open() 與 read() 兩組。每次點擊進入下一個結構，上方是收到的資料，下方是結果，結果再成為下一步收到的資料。open() 完成後回到 terminal 顯示回傳值，接著進入 read()，最後 terminal 顯示其餘的輸出。
 
@@ -84,57 +100,57 @@ open("grades.txt", O_RDONLY);
 - Page cache：read() 會先查 page cache，資料已在記憶體中就不必讀磁碟。這次執行沒有量測資料是否來自 page cache，投影片只畫出 FCB 指到的 block。
 - Directory 的 execute 權限：路徑上的每一層 directory 都要有 execute 權限，才能往下搜尋，否則 open() 同樣回傳 EACCES，和檔案本身的權限無關（2026-12-14 在 Debian 13 實測）。
 
-## 第 9 張　建立檔案的步驟
+## 第 10 張　建立檔案的步驟
 
 講稿：三個步驟依序出現。Directory 先在記憶體中修改，這時檔案尚未關閉，其他 process 就已經看得到它，之後 OS 再寫回磁碟。寫回磁碟不是由 close() 觸發。
 
-## 第 10 張　VFS（定義）
+## 第 11 張　VFS（定義）
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：VFS 讓不同 file system 對上層看起來一樣，程式不必知道檔案在哪一種 file system。
 
-## 第 11 張　VFS 的架構
+## 第 12 張　VFS 的架構
 
 動畫：由上往下逐層畫出：system call、VFS、各個 file system 與裝置。
 
 講稿：最上層是一組系統呼叫，VFS 依 partition 轉給 ext4、FAT32 或 NFS client，最後到不同的裝置或網路。
 
-## 第 12 張　Linux VFS 的四種物件
+## 第 13 張　Linux VFS 的四種物件
 
 動畫：四種物件逐一說明。
 
 講稿：Inode object 與 file object 的差別，對應 FCB 與 open-file table entry 的差別。
 
-## 第 13 張　Directory 的實作方式
+## 第 14 張　Directory 的實作方式
 
 講稿：Linear list 簡單但慢，hash table 搜尋快，代價是 collision 與固定大小。
 
-## 第 14 張　Q1．UNIX 的 inode 屬於哪一種 on-disk 結構？
+## 第 15 張　Q1．UNIX 的 inode 屬於哪一種 on-disk 結構？
 
 講稿：答案是 file control block。容易和 superblock 混淆，superblock 是 partition control block。
 
-## 第 15 張　Allocation Methods（章節頁）
+## 第 16 張　Allocation Methods（章節頁）
 
 講稿：Allocation method 決定一個檔案的 block 放在磁碟的哪裡，共有三種。
 
-## 第 16 張　Contiguous Allocation
+## 第 17 張　Contiguous Allocation
 
 講稿：步驟 1 說明 directory 只記起點與長度。步驟 2 與 3 是它的兩個問題：檔案無法變大，以及 external fragmentation：空的 block 共 7 個，最長的連續空間卻只有 4 個，放不下需要 5 個連續 block 的檔案。
 
-## 第 17 張　Contiguous Allocation 的優缺點
+## 第 18 張　Contiguous Allocation 的優缺點
 
 動畫：先講 directory entry 與優點，再逐一揭曉兩個問題。
 
 講稿：兩個問題各有對應的解法：compaction 與 extent。
 
-## 第 18 張　Extent（定義）
+## 第 19 張　Extent（定義）
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Extent 是 contiguous allocation 的改良，檔案由幾段連續空間組成。
 
-## 第 19 張　Linked Allocation
+## 第 20 張　Linked Allocation
 
 講稿：
 
@@ -150,13 +166,13 @@ open("grades.txt", O_RDONLY);
 - 步驟 7 的 directory 還記得 end 25，所以 block 25 找得到，但沒有任何地方記錄 block 10，中間的內容接不起來。課本提到的補救方式是 doubly linked list，或在每個 block 存放檔名與相對編號，兩者都要付出額外空間。
 - 步驟 5 的 4 次 disk I/O 假設這些 block 都不在記憶體中。
 
-## 第 20 張　Linked Allocation 的問題
+## 第 21 張　Linked Allocation 的問題
 
 動畫：問題逐一說明。
 
 講稿：0.78% 來自 4 除以 512。以 cluster 為單位可以降低比例，代價是 internal fragmentation。
 
-## 第 21 張　FAT：把所有指標集中在一張表
+## 第 22 張　FAT：把所有指標集中在一張表
 
 講稿：
 
@@ -164,7 +180,7 @@ open("grades.txt", O_RDONLY);
 - 步驟 2 到 5：查到的值就是下一個要查的格子，右邊依序出現檔案的 block。
 - 步驟 6：查到 EOF，檔案結束。5 個 block 的位置都由查表得到，沒有讀取任何 data block，所以 FAT 快取在記憶體時 random access 變快。
 
-數字來源：沿用第 19 張課本例子的編號，不是實際執行的輸出。
+數字來源：沿用第 20 張課本例子的編號，不是實際執行的輸出。
 
 被問到時：
 
@@ -173,23 +189,23 @@ open("grades.txt", O_RDONLY);
 - 沒有使用的 block，entry 的值為 0。
 - FAT 通常存兩份，其中一份損壞時可以用另一份復原。
 
-## 第 22 張　Q2．FAT 主要改善了 linked allocation 的哪一個問題？
+## 第 23 張　Q2．FAT 主要改善了 linked allocation 的哪一個問題？
 
 講稿：答案是 B。
 
-## 第 23 張　Indexed Allocation
+## 第 24 張　Indexed Allocation
 
 講稿：Index block 像一個陣列，讀第 n 個 block 只要查第 n 格。-1 代表還沒使用的 entry。
 
-## 第 24 張　Indexed Allocation 的優缺點
+## 第 25 張　Indexed Allocation 的優缺點
 
 講稿：缺點集中在 index block 本身：佔空間，而且大小難以決定。下一張是 index block 不夠大時的三種做法。
 
-## 第 25 張　Index Block 不夠大時
+## 第 26 張　Index Block 不夠大時
 
 講稿：Linked scheme 把 index block 串起來，multilevel 用多層 index，combined scheme 把兩者混合，UNIX inode 就是這種。
 
-## 第 26 張　Combined Scheme：UNIX Inode
+## 第 27 張　Combined Scheme：UNIX Inode
 
 講稿：先說明假設：block 4 KB、指標 4 bytes，一個 index block 存 1024 個指標。
 
@@ -215,23 +231,23 @@ TOTAL: 1224
 - Linux 的 ext2 與 ext3 使用這種結構，ext4 預設改用 extent。
 - 4 TB 是指標能表示的上限，實際的 file system 可能因為其他欄位的寬度而有更小的上限，例如下一張的 file pointer。
 
-## 第 27 張　32 位元的 file pointer 只能表示 4 GB
+## 第 28 張　32 位元的 file pointer 只能表示 4 GB
 
 講稿：Inode 可以表示的大小不等於實際能用的大小，file pointer 的位元數也會限制檔案大小。
 
-## 第 28 張　Q3．依下表的設定，single indirect 能多表示多少資料？
+## 第 29 張　Q3．依下表的設定，single indirect 能多表示多少資料？
 
 講稿：答案是 256 KB。可以接著請大家算 double indirect，答案是 64 MB。
 
-## 第 29 張　Free-Space Management（章節頁）
+## 第 30 張　Free-Space Management（章節頁）
 
 講稿：最後看 file system 如何記錄哪些 block 是空的。
 
-## 第 30 張　Bit Vector
+## 第 31 張　Bit Vector
 
 講稿：上方數字是 block 編號，格子裡是 bit。課本的慣例是 1 表示空的 block。
 
-## 第 31 張　1 TB 磁碟的 Bitmap 有多大
+## 第 32 張　1 TB 磁碟的 Bitmap 有多大
 
 Note：
 - 步驟 3：約 2.7 億個 block。
@@ -239,28 +255,28 @@ Note：
 
 講稿：逐列計算，答案是 32 MB。
 
-## 第 32 張　另外三種方法
+## 第 33 張　另外三種方法
 
 動畫：三種方法逐一說明。
 
 講稿：重點在第三欄：每種方法都對應一種 allocation method。
 
-## 第 33 張　Bit Vector 與 Linked List 的比較
+## 第 34 張　Bit Vector 與 Linked List 的比較
 
 講稿：Linked list 不需要額外空間，但要列出所有空 block 時必須逐一走訪。
 
-## 第 34 張　File system 用管理檔案的方式管理空間
+## 第 35 張　File system 用管理檔案的方式管理空間
 
 講稿：整理前兩張：管理空的 block 與管理檔案的 block 用的是同一套方法。
 
-## 第 35 張　Q4．依下表的設定，bit vector 需要多少空間？
+## 第 36 張　Q4．依下表的設定，bit vector 需要多少空間？
 
 講稿：答案是 16 MB。磁碟大小減半，bitmap 也減半。
 
-## 第 36 張　重點整理
+## 第 37 張　重點整理
 
 講稿：每一格對應一個重點，inode 與 bit vector 的計算最常考。
 
-## 第 37 張　File System Implementation（結尾）
+## 第 38 張　File System Implementation（結尾）
 
 講稿：下一份 Mass Storage System 往下一層，說明磁碟本身的結構、disk scheduling 與 RAID。

@@ -56,6 +56,26 @@ clicks: 7
 />
 
 ---
+layout: figure
+chapter: Ch 1 · File-System Structure
+clicks: 6
+---
+
+# 開機時經過的 On-Disk 結構
+
+<BootDisk
+  :captions="[
+    '開機前，磁碟開頭是 GPT，後面是三個 partition。',
+    'UEFI firmware 讀 sector 1 的 GPT header，CRC32 正確才讀 partition 清單；損壞時改讀磁碟最後的備份 GPT。',
+    'EFI System partition 就是 boot control block：firmware 載入其中的 boot loader，boot loader 再從 /boot 載入 kernel 與 initrd。',
+    'Kernel mount root file system，先讀 superblock，檢查 magic number 0xEF53 與 block、inode 數量；讀不到就無法 mount。',
+    'Root directory 固定是 inode 2。讀出它的內容，再由 directory entry 一層一層找到 /usr/lib/systemd/systemd。',
+    '讀出 systemd 的 inode，也就是它的 FCB：檢查是可執行的一般檔案，extent 記錄 data block 的位置。',
+    '讀出 33 個 block，kernel 把它當作第一個 process（PID 1）執行；找不到可執行的 init 時 kernel panic。',
+  ]"
+/>
+
+---
 layout: reference
 chapter: Ch 1 · File-System Structure
 clicks: 4
