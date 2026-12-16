@@ -37,7 +37,7 @@
 | 27 | Threading Issues | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 28 | 一個 Thread 呼叫 fork() | animated | 重點逐點出現 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |
 | 29 | Thread Cancellation | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 30 | Signal 要送給哪個 Thread | animated | 左側索引逐項前進，一次講一個項目 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | focus |
+| 30 | Signal 要送給哪個 Thread | animated | 一個實際執行的 process 有四個 thread，方框列出各自遮蔽的 signal；每個 signal 兩次點擊：先送到 thread 或 process pending，再由 kernel 依 mask 交給某個 thread 並執行對應的動作 | 8 | 保留多步：先看送到哪裡，再看 kernel 依 mask 的選擇，四個 signal 各對應課本的一種選項 | figure |
 | 31 | Thread Pool | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 32 | Thread-Specific Data | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 33 | Scheduler Activation | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |

@@ -40,25 +40,55 @@ rows:
 # Thread Cancellation
 
 ---
-layout: focus
+layout: figure
 chapter: Ch 4 · Threading Issues
-clicks: 3
-items:
-  - label: 選項 1
-    title: 送給對應的 Thread
-    text: 適合 synchronous signal，例如某個 thread 非法存取記憶體。
-  - label: 選項 2
-    title: 送給每個 Thread
-    text: 例如按下 Ctrl-C 送出的 SIGINT。
-  - label: 選項 3
-    title: 送給某些 Thread
-    text: 只送給沒有遮蔽這個 signal 的 thread。
-  - label: 選項 4
-    title: 指定一個 Thread
-    text: 由一個 thread 接收 process 的所有 signal。
+clicks: 8
 ---
 
 # Signal 要送給哪個 Thread
+
+<Dg :w="1400" :h="500" :steps="9" label="How the kernel delivers four signals to the threads of one process"
+  :captions="[
+    '每個 thread 有自己的 signal mask，方框中的 blocks 是它遮蔽的 signal。送給整個 process 的 signal 先放進 process pending。',
+    'SIGSEGV 由 T2 自己的指令引起，是 synchronous signal，kernel 直接把它交給 T2，不經過 process pending。',
+    'T2 沒有遮蔽 SIGSEGV，kernel 讓 T2 中斷目前的工作去執行 handler：Segmentation fault handled in T2。',
+    'kill(pid, SIGINT) 指定的是 process，不是某個 thread，所以 SIGINT 先放進 process pending。',
+    'Kernel 逐一檢查 mask：main 與 T1 遮蔽 SIGINT（虛線），交給沒有遮蔽的 T2 執行 handler。',
+    'kill(pid, SIGUSR2) 同樣指定 process，SIGUSR2 先放進 process pending。',
+    '四個 thread 都遮蔽 SIGUSR2，但 S 正在 sigwait() 等它，kernel 讓 sigwait() 回傳 SIGUSR2，不執行 handler。',
+    'kill(pid, SIGTERM) 放進 process pending，這個程式沒有為 SIGTERM 設定 handler。',
+    '沒有 handler 就執行預設動作：結束 process。結束作用在所有 thread，四個一起結束，exit status 為 143。',
+  ]"
+  :boxes="[
+    { x: 0, y: 120, w: 1400, h: 380, c: 'outer', t: 'Process, pid 548', at: 'top' },
+    { x: 1025, y: 160, w: 340, h: 70, c: 'node', t: 'Process pending' },
+    { x: 55, y: 300, w: 300, h: 130, c: 'svc', t: 'main, tid 548\nblocks SIGINT\nblocks SIGUSR2', hl: [9] },
+    { x: 385, y: 300, w: 300, h: 130, c: 'svc', t: 'T1, tid 549\nblocks SIGINT\nblocks SIGUSR2', hl: [9] },
+    { x: 715, y: 300, w: 300, h: 130, c: 'svc', t: 'T2, tid 550\nblocks SIGUSR2', hl: [3, 5, 9] },
+    { x: 1045, y: 300, w: 300, h: 130, c: 'svc', t: 'S, tid 551\nblocks SIGUSR2\nwaits in sigwait()', hl: [7, 9] },
+    { x: 450, y: 0, w: 500, h: 80, c: 'bar', t: 'SIGSEGV\nT2 writes to address 0', from: 2, until: 3 },
+    { x: 450, y: 0, w: 500, h: 80, c: 'bar', t: 'SIGINT\nkill(pid, SIGINT)', from: 4, until: 5 },
+    { x: 450, y: 0, w: 500, h: 80, c: 'bar', t: 'SIGUSR2\nkill(pid, SIGUSR2)', from: 6, until: 7 },
+    { x: 450, y: 0, w: 500, h: 80, c: 'bar', t: 'SIGTERM\nkill(pid, SIGTERM)', from: 8, until: 9 },
+  ]"
+  :lines="[
+    { p: [[700, 80], [700, 270], [865, 270], [865, 296]], from: 2, until: 3, hl: [2] },
+    { p: [[700, 80], [700, 100], [1195, 100], [1195, 156]], from: 4, until: 5, hl: [4] },
+    { p: [[700, 80], [700, 100], [1195, 100], [1195, 156]], from: 6, until: 7, hl: [6] },
+    { p: [[700, 80], [700, 100], [1195, 100], [1195, 156]], from: 8, until: 9, hl: [8] },
+    { p: [[1195, 230], [1195, 270], [205, 270], [205, 296]], from: 5, until: 5, dash: true },
+    { p: [[1195, 230], [1195, 270], [535, 270], [535, 296]], from: 5, until: 5, dash: true },
+    { p: [[1195, 230], [1195, 270], [865, 270], [865, 296]], from: 5, until: 5, hl: [5] },
+    { p: [[1195, 230], [1195, 270], [205, 270], [205, 296]], from: 7, until: 7, dash: true },
+    { p: [[1195, 230], [1195, 270], [535, 270], [535, 296]], from: 7, until: 7, dash: true },
+    { p: [[1195, 230], [1195, 270], [865, 270], [865, 296]], from: 7, until: 7, dash: true },
+    { p: [[1195, 230], [1195, 296]], from: 7, until: 7, hl: [7] },
+    { p: [[1195, 230], [1195, 270], [205, 270], [205, 296]], from: 9, until: 9, hl: [9] },
+    { p: [[1195, 230], [1195, 270], [535, 270], [535, 296]], from: 9, until: 9, hl: [9] },
+    { p: [[1195, 230], [1195, 270], [865, 270], [865, 296]], from: 9, until: 9, hl: [9] },
+    { p: [[1195, 230], [1195, 296]], from: 9, until: 9, hl: [9] },
+  ]"
+/>
 
 ---
 layout: definition
