@@ -62,39 +62,47 @@
 
 講稿：屬於 kernel 本身的 thread，沒有 user space 的程式碼，只在 kernel mode 執行背景工作。和 kernel-level thread 不同：後者屬於 user process，只是由 kernel 排程。例子：Linux 的 kswapd 負責把 page 換出到磁碟。課本的 multithreading model 圖中，kernel thread 指的是 kernel 能排程的單位。
 
-## 第 14 張　One-to-one Model
+## 第 14 張　Many-to-one Model
 
-講稿：重點是 one-to-one，因為 Linux 與 Windows 都採用它，寫 pthread 程式時拿到的就是這種 thread。步驟 1，One-to-one：每個 user thread 對應一個 kernel thread，kernel 直接排程每個 thread，所以一個 thread block 時其他 thread 照常執行，也可以分到不同核心平行執行。代價是每建立一個 thread 都要建一個 kernel thread，數量受 kernel 上限限制。步驟 2，對照 many-to-one：三個 user thread 共用一個 kernel thread，kernel 只看得到一個，一個 block 全部停下，也無法平行，這是早期 green threads 的做法。步驟 3，對照 many-to-many：user thread 多工對應到較少的 kernel thread，可以平行、數量也不受限制，但 user space 要自己再做一層排程，Go 的 goroutine 是這種做法。結論：Linux 與 Windows 採用 one-to-one，另外兩種都要在 user space 自己排程。
+講稿：步驟 1，一個 process 有三個 user thread，kernel 只看得到一個能排程的 kernel thread。步驟 2，三個 user thread 都對應到這一個 kernel thread，由 user space 的 thread library 輪流執行。只要其中一個呼叫 blocking system call，這個 kernel thread 就停下，其他 user thread 也跟著停下；只有一個 kernel thread，也無法分到多個核心平行執行。早期的 green threads 是這種做法。
 
-被問到時：Linux 上可以用 `ps -L` 看到同一個 process 的每個 thread 都有自己的 LWP 編號，這就是 one-to-one 的證據。
+## 第 15 張　One-to-one Model
 
-## 第 15 張　三種 Model 的比較
+講稿：步驟 1，三個 user thread，kernel 也有三個 kernel thread。步驟 2，每個 user thread 對應自己的 kernel thread，kernel 直接排程每一個，所以一個 block 時其他照常執行，也能分到不同核心平行執行。代價是每建立一個 thread 都要建一個 kernel thread，數量受 kernel 上限限制。Linux 與 Windows 都採用這種 model，寫 pthread 程式拿到的就是它。
+
+被問到時：Linux 上可以用 `ps -L` 看到同一個 process 的每個 thread 都有自己的 LWP 編號。
+
+## 第 16 張　Many-to-many Model
+
+講稿：步驟 1，三個 user thread，kernel 只有兩個 kernel thread。步驟 2，每個 user thread 可以對應到任一個 kernel thread，虛線表示另一種可能的對應。可以平行執行，user thread 的數量也不受 kernel thread 數量限制，代價是 user space 要自己做一層排程，決定哪個 user thread 跑在哪個 kernel thread 上。Go 的 goroutine 是這種做法。
+
+## 第 17 張　三種 Model 的比較
 
 動畫：三種 model 逐個面向比較。
 
 講稿：逐列說明：一個 thread block、在多核心上平行、建立 thread 的成本、User thread 數量、例子。
 
-## 第 16 張　Q1．一個 thread 呼叫 blocking system call，整個 process 都停下，是哪一種 model？
+## 第 18 張　Q1．一個 thread 呼叫 blocking system call，整個 process 都停下，是哪一種 model？
 
 講稿：先請大家舉手作答，再揭曉。答案是「Many-to-one」。Many-to-one 只有一個 kernel thread，它被 block 後其他 user thread 也沒有 kernel thread 可用。One-to-one 與 many-to-many 都還有其他 kernel thread 可以執行。
 
-## 第 17 張　Thread Libraries（章節頁）
+## 第 19 張　Thread Libraries（章節頁）
 
 講稿：這一章依序介紹 Pthreads、Join 與 Detach、Java、Linux 與 Windows。
 
-## 第 18 張　Pthreads
+## 第 20 張　Pthreads
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：POSIX 標準定義的 thread 介面，實作由各系統提供，讓程式可以在 Unix-like 系統之間移植。早期各硬體廠商各自實作 thread，POSIX 統一了介面。例子：用 gcc hello.c -o hello -pthread 編譯，連結 pthread library。
 
-## 第 19 張　pthread_create 的四個參數
+## 第 21 張　pthread_create 的四個參數
 
 動畫：依參數順序逐一說明。
 
 講稿：逐列說明：thread、attr、routine、arg。
 
-## 第 20 張　建立 5 個 Thread
+## 第 22 張　建立 5 個 Thread
 
 Note：
 - 步驟 1：每個 thread 印出自己的編號，輸出順序由 scheduler 決定，每次可能不同。
@@ -103,66 +111,66 @@ Note：
 
 講稿：程式碼依高亮的順序說明，每一步的重點寫在右側的 note 欄。
 
-## 第 21 張　Join 與 Detach
+## 第 23 張　Join 與 Detach
 
 講稿：逐列比較。作用方面，pthread_join 為卡住直到指定的 thread 結束，並取得它的回傳值，pthread_detach 為把 thread 設為 detached，之後不能再被 join。資源回收方面，pthread_join 為 Join 之後回收，pthread_detach 為 Thread 結束時系統直接回收。
 
-## 第 22 張　Join 所有 Thread 就是一個 Barrier
+## 第 24 張　Join 所有 Thread 就是一個 Barrier
 
 講稿：這張的結論是：Join 所有 Thread 就是一個 Barrier。依序對每個 thread 呼叫 pthread_join，全部完成後才繼續往下執行。
 
-## 第 23 張　Linux 不區分 Process 與 Thread
+## 第 25 張　Linux 不區分 Process 與 Thread
 
 講稿：逐列比較。做法方面，fork() 為建立新的 process，複製 parent 的資料，clone() 為建立新的 process，用 link 指向 parent 的資料。共用程度方面，fork() 為不共用，clone() 為由 flag 指定共用哪些資源，全部共用就是 thread。
 
-## 第 24 張　Java 與 Windows 的 Thread
+## 第 26 張　Java 與 Windows 的 Thread
 
 動畫：Java 與 Windows 逐一說明。
 
 講稿：逐列說明：Java、Windows XP。
 
-## 第 25 張　Threading Issues（章節頁）
+## 第 27 張　Threading Issues（章節頁）
 
 講稿：這一章依序介紹 fork 與 exec、Cancellation 與 Signal、Thread Pool 與 Scheduler Activation。
 
-## 第 26 張　一個 Thread 呼叫 fork()
+## 第 28 張　一個 Thread 呼叫 fork()
 
 講稿：逐項點開：問題，P0 有 T1、T2 兩個 thread，T2 呼叫 fork()，新的 process 要複製 T1 與 T2，還是只複製 T2？ 兩種版本，有些 UNIX 系統提供兩種 fork()：複製所有 thread，或只複製呼叫的 thread。接著 exec，exec() 會取代整個 process，fork 後馬上 exec 時只要複製呼叫的 thread。
 
-## 第 27 張　Thread Cancellation
+## 第 29 張　Thread Cancellation
 
 講稿：逐列比較。做法方面，Asynchronous cancellation 為立即終止 target thread，Deferred cancellation 為 Target thread 定期在 cancellation point 檢查自己是否該結束。風險方面，Asynchronous cancellation 為可能在更新共用資料到一半時被終止，資源也未必回收，Deferred cancellation 為能安全地結束自己，是預設的方式。
 
-## 第 28 張　Signal 要送給哪個 Thread
+## 第 30 張　Signal 要送給哪個 Thread
 
 講稿：逐項點開說明：送給對應的 Thread，適合 synchronous signal，例如某個 thread 非法存取記憶體。送給每個 Thread，例如按下 Ctrl-C 送出的 SIGINT。送給某些 Thread，只送給沒有遮蔽這個 signal 的 thread。指定一個 Thread，由一個 thread 接收 process 的所有 signal。
 
-## 第 29 張　Thread Pool
+## 第 31 張　Thread Pool
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Process 啟動時先建立一組 thread 放在 pool 中等待，request 進來時從 pool 拿一個 thread 處理，完成後放回 pool。用現有的 thread 比新建快，也能限制 thread 的總數。例子：Web server 的 pool 有 8 個 thread，同時湧入 1,000 個 request 時，最多只用 8 個 thread，其他 request 在 queue 中等待。
 
-## 第 30 張　Thread-Specific Data
+## 第 32 張　Thread-Specific Data
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：同一個 process 的 thread 共用資料，有時每個 thread 卻需要自己的一份。使用 thread pool 等無法控制 thread 建立過程的情況特別需要。例子：Transaction-processing system 中，每筆 transaction 的編號由處理它的 thread 自己保存。
 
-## 第 31 張　Scheduler Activation
+## 第 33 張　Scheduler Activation
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Many-to-many model 需要 kernel 與 thread library 溝通，維持分配給應用程式的 kernel thread 數量。Kernel 透過 upcall 通知 thread library，例如某個 thread 即將 block。例子：一般的 system call 是 user 向下呼叫 kernel，upcall 則是 kernel 向上呼叫 thread library 中的 handler。
 
-## 第 32 張　Q2．哪一種 cancellation 可能在 thread 更新共用資料到一半時把它終止？
+## 第 34 張　Q2．哪一種 cancellation 可能在 thread 更新共用資料到一半時把它終止？
 
 講稿：先請大家舉手作答，再揭曉。答案是「Asynchronous cancellation」。Asynchronous cancellation 立即終止 target thread，不管它正在做什麼。Deferred cancellation 讓 thread 在 cancellation point 自己檢查，能安全地結束。
 
-## 第 33 張　重點整理
+## 第 35 張　重點整理
 
 講稿：每一格對應一個重點，可以請大家對照回想前面的內容。
 
-## 第 34 張　Multithreaded Programming（結尾）
+## 第 36 張　Multithreaded Programming（結尾）
 
 講稿：下一份簡報是 Process Scheduling。
