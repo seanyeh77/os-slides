@@ -58,12 +58,16 @@ const FDS = ['stdin', 'stdout', 'stderr', 'entry of inode 3415197, read']
     </div>
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 6 }">
+      <!-- The FCB maps each logical block of the file to a disk block; grades.txt (25 bytes) fits in block 0. -->
       <div class="ps-note" style="top: 134px">FCB</div>
-      <div class="ps-cell" style="left: 180px; top: 110px; width: 360px">block 38583120</div>
+      <div class="ps-cell" style="left: 180px; top: 110px; width: 520px">block 0 at 38583120</div>
+      <div class="ps-cell" style="left: 700px; top: 110px; width: 380px">size 25 bytes</div>
       <div class="ps-arrow ps-down" :class="{ 'ps-off': phase < 2 }" style="left: 358px; top: 212px; height: 78px" />
-      <div class="ps-note" style="top: 324px">data</div>
-      <div v-for="(d, n) in ['alice 87\\n', 'bob 92\\n', 'carol 78\\n']" :key="d" class="ps-cell opr-data" :style="{ left: 180 + n * 360 + 'px', top: '300px', width: '360px' }">{{ d }}</div>
-      <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '360px', transform: `translate(180px, ${phase < 3 ? 110 : 300}px)` }" />
+      <div class="ps-note" style="top: 324px">disk</div>
+      <div class="ps-cell opr-data opr-block" style="left: 180px; top: 300px; width: 1080px"><span v-for="d in ['alice 87\\n', 'bob 92\\n', 'carol 78\\n']" :key="d">{{ d }}</span></div>
+      <div class="ps-note" :class="{ 'ps-off': phase < 2 }" style="left: 180px; top: 408px">block 38583120, 4 KB, the file uses 25 bytes</div>
+      <div class="ps-mark" :class="{ 'ps-off': phase < 1 || phase >= 3 }" style="width: 520px; transform: translate(180px, 110px)" />
+      <div class="ps-mark" :class="{ 'ps-off': phase < 3 }" style="width: 360px; transform: translate(180px, 300px)" />
     </div>
   </ProcessStage>
 </template>
@@ -73,6 +77,8 @@ const FDS = ['stdin', 'stdout', 'stderr', 'entry of inode 3415197, read']
 .opr .ps .term .caret { height: 38px; }
 .opr .ps .opr-mid { text-align: center; }
 .opr .ps .opr-row { height: 80px; }
+.opr .ps .opr-block { justify-content: flex-start; } /* one disk block holding the whole file */
+.opr .ps .opr-block span { width: 360px; text-align: center; }
 .opr .ps .opr-free { background: var(--bg); }
 .opr .ps .opr-data { background: #6eea9e; }
 </style>

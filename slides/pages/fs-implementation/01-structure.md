@@ -109,7 +109,7 @@ clicks: 9
     'Per-process open-file table 在最小的未使用編號新增 entry，記錄開啟方式，這個編號就是 fd。',
     'open() 回傳 fd 3。demo 接著把檔案權限改成 000，再用 fd 3 呼叫 read()。',
     'read() 由 fd 3 經過兩張 table 找到 FCB，不再檢查檔案權限。',
-    '由 FCB 得到 data block 的位置，讀出前 9 bytes。',
+    'FCB 記錄檔案的 block 0 在磁碟 block 38583120，從 offset 0 讀出前 9 bytes。',
     '權限改成 000 之後，fd 3 仍然可以讀取，重新 open() 則在權限檢查失敗，沒有回傳 fd。',
   ]"
 />

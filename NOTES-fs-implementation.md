@@ -56,7 +56,7 @@ Note：
 - 第 5 次點擊：0、1、2 已經是 stdin、stdout、stderr，所以新的 entry 放在編號 3，這個編號就是 fd。開啟方式 read 記在這裡，因為每個 process 可以用不同方式開啟同一個檔案。
 - 第 6 次點擊：open() 回傳 3。demo 接著把檔案權限改成 000，再呼叫 read()，請聽眾先猜結果。
 - 第 7 次點擊：read() 收到的是 fd，不是檔名，所以不再搜尋 directory，也不再檢查檔案權限，直接由兩張 table 找到 FCB。
-- 第 8 次點擊：FCB 記錄資料在 block 38583120，取出前 9 bytes，也就是 alice 87 和換行字元。
+- 第 8 次點擊：FCB 除了權限，也記錄檔案每個 block 在磁碟上的位置。剛 open() 的檔案 offset 是 0，落在檔案的 block 0；grades.txt 只有 25 bytes，整個檔案都在這一個 4 KB 的 block 裡，FCB 記錄它在磁碟的 block 38583120。讀出這個 block 後取前 9 bytes，也就是 alice 87 和換行字元。FCB 怎麼記錄這些位置（ext4 用 extent，課本的 UNIX inode 用 direct 與 indirect pointer）在後面的 allocation methods 說明。
 - 第 9 次點擊：read() 回傳 9，代表讀到 9 bytes。重新 open() 同一個檔案時會再檢查一次權限，這時權限是 000，所以回傳 -1 EACCES，沒有得到 fd。
 
 數字來源：2026-12-14 在 Debian 13（Linux 6.12.63）、ext4 上以 uid 1000 實際執行的輸出，指令是 `ls -n grades.txt` 與 `strace -e open,chmod,read ./demo`（strace 6.13）。Inode 編號由 `ls -i grades.txt` 取得，block 編號由 `filefrag -v grades.txt` 取得。grades.txt 有 25 bytes，內容是 alice 87、bob 92、carol 78 三行。Directory 只畫出其中三個檔名，system-wide table 的其他 entry 以 ... 表示，stdin、stdout、stderr 是一般程式啟動時的情況。
