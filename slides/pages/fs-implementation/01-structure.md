@@ -94,7 +94,7 @@ clicks: 4
 ---
 layout: figure
 chapter: Ch 1 · File-System Structure
-clicks: 9
+clicks: 10
 ---
 
 # open() 與 read() 的流程
@@ -103,7 +103,8 @@ clicks: 9
   :captions="[
     'grades.txt 的 owner 是 uid 1000，執行 demo 的也是 uid 1000。',
     'strace 列出 demo 的 system call 與回傳值。第一個是 open()，demo 停下來等待 OS。',
-    '在 directory 中由檔名找到 FCB（ext4 稱為 inode）。找不到檔名時 open() 失敗。',
+    '在 directory 中由檔名找到 FCB（ext4 稱為 inode）的號碼。找不到檔名時 open() 失敗。',
+    '號碼從 1 起算先減 1。每個 group 有 8192 個 inode，一個 block 放 16 個 256 bytes 的 inode。',
     '依呼叫者是 owner、group 或 others，比對 FCB 的權限位元。不符合時 open() 失敗，不會回傳 fd。',
     '權限符合，才在 system-wide open-file table 新增 entry，記錄 FCB。',
     'Per-process open-file table 在最小的未使用編號新增 entry，記錄開啟方式，這個編號就是 fd。',
