@@ -62,9 +62,11 @@
 
 講稿：屬於 kernel 本身的 thread，沒有 user space 的程式碼，只在 kernel mode 執行背景工作。和 kernel-level thread 不同：後者屬於 user process，只是由 kernel 排程。例子：Linux 的 kswapd 負責把 page 換出到磁碟。課本的 multithreading model 圖中，kernel thread 指的是 kernel 能排程的單位。
 
-## 第 14 張　三種 Multithreading Model
+## 第 14 張　One-to-one Model
 
-講稿：步驟 1，Many-to-one：三個 user thread 共用一個 kernel thread，一個 block 全部停下，也無法平行執行。步驟 2，One-to-one：每個 user thread 對應一個 kernel thread，可以平行執行，代價是每次都要建 kernel thread。步驟 3，Many-to-many：三個 user thread 多工對應到兩個 kernel thread，可以平行，user thread 數量也不受限制。結論：三種 model 的差別在於 user thread 對應到幾個 kernel 能排程的單位。
+講稿：重點是 one-to-one，因為 Linux 與 Windows 都採用它，寫 pthread 程式時拿到的就是這種 thread。步驟 1，One-to-one：每個 user thread 對應一個 kernel thread，kernel 直接排程每個 thread，所以一個 thread block 時其他 thread 照常執行，也可以分到不同核心平行執行。代價是每建立一個 thread 都要建一個 kernel thread，數量受 kernel 上限限制。步驟 2，對照 many-to-one：三個 user thread 共用一個 kernel thread，kernel 只看得到一個，一個 block 全部停下，也無法平行，這是早期 green threads 的做法。步驟 3，對照 many-to-many：user thread 多工對應到較少的 kernel thread，可以平行、數量也不受限制，但 user space 要自己再做一層排程，Go 的 goroutine 是這種做法。結論：Linux 與 Windows 採用 one-to-one，另外兩種都要在 user space 自己排程。
+
+被問到時：Linux 上可以用 `ps -L` 看到同一個 process 的每個 thread 都有自己的 LWP 編號，這就是 one-to-one 的證據。
 
 ## 第 15 張　三種 Model 的比較
 

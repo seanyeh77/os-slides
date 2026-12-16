@@ -21,8 +21,8 @@
 | 11 | Multithreading Models | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 12 | User-level 與 Kernel-level Thread | animated | 逐列揭示兩邊的值 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 13 | Kernel Thread | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 14 | 三種 Multithreading Model | animated | 分步圖，每一步加入或標示一個元素 | 2 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |
-| 15 | 三種 Model 的比較 | animated | 三種 model 逐個面向比較 | 5 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
+| 14 | One-to-one Model | animated | 分步圖：先畫 one-to-one（主題），再依序以 many-to-one、many-to-many 作為對照 | 2 | 保留多步：先建立主題，再逐一對照，每一步是不同的 model | figure |
+| 15 | 三種 Model 的比較 | animated | 三種 model 逐個面向比較，one-to-one 放在第一欄 | 5 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
 | 16 | Q1．一個 thread 呼叫 blocking system call，整個 process 都停下，是哪一種 model？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 17 | Thread Libraries | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 18 | Pthreads | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
