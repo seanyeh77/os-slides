@@ -27,7 +27,7 @@
 | 17 | Peterson's Solution 的證明 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |
 | 18 | 對調前兩行：turn = j 先於 flag[i] = TRUE | animated | 出現、標示 | 逐列揭示表格的值 | 5 | 保留多步：機制的過程，一步一個動作 | textbook |  |  |  |
 | 19 | Q2．Peterson 中 P0 等待時，P1 離開又立刻想再進入，結果為何？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
-| 20 | Producer 與 Consumer 的 CS 範圍 | animated | 標示 | producer 與 consumer 的程式一直在畫面上，程式一直在畫面上；每種 CS 範圍先標示並在右側提問，下一次點擊才顯示結果，範圍由整個迴圈縮到只剩 counter 的更新 | 5 | 保留多步：每種範圍都是先讓聽眾判斷的問題，答案在下一步 | textbook |  |  |  |
+| 20 | Producer 與 Consumer 的 CS 範圍 | animated | 出現、標示 | 上方是 producer 與 consumer 的程式，下方表格先列出三種 CS 範圍；每次點擊在程式上標示一種範圍並揭示它的結果 | 3 | 保留多步：每一步都是先讓聽眾判斷的問題 | textbook |  |  |  |
 | 21 | Bakery Algorithm | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
 | 22 | Bakery Algorithm | animated | 標示 | 程式碼逐段標示 | 4 | 保留多步：機制的過程，一步一個動作 | textbook |  |  |  |
 | 23 | 少了 choosing 的問題 | animated | 出現、標示 | 逐列揭示表格的值 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |  |  |  |

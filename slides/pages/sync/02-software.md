@@ -131,16 +131,15 @@ P1 重新進入時執行 turn = 0，覆蓋 P0 的設定，所以 P0 最多等 P1
 ---
 layout: textbook
 chapter: Ch 2 · Software Solutions
-clicks: 5
+clicks: 3
 ---
 
 # Producer 與 Consumer 的 CS 範圍
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
 
-```c {3-6|3-6|5-6|5-6|5|5}{at:1}
-// producer
-while (true) {
+```c {2-5|2-5|4-5|4}{at:1}
+while (true) {      // producer
   while (counter == SIZE) ;
   buffer[in] = item;
   counter++;
@@ -148,9 +147,8 @@ while (true) {
 }
 ```
 
-```c {3-6|3-6|5-6|5-6|5|5}{at:1}
-// consumer
-while (true) {
+```c {2-5|2-5|4-5|4}{at:1}
+while (true) {      // consumer
   while (counter == 0) ;
   item = buffer[out];
   counter--;
@@ -160,7 +158,14 @@ while (true) {
 
 </div>
 
-<ClickLine :lines="['整個迴圈都包在 CS 內，結果正確嗎？', '!錯誤：consumer 在 CS 內等資料，producer 進不了 CS，deadlock。', '只包 counter 與 computing()，結果正確嗎？', '!正確，但 computing() 不碰共用資料也被鎖住，效能差。', '只包 counter++ 與 counter--，結果正確嗎？', '!正確，CS 最短，concurrency 最高。']" />
+<RevealTable
+  :head="['包在 CS 內的程式', '結果']"
+  :rows="[
+    ['整個迴圈，包含 <code>while (counter == 0) ;</code>', '錯誤：consumer 在 CS 內等資料，producer 進不了 CS，deadlock'],
+    ['<code>counter++</code> 與 <code>computing()</code>', '正確，但 computing 也被鎖住，效能差'],
+    ['只有 <code>counter++</code> 與 <code>counter--</code>', '正確，而且 concurrency 最高'],
+  ]"
+/>
 
 ---
 layout: definition

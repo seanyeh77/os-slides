@@ -185,12 +185,10 @@ NOTE 欄：
 
 講稿：
 
-- 開始：左邊是 producer，右邊是 consumer，兩者共用 counter。標示的範圍就是 entry 與 exit section 包住的 CS。先把整個迴圈都包進 CS，請聽眾判斷結果。
-- 第 1 次點擊：錯誤。Consumer 先進入時，在 CS 內的 while (counter == 0) 等資料，producer 卻進不了 CS 放資料，兩邊互等，deadlock。
-- 第 2 次點擊：改成只包 counter 的更新與 computing()，再請聽眾判斷。
-- 第 3 次點擊：結果正確，但 computing() 不碰共用資料，也被鎖住，另一方只能等，效能差。
-- 第 4 次點擊：再縮到只包 counter++ 與 counter--，請聽眾判斷。
-- 第 5 次點擊：結果正確，CS 最短，其他程式可以同時執行，concurrency 最高。
+- 開始：上方是 producer 與 consumer 的程式，兩者共用 counter；下方表格列出三種 CS 範圍，結果先蓋住，請聽眾逐一判斷。程式上標示的是目前討論的範圍。
+- 第 1 次點擊：整個迴圈都包進 CS，錯誤。Consumer 先進入時，在 CS 內的 while (counter == 0) 等資料，producer 卻進不了 CS 放資料，兩邊互等，deadlock。
+- 第 2 次點擊：只包 counter 的更新與 computing()，結果正確，但 computing() 不碰共用資料也被鎖住，另一方只能等，效能差。
+- 第 3 次點擊：只包 counter++ 與 counter--，結果正確，CS 最短，其他程式可以同時執行，concurrency 最高。
 
 ## 第 21 張：Bakery Algorithm (n processes)
 
