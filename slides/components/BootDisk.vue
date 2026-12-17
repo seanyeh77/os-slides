@@ -36,13 +36,18 @@ const step = computed(() => Math.min(clk.value, STEPS.length))
 const { phase, busy } = usePhases(step, (s) => (s ? [500, 700, 800] : []))
 const fsShown = computed(() => step.value >= 3)
 // The mark of the current step on the map; on step 2 it moves from sda1 to sda2 in phase 2.
+// In phase 0 it stays where the previous step left it. It always has a position, also while hidden:
+// without one it would fly to the corner of the map and back on every click.
 const mark = computed(() => {
-  const s = STEPS[step.value - 1]
-  if (!s || phase.value < 1) return null
-  const [row, i] = s[3][Math.min(phase.value - 1, s[3].length - 1)]
+  const waiting = step.value > 1 && phase.value < 1
+  const marks = STEPS[Math.max(step.value - (waiting ? 2 : 1), 0)][3]
+  const [row, i] = marks[waiting ? marks.length - 1 : Math.min(Math.max(phase.value, 1), marks.length) - 1]
   const [, x, w] = (row ? FS : DISK)[i]
-  return { x, w, y: ROW_Y[row] }
+  return { x, w, y: ROW_Y[row], on: step.value > 1 || (step.value === 1 && phase.value >= 1) }
 })
+// Step k shows its parts from phase n on. Asked per step, not only per phase: at a click the phase is still that of
+// the previous step, and the next step would show its result for a moment while it fades in.
+const shown = (k, n) => step.value === k && phase.value >= n
 </script>
 
 <template>
@@ -56,15 +61,15 @@ const mark = computed(() => {
         <div v-for="[n, x, w] in FS" :key="n" class="bd-cell bd-s" :style="{ left: x + 'px', top: ROW_Y[1] + 'px', width: w + 'px' }">{{ n }}</div>
         <div class="bd-note" :style="{ top: ROW_Y[1] + 86 + 'px' }">root file system in sda3</div>
       </div>
-      <div class="bd-mark" :class="{ 'bd-off': !mark }" :style="mark ? { transform: `translate(${mark.x}px, ${mark.y}px)`, width: mark.w + 'px' } : { width: '200px' }" />
+      <div class="bd-mark" :class="{ 'bd-off': !mark.on }" :style="{ transform: `translate(${mark.x}px, ${mark.y}px)`, width: mark.w + 'px' }" />
 
-      <div v-for="(s, k) in STEPS" :key="s[0]" class="bd-step" :class="{ 'bd-off': step !== k + 1 }">
-        <div class="bd-head" :class="{ 'bd-off': phase < 2 }">{{ s[0] }}</div>
+      <div v-for="(s, k) in STEPS" :key="s[0]" class="bd-step">
+        <div class="bd-head" :class="{ 'bd-off': !shown(k + 1, 2) }">{{ s[0] }}</div>
         <template v-for="([a, b], n) in s[1]" :key="a">
-          <div class="bd-label" :class="{ 'bd-off': phase < 2 }" :style="{ top: 360 + n * 66 + 'px' }">{{ a }}</div>
-          <div class="bd-row" :class="{ 'bd-off': phase < 2 }" :style="{ top: 350 + n * 66 + 'px' }">{{ b }}</div>
+          <div class="bd-label" :class="{ 'bd-off': !shown(k + 1, 2) }" :style="{ top: 360 + n * 66 + 'px' }">{{ a }}</div>
+          <div class="bd-row" :class="{ 'bd-off': !shown(k + 1, 2) }" :style="{ top: 350 + n * 66 + 'px' }">{{ b }}</div>
         </template>
-        <div class="bd-out" :class="{ 'bd-off': phase < 3 }">{{ s[2] }}</div>
+        <div class="bd-out" :class="{ 'bd-off': !shown(k + 1, 3) }">{{ s[2] }}</div>
       </div>
     </div>
   </Stepper>
@@ -82,7 +87,7 @@ const mark = computed(() => {
 .bd-guide { position: absolute; width: 0; border-left: 2px dashed #333; }
 .bd-fs { position: absolute; inset: 0; transition: opacity .4s; }
 .bd-mark { position: absolute; left: 0; top: 0; height: 80px; box-sizing: border-box; border: 5px solid var(--accent); transition: opacity .3s; }
-.bd-step { position: absolute; inset: 0; transition: opacity .3s; pointer-events: none; }
+.bd-step { position: absolute; inset: 0; pointer-events: none; }
 .bd-head { position: absolute; left: 0; top: 276px; font-family: var(--font-sans); font-size: 36px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .bd-label { position: absolute; left: 0; font-size: 30px; line-height: 40px; color: var(--ink-muted); white-space: nowrap; }
 .bd-row { position: absolute; left: 230px; width: 980px; height: 58px; box-sizing: border-box; border: 2px solid #1a1a1a; background: #e7e7e7; color: #1a1a1a; display: flex; align-items: center; padding-left: 24px; font-size: 30px; white-space: nowrap; }
