@@ -31,6 +31,20 @@ items:
 ---
 layout: textbook
 chapter: Ch 4 · Classical Problems and Monitors
+clicks: 5
+---
+
+# First Readers-Writers：R1 先讀，W 與 R2 後到
+
+<MotionCanvas src="motion/index.html" scene="readersWriters" :steps="5" />
+
+::note::
+
+<Note :notes="['readcount 是正在讀的 reader 數；wrt 為 1 表示資料沒有人使用。', 'R1 是第一個 reader：readcount 加為 1，並對 wrt 執行 wait，wrt 減為 0。', 'W 也對 wrt 執行 wait，但 wrt 為 0，W 只能等待。', 'R2 不是第一個 reader，不用碰 wrt：readcount 加為 2，直接進來讀，排在 W 前面。', 'R1 離開，readcount 減為 1，還有人在讀，W 繼續等待。', 'R2 是最後一個 reader：readcount 歸 0，signal 把 wrt 加為 1，W 取得 wrt 開始寫。']" />
+
+---
+layout: textbook
+chapter: Ch 4 · Classical Problems and Monitors
 clicks: 3
 ---
 
@@ -108,6 +122,20 @@ rows:
 ---
 layout: textbook
 chapter: Ch 4 · Classical Problems and Monitors
+clicks: 5
+---
+
+# P1 與 P2 是鄰居，先後呼叫 pickup
+
+<MotionCanvas src="motion/index.html" scene="dining" :steps="5" />
+
+::note::
+
+<Note :notes="['五位哲學家，每兩人之間一支筷子，吃飯需要左右兩支。', 'P1 呼叫 pickup(1)：鄰居 P0 與 P2 都沒在吃，一次拿起兩支筷子，變 eating。', 'P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿，停在 hungry，執行 self[2].wait()。', 'P1 呼叫 putdown(1)：放回筷子，變 thinking，並檢查左右鄰居能不能吃。', 'test(2) 成立：P2 變 eating，self[2].signal() 叫醒 P2。', 'P2 呼叫 putdown(2)：全部回到 thinking。']" />
+
+---
+layout: textbook
+chapter: Ch 4 · Classical Problems and Monitors
 clicks: 3
 ---
 
@@ -130,24 +158,6 @@ void test(int i) {
 ::note::
 
 <Note :notes="['state[5] 記錄每人是 thinking、hungry 或 eating，self[5] 是 condition。', '想吃時先變 hungry，試著吃，吃不到就 wait。', '放下筷子後檢查左右鄰居能不能吃。', '左右都沒在吃且自己 hungry 才變 eating；兩支筷子一起拿，所以不會 deadlock。']" />
-
----
-layout: textbook
-chapter: Ch 4 · Classical Problems and Monitors
-clicks: 4
----
-
-# P1 與 P2 是鄰居，先後呼叫 pickup
-
-<RevealTable
-  :head="['步驟', '呼叫', '結果']"
-  :rows="[
-    ['1', 'P1 <code>pickup(1)</code>', 'P0 與 P2 都沒在吃，P1 變 eating'],
-    ['2', 'P2 <code>pickup(2)</code>', '鄰居 P1 在吃，P2 執行 <code>self[2].wait()</code>'],
-    ['3', 'P1 <code>putdown(1)</code>', '<code>test(2)</code> 成立，P2 變 eating 並被 signal 叫醒'],
-    ['4', 'P2 <code>putdown(2)</code>', '全部回到 thinking'],
-  ]"
-/>
 
 ---
 layout: compare

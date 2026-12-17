@@ -49,25 +49,43 @@ clicks: 1
 ---
 layout: textbook
 chapter: Ch 3 · Synchronization Tools
-clicks: 5
+clicks: 6
 ---
 
 # CV 的操作都在 Mutex 鎖住時進行
 
-<RevealTable
-  :head="['步驟', '等待的 thread', '發出 signal 的 thread']"
-  :rows="[
-    ['1', 'Lock mutex', ''],
-    ['2', '<code>wait()</code>：sleep 並釋放 lock', 'Lock mutex'],
-    ['3', '被叫醒，但 lock 在對方手上', '<code>signal()</code>'],
-    ['4', '重新取得 lock，繼續執行', 'Release lock'],
-    ['5', 'Release lock', ''],
-  ]"
-/>
+<MotionCanvas src="motion/index.html" scene="condVar" :steps="6" />
 
 ::note::
 
-<Note :notes="['', '', 'wait 會在 sleep 的同時釋放 lock，否則對方拿不到 lock。', '', '', '檢查條件與進入 sleep 之間不能插入 signal，否則 signal 會遺失，所以 CV 操作必須在 mutex 內。']" />
+<Note :notes="['T1 要等 x 為 0 才行動，T2 負責把 x 減 1。', 'T1 lock mutex，檢查 x：是 1，條件還不成立。', 'T1 呼叫 wait：釋放 mutex 並 sleep，兩件事不可分割。', 'Mutex 已釋放，T2 才能 lock，把 x 減為 0。', 'T2 呼叫 signal 叫醒 T1，但 mutex 仍在 T2 手上，T1 還不能繼續。', 'T2 unlock，T1 重新取得 mutex，wait 才 return。', 'T1 再檢查一次：x 為 0，執行動作，最後 unlock。']" />
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 4
+---
+
+# 以 CV 等待 x 等於 0
+
+```c {all|1|3-5|9-12|6-7}
+int x = 1;  pthread_cond_t cond = PTHREAD_COND_INITIALIZER;
+/* T1: wait until x is 0 */
+pthread_mutex_lock(&mutex);
+while (x != 0)
+    pthread_cond_wait(&cond, &mutex);      /* unlock and sleep */
+action();                                  /* x is 0 */
+pthread_mutex_unlock(&mutex);
+/* T2: change x */
+pthread_mutex_lock(&mutex);
+x--;
+if (x == 0) pthread_cond_signal(&cond);
+pthread_mutex_unlock(&mutex);
+```
+
+::note::
+
+<Note :notes="['', 'CV 不記錄 x，只負責 sleep 與叫醒，條件用一般變數表示。mutex 也要先初始化。', '用 while：醒來時 x 可能又被改過，也可能沒有 signal 就醒來，所以要再檢查。', '在 mutex 內修改 x 再 signal。沒有人等待時 signal 會消失，所以 T1 要先檢查 x。', 'wait return 時已重新取得 mutex，用完再 unlock。']" />
 
 ---
 layout: focus
@@ -86,6 +104,20 @@ items:
 ---
 
 # Hardware Support
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 4
+---
+
+# TestAndSet：P0 先拿到 lock
+
+<MotionCanvas src="motion/index.html" scene="testAndSet" :steps="4" />
+
+::note::
+
+<Note :notes="['TestAndSet 取回 lock 的舊值，同時把 lock 設為 TRUE，整個動作不可分割。', 'P0 取回 FALSE，表示原本沒人上鎖；lock 變 TRUE，P0 進入 CS。', 'P1 取回 TRUE，表示有人在 CS；lock 仍是 TRUE，P1 在迴圈中重試。', 'P0 離開 CS，把 lock 設回 FALSE。', 'P1 再試一次，這次取回 FALSE，P1 進入 CS，lock 又變 TRUE。']" />
 
 ---
 layout: textbook
@@ -113,6 +145,20 @@ do {
 ::note::
 
 <Note :notes="['', '回傳 lock 原本的值，並把 lock 設為 TRUE，整個動作不可分割。', '拿到 FALSE 表示原本沒人用，自己成功上鎖。', '離開時把 lock 設回 FALSE。']" />
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 4
+---
+
+# Swap：P0 先拿到 lock
+
+<MotionCanvas src="motion/index.html" scene="swapLock" :steps="4" />
+
+::note::
+
+<Note :notes="['每個 process 有自己的 key，先設為 TRUE，再與共用的 lock 交換，整個動作不可分割。lock 為 FALSE 表示沒人上鎖。', 'P0 的 key 與 lock 交換：key 變 FALSE，lock 變 TRUE，P0 進入 CS。', 'P1 交換後 key 仍是 TRUE，表示有人在 CS，留在迴圈中重試。', 'P0 離開 CS，把 lock 設回 FALSE。', 'P1 再交換一次，key 變 FALSE，P1 進入 CS，lock 又變 TRUE。']" />
 
 ---
 layout: textbook
@@ -167,6 +213,20 @@ clicks: 1
 ::example::
 
 3 台印表機用 counting semaphore，初始值 3：每借一台 wait 一次，歸還時 signal 一次。
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 5
+---
+
+# Spinlock：S 初始為 2，三個 Process
+
+<MotionCanvas src="motion/index.html" scene="spinlock" :steps="5" />
+
+::note::
+
+<Note :notes="['S 是可用資源的數量，初始為 2。', 'P0 wait：S 大於 0，減為 1，取得資源。', 'P1 wait：S 仍大於 0，減為 0，也取得資源。', 'P2 wait：S 為 0，在迴圈中反覆檢查 S，一直佔用 CPU，這就是 busy waiting。', 'P0 歸還資源，signal 把 S 加為 1。', 'P2 發現 S 大於 0，離開迴圈，把 S 減為 0，取得資源。']" />
 
 ---
 layout: textbook
@@ -239,6 +299,20 @@ do {
 ---
 layout: textbook
 chapter: Ch 3 · Synchronization Tools
+clicks: 5
+---
+
+# S.value 初始為 1，FIFO Queue
+
+<MotionCanvas src="motion/index.html" scene="semaphore" :steps="5" />
+
+::note::
+
+<Note :notes="['wait：value 減 1，小於 0 就 block。signal：value 加 1，小於等於 0 就叫醒一個。', 'P0 wait：value 為 0，進入 CS。', 'P1 wait：value 為 -1，P1 進入 S.L 並 block。', 'P2 wait：value 為 -2，P2 排在 P1 後面，絕對值 2 是等待中的 process 數。', 'P0 signal：value 為 -1，叫醒 S.L 的第一個 P1。', 'P1 signal：value 為 0，叫醒 P2，S.L 已空。']" />
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
 clicks: 2
 ---
 
@@ -260,19 +334,6 @@ void signal(semaphore S) {
 <Note :notes="['Semaphore 是 value 加上一個 process queue L。', '先減 1，減完小於 0 表示資源不夠，加入 queue 並 sleep，不佔用 CPU。', '先加 1；加完仍小於等於 0 表示有人在等，叫醒一個。value 為負時，絕對值就是等待的 process 數。']" />
 
 ---
-layout: textbook
-chapter: Ch 3 · Synchronization Tools
-clicks: 5
----
-
-# S.value 初始為 1，FIFO Queue
-
-<MotionCanvas src="motion/index.html" scene="semaphore" :steps="5" />
-
-::note::
-
-<Note :notes="['wait：value 減 1，小於 0 就 block。signal：value 加 1，小於等於 0 就叫醒一個。', 'P0 wait：value 為 0，進入 CS。', 'P1 wait：value 為 -1，P1 進入 S.L 並 block。', 'P2 wait：value 為 -2，P2 排在 P1 後面，絕對值 2 是等待中的 process 數。', 'P0 signal：value 為 -1，叫醒 S.L 的第一個 P1。', 'P1 signal：value 為 0，叫醒 P2，S.L 已空。']" />
----
 layout: focus
 chapter: Ch 3 · Synchronization Tools
 clicks: 2
@@ -289,6 +350,20 @@ items:
 ---
 
 # 如何讓 wait 與 signal 成為 Atomic
+
+---
+layout: textbook
+chapter: Ch 3 · Synchronization Tools
+clicks: 4
+---
+
+# sync 初始為 0，P2 先執行
+
+<MotionCanvas src="motion/index.html" scene="semOrder" :steps="4" />
+
+::note::
+
+<Note :notes="['目標是 S1 先執行，S2 後執行。sync 初始為 0。', 'P2 先執行 wait(sync)，但 sync 為 0，所以 P2 等待，S2 還沒執行。', 'P1 不用等待，直接執行 S1。', 'P1 做完 S1 後執行 signal(sync)，sync 加為 1。', 'P2 的 wait 通過，sync 減回 0，開始執行 S2。']" />
 
 ---
 layout: textbook

@@ -10,7 +10,80 @@
   {"say": "Nothing detects the error: no fault or exception is raised, one update is silently lost; the outcome depends on the order of access, which is a race condition", "kind": "failure", "must": true, "any": ["race condition", "競爭條件", "競態", "lost update", "更新遺失", "沒有任何錯誤", "沒有任何錯誤訊息"]},
   {"say": "Fix: make the three-instruction sequence a critical section so only one process manipulates the variable at a time (mutual exclusion)", "kind": "failure", "must": false, "reason": "The remedy is usually introduced on the following slides; this slide can stop at showing the wrong result.", "any": ["critical section", "臨界區", "mutual exclusion", "互斥", "同步", "synchronize"]}
 ]},
-{"n": 39, "title": "S.value 初始為 1，FIFO Queue", "items": [
+{"n": 14, "title": "P0 與 P1 依 turn 輪流進入 CS", "items": [
+  {"say": "turn starts at 0, so it is P0's turn first", "kind": "step", "must": true, "any": ["turn = 0", "turn=0", "turn 為 0", "turn 是 0", "初始為 0", "輪到 P0"]},
+  {"say": "Before entering, each process checks whether turn equals its own number", "kind": "check", "must": true, "any": ["turn == 0", "turn == 1", "turn != 0", "turn != 1", "檢查 turn", "turn 是不是", "turn 是否", "turn 等於"]},
+  {"say": "P1 finds turn is not 1 and busy-waits in its while loop", "kind": "failure", "must": true, "any": ["P1 等待", "P1 等", "P1 只能等", "P1 在 while", "busy wait", "一直檢查", "P1 waits", "P1 不能進"]},
+  {"say": "P0 finds turn is 0 and enters", "kind": "step", "must": true, "any": ["P0 進入", "P0 進 CS", "P0 可以進", "P0 先進", "P0 enters"]},
+  {"say": "On leaving, P0 sets turn to 1, handing the turn to P1", "kind": "step", "must": true, "any": ["turn = 1", "turn=1", "turn 設為 1", "turn 改成 1", "turn 改為 1", "輪到 P1", "交給 P1"]},
+  {"say": "P1 now sees turn is 1, stops waiting and enters", "kind": "step", "must": true, "any": ["P1 進入", "P1 進 CS", "P1 可以進", "P1 才進", "P1 enters"]},
+  {"say": "If P0 wants to enter again while turn is 1 it must wait, even when P1 is not interested and the CS is empty", "kind": "failure", "must": false, "any": ["P0 不能再", "P0 想再", "P0 也要等", "P0 必須等", "P0 要等", "即使 CS 是空的", "沒有人在 CS", "P1 不想進"], "reason": "第 16 張「以 turn 輪流的分析」先讓聽眾自己判斷 Progress 是否成立，動畫先演出反例會提前公布答案"},
+  {"say": "Progress is violated (formal requirement analysis)", "kind": "failure", "must": false, "any": ["Progress", "不滿足 Progress", "違反 Progress"], "reason": "Full requirement analysis belongs to another slide."}
+]},
+{"n": 17, "title": "Peterson：P0 與 P1 同時想進入", "items": [
+  {"say": "Each process sets its own flag to true to say it wants to enter", "kind": "step", "must": true, "any": ["flag[0] = true", "flag[1] = true", "flag[0]=true", "flag[0] 設為 true", "flag 設為 true", "flag 都是 true", "舉旗", "表示想進"]},
+  {"say": "Each then sets turn to the other process, giving the other priority", "kind": "step", "must": true, "any": ["turn = 1", "turn = 0", "turn=1", "turn 設為對方", "讓給對方", "禮讓", "把 turn"]},
+  {"say": "Both write turn at about the same time and only the last write remains", "kind": "step", "must": true, "any": ["後寫", "最後寫", "蓋掉", "覆蓋", "只留下", "overwrit", "last write"]},
+  {"say": "A process checks both the other's flag and whether turn is the other's", "kind": "check", "must": true, "any": ["flag[1] &&", "flag[0] &&", "flag[1] == true", "flag[1] && turn", "對方的 flag", "對方也想進", "flag[j]", "兩個條件"]},
+  {"say": "The process for which both conditions hold busy-waits", "kind": "failure", "must": true, "any": ["等待", "只能等", "繼續等", "while 迴圈", "busy wait", "waits", "不能進"]},
+  {"say": "The process that turn names enters", "kind": "step", "must": true, "any": ["P0 進入", "P1 進入", "P0 進 CS", "P1 進 CS", "P0 先進", "P1 先進", "enters"]},
+  {"say": "On leaving, the process sets its own flag to false", "kind": "step", "must": true, "any": ["flag[0] = false", "flag[1] = false", "flag[0]=false", "flag[1]=false", "flag 設為 false", "flag 改成 false", "改為 false", "放下", "flag[0] 設為 FALSE"]},
+  {"say": "The waiting process sees the other's flag is false, leaves the loop and enters", "kind": "step", "must": true, "any": ["換 P1", "換 P0", "P1 進入", "P0 進入", "P1 進 CS", "P0 進 CS", "P1 才進", "P0 才進"]},
+  {"say": "Proof that mutual exclusion, progress and bounded waiting hold", "kind": "check", "must": false, "any": ["Mutual Exclusion", "Bounded Waiting", "證明"], "reason": "Proof belongs to another slide."}
+]},
+{"n": 24, "title": "Bakery：P0 先到，P1 與 P2 同時到", "items": [
+  {"say": "On arrival a process takes a number, one more than the current maximum", "kind": "step", "must": true, "any": ["max", "最大", "抽號碼", "取號", "拿號碼", "號碼牌", "加 1", "+ 1"]},
+  {"say": "P0 arrives first and gets the smallest number", "kind": "step", "must": true, "any": ["P0 拿到 1", "P0 的號碼是 1", "number[0] = 1", "number[0]=1", "P0 拿 1", "P0 號碼最小", "P0 取得 1", "P0 抽到 1", "加 1 得到 1"]},
+  {"say": "P1 and P2 arrive together and may get the same number", "kind": "step", "must": true, "any": ["同號", "相同號碼", "號碼相同", "一樣的號碼", "相同的號碼", "都拿到 2", "都是 2", "same number"]},
+  {"say": "Before entering, a process compares its number with every other process that holds one; smallest goes first", "kind": "check", "must": true, "any": ["號碼最小", "最小的先", "號碼小", "比較號碼", "比號碼", "number 最小", "number 小", "smallest"]},
+  {"say": "When the numbers are equal the smaller process ID goes first", "kind": "check", "must": true, "any": ["比 ID", "比較 ID", "ID 較小", "ID 小", "比 PID", "PID 較小", "編號小", "編號較小"]},
+  {"say": "A process that is not the smallest waits", "kind": "failure", "must": true, "any": ["等待", "P2 等", "P1 等", "繼續等", "要等", "waits", "waiting"]},
+  {"say": "On leaving, a process resets its number to 0, meaning it no longer competes", "kind": "step", "must": true, "any": ["number[0] = 0", "number[0]=0", "設為 0", "歸零", "改為 0", "改成 0", "清為 0", "設回 0", "num[0] 歸 0"]},
+  {"say": "Resulting entry order is P0, P1, P2", "kind": "step", "must": true, "any": ["P0 → P1 → P2", "P0、P1、P2", "P1 先進", "P1 進入", "P1 先", "P2 最後", "最後 P2", "P2 進入"]},
+  {"say": "While another process is still choosing its number (choosing is true), wait until it has finished before comparing", "kind": "check", "must": false, "any": ["choosing", "正在抽號", "還在取號", "正在取號", "還在抽號", "正在選號"], "reason": "The choosing array is a code detail; the small example works without showing it."}
+]},
+{"n": 31, "title": "CV 的操作都在 Mutex 鎖住時進行", "items": [
+  {"say": "T1 locks the mutex before looking at x", "kind": "step", "must": true, "any": ["T1 鎖", "T1 先鎖", "T1 lock", "T1 拿到", "T1 取得", "T1 上鎖", "pthread_mutex_lock", "lock mutex"]},
+  {"say": "T1 checks whether x is 0", "kind": "check", "must": true, "any": ["x == 0", "x != 0", "x 是不是 0", "x 是否為 0", "x 不是 0", "檢查 x", "x 還不是 0", "x ≠ 0"]},
+  {"say": "x is not 0, so T1 calls wait and sleeps in the condition variable's queue", "kind": "failure", "must": true, "any": ["cond_wait", "呼叫 wait", "T1 睡", "進入睡眠", "waiting queue", "T1 sleep", "sleep", "T1 等待"]},
+  {"say": "wait releases the mutex while T1 sleeps (atomically)", "kind": "step", "must": true, "any": ["釋放 Mutex", "放開 Mutex", "釋放 mutex", "放開 mutex", "解鎖", "unlock", "release", "交出"]},
+  {"say": "T2 can therefore lock the mutex and decrement x", "kind": "step", "must": true, "any": ["x--", "x 減", "x = 0", "x 變成 0", "x 變 0", "x 減 1", "T2 鎖", "T2 拿到"]},
+  {"say": "When x has become 0, T2 signals the condition variable", "kind": "step", "must": true, "any": ["signal", "cond_signal", "通知 T1", "叫醒", "喚醒"]},
+  {"say": "T2 unlocks the mutex; a signalled T1 cannot go on until the mutex is free", "kind": "step", "must": true, "any": ["T2 解鎖", "T2 放開", "T2 釋放", "T2 unlock", "T2 交出", "T2 離開", "pthread_mutex_unlock", "unlock"]},
+  {"say": "T1 re-acquires the mutex before wait returns", "kind": "step", "must": true, "any": ["重新拿到", "重新取得", "重新鎖", "再次鎖", "再鎖", "拿回", "再拿到", "re-acquire"]},
+  {"say": "T1 rechecks x after waking (while rather than if), then continues and unlocks", "kind": "check", "must": false, "any": ["再檢查", "重新檢查", "再次檢查", "再看一次", "while"], "reason": "while versus if is a code detail that may be explained on the code slide."}
+]},
+{"n": 34, "title": "TestAndSet：P0 先拿到 lock", "items": [
+  {"say": "lock starts as false, meaning free", "kind": "step", "must": true, "any": ["lock = false", "lock=false", "lock 為 false", "lock 是 false", "初始為 false", "lock：false", "false"]},
+  {"say": "TestAndSet returns the old value of lock and sets it to true", "kind": "step", "must": true, "any": ["回傳舊值", "舊值", "原本的值", "原來的值", "old value", "回傳 false", "回傳原"]},
+  {"say": "The read and the write are one atomic instruction that cannot be interrupted", "kind": "step", "must": true, "any": ["atomic", "Atomic", "不可分割", "不會被打斷", "不能被中斷", "不會被中斷", "一次做完", "一個指令"]},
+  {"say": "P0 gets false and enters", "kind": "check", "must": true, "any": ["拿到 false", "回傳 false", "得到 false", "傳回 false", "returns false", "讀到 false", "P0 進入", "P0 進 CS"]},
+  {"say": "P1 gets true, so lock is held, and it busy-waits by calling again", "kind": "failure", "must": true, "any": ["拿到 true", "回傳 true", "得到 true", "傳回 true", "returns true", "讀到 true", "一直重試", "busy wait", "取回 TRUE"]},
+  {"say": "On leaving, P0 sets lock to false", "kind": "step", "must": true, "any": ["設回 false", "改回 false", "設為 false", "改成 false", "lock = false", "變回 false", "釋放", "放開"]},
+  {"say": "P1's next call gets false; lock becomes true again and P1 enters", "kind": "step", "must": true, "any": ["P1 進入", "P1 進 CS", "P1 才進", "P1 拿到 false", "P1 得到 false", "P1 可以進", "換 P1", "P1 enters"]},
+  {"say": "Bounded waiting is not guaranteed", "kind": "failure", "must": false, "any": ["Bounded Waiting", "不保證", "starvation", "餓死"], "reason": "Requirement analysis belongs to another slide."}
+]},
+{"n": 36, "title": "Swap：P0 先拿到 lock", "items": [
+  {"say": "The shared lock starts as false, meaning free", "kind": "step", "must": true, "any": ["lock = false", "lock=false", "lock 為 false", "lock 是 false", "初始為 false", "lock：false"]},
+  {"say": "Each process has its own local key, set to true before trying", "kind": "step", "must": true, "any": ["key = true", "key=true", "key0 = true", "key1 = true", "key 設為 true", "key 為 true", "key 是 true", "自己的 key"]},
+  {"say": "The process exchanges key and lock in one atomic instruction", "kind": "step", "must": true, "any": ["交換", "對調", "互換", "exchange", "atomic", "Atomic"]},
+  {"say": "P0's key becomes false (and lock becomes true), so P0 enters", "kind": "check", "must": true, "any": ["key 變成 false", "key 變 false", "key = false", "key 是 false", "key 為 false", "換到 false", "拿到 false", "P0 進入"]},
+  {"say": "P1 exchanges true for true; key remains true, so it keeps trying", "kind": "failure", "must": true, "any": ["key 還是 true", "key 仍是 true", "key 仍為 true", "換到 true", "拿到 true", "一直換", "繼續換", "busy wait"]},
+  {"say": "On leaving, P0 sets lock to false", "kind": "step", "must": true, "any": ["設回 false", "改回 false", "設為 false", "改成 false", "lock = false", "變回 false", "釋放", "放開"]},
+  {"say": "P1's next exchange gives key = false and P1 enters", "kind": "step", "must": true, "any": ["P1 進入", "P1 進 CS", "P1 才進", "P1 換到 false", "P1 可以進", "換 P1", "P1 拿到 false", "P1 enters"]},
+  {"say": "Bounded waiting is not guaranteed", "kind": "failure", "must": false, "any": ["Bounded Waiting", "不保證", "starvation", "餓死"], "reason": "Requirement analysis belongs to another slide."}
+]},
+{"n": 40, "title": "Spinlock：S 初始為 2，三個 Process", "items": [
+  {"say": "S counts the available resources: 2 processes may be inside at once", "kind": "step", "must": true, "any": ["2 個資源", "兩個資源", "可用的資源", "剩下的資源", "可用資源", "S = 2", "S=2", "兩個 Process"]},
+  {"say": "wait first checks whether S is greater than 0", "kind": "check", "must": true, "any": ["S <= 0", "S > 0", "S ≤ 0", "S 大於 0", "S<=0", "S>0", "檢查 S", "S 是否"]},
+  {"say": "The first process passes and S goes from 2 to 1", "kind": "step", "must": true, "any": ["S = 1", "S=1", "S 變成 1", "S 變 1", "2 → 1", "剩 1", "S 減為 1", "S 減 1", "減為 1"]},
+  {"say": "The second process passes and S goes to 0", "kind": "step", "must": true, "any": ["S = 0", "S=0", "S 變成 0", "S 變 0", "1 → 0", "剩 0", "S 減為 0", "S 是 0"]},
+  {"say": "The third process finds S is 0 and keeps looping without sleeping, using CPU", "kind": "failure", "must": true, "any": ["busy wait", "Busy wait", "busy waiting", "Busy Waiting", "一直檢查", "空轉", "迴圈", "佔用 CPU"]},
+  {"say": "A process that finishes calls signal, which adds 1 to S", "kind": "step", "must": true, "any": ["signal", "S++", "S 加 1", "S 加回", "0 → 1", "加回 1"]},
+  {"say": "The third process sees S > 0, decrements it to 0 again and enters", "kind": "step", "must": true, "any": ["P2 進入", "P3 進入", "P2 通過", "P3 通過", "P2 離開迴圈", "P3 離開迴圈", "P2 進 CS", "P3 進 CS", "離開迴圈，把 S 減為 0"]},
+  {"say": "The test and decrement of S must be atomic", "kind": "check", "must": false, "any": ["atomic", "Atomic", "不可分割", "不能被中斷"], "reason": "Implementation detail that belongs to the code or implementation slide."}
+]},
+{"n": 44, "title": "S.value 初始為 1，FIFO Queue", "items": [
   {"say": "wait(S) first decrements S->value", "kind": "step", "must": true, "any": ["S->value--", "value--", "減 1", "decrement", "wait(S)"]},
   {"say": "wait checks whether the value went below 0; if so the caller is appended to S->list and calls block(), moving to the waiting state and giving up the CPU instead of busy waiting", "kind": "check", "must": true, "any": ["block()", "value < 0", "< 0", "阻塞", "waiting state", "busy waiting", "小於 0 就 block"]},
   {"say": "First process calls wait: value goes 1 to 0, check fails to trigger blocking, so it enters the critical section", "kind": "step", "must": true, "any": ["value = 0", "0", "進入臨界區", "enters critical section", "P1", "進入 CS"]},
@@ -20,5 +93,37 @@
   {"say": "Because the list is FIFO, processes are woken in the order they blocked (P2 before P3), giving bounded waiting; a LIFO list could starve an early waiter", "kind": "check", "must": true, "any": ["bounded waiting", "有限等待", "starvation", "飢餓", "LIFO", "先到先", "head", "S.L 的第一個"]},
   {"say": "After every holder has signaled the value returns to its initial value and the list is empty", "kind": "step", "must": false, "any": ["list 為空", "empty list", "沒有行程在等", "no process waiting", "回到初始值"], "reason": "第 39 張的例子結束在 P1 signal 之後，P2 仍在 critical section、尚未 signal，S.value 為 0；所有持有者都 signal 後回到初始值 1 不在這張演出"},
   {"say": "wait and signal must themselves run atomically (disable interrupts on one CPU, spinlock or compare_and_swap on multiprocessors); otherwise two waits could both read 1 and both enter, breaking mutual exclusion", "kind": "failure", "must": false, "reason": "Atomicity of wait/signal is usually covered on the implementation slide; a trace slide may omit it.", "any": ["atomic", "原子", "disable interrupts", "關中斷", "spinlock", "compare_and_swap"]}
+]},
+{"n": 47, "title": "sync 初始為 0，P2 先執行", "items": [
+  {"say": "The goal is that S1 in P1 finishes before S2 in P2", "kind": "step", "must": true, "any": ["S1 先", "先執行 S1", "S1 → S2", "S1 完成", "S1 做完", "S1 before S2", "先做 S1", "S1 一定"]},
+  {"say": "P2 runs first and calls wait(sync) before S2", "kind": "step", "must": true, "any": ["wait(sync)", "P2 呼叫 wait", "P2 執行 wait", "P2 先 wait"]},
+  {"say": "wait checks the value; it is 0, so nothing has been signalled yet", "kind": "check", "must": true, "any": ["sync 是 0", "sync 為 0", "sync = 0", "sync=0", "sync <= 0", "sync 還是 0", "值是 0", "值為 0"]},
+  {"say": "P2 cannot pass and waits, so S2 is not run yet", "kind": "failure", "must": true, "any": ["P2 等待", "P2 等", "P2 停", "P2 被擋", "P2 睡", "P2 block", "P2 不能", "卡在 wait"]},
+  {"say": "P1 runs S1", "kind": "step", "must": true, "any": ["P1 執行 S1", "P1 做 S1", "P1 做完 S1", "P1 跑 S1", "執行 S1", "S1 完成", "P1 完成 S1", "P1 runs S1"]},
+  {"say": "After S1, P1 calls signal(sync)", "kind": "step", "must": true, "any": ["signal(sync)", "P1 呼叫 signal", "P1 signal", "P1 執行 signal"]},
+  {"say": "P2 passes wait and then runs S2", "kind": "step", "must": true, "any": ["P2 執行 S2", "P2 做 S2", "P2 才執行", "P2 才做", "執行 S2", "P2 通過", "P2 繼續", "P2 runs S2"]},
+  {"say": "If P1 runs first instead, signal makes sync 1 and P2 passes wait at once, so the order still holds", "kind": "check", "must": false, "any": ["P1 先執行", "P1 先跑", "如果 P1 先", "若 P1 先", "不用等", "直接通過", "signal 不會遺失"], "reason": "The example starts with P2; the other order is an extra case."}
+]},
+{"n": 55, "title": "First Readers-Writers：R1 先讀，W 與 R2 後到", "items": [
+  {"say": "R1 arrives and the reader count becomes 1", "kind": "step", "must": true, "any": ["readcount = 1", "readcount=1", "read_count = 1", "readcount 變成 1", "readcount 為 1", "0 → 1", "readcount 變 1", "readcount：1", "readcount 加為 1"]},
+  {"say": "The count is 1, so R1 is the first reader and takes the writer lock for all readers", "kind": "check", "must": true, "any": ["第一個 Reader", "第一個 reader", "第一個讀", "first reader", "wait(wrt)", "wait(rw_mutex)", "鎖住 wrt", "拿 wrt"]},
+  {"say": "W wants to write but the lock is held by the readers, so it waits", "kind": "failure", "must": true, "any": ["W 等", "W 只能等", "W 要等", "W 必須等", "W 被擋", "W 不能寫", "W 卡", "W waits"]},
+  {"say": "R2 arrives while W waits; the count becomes 2", "kind": "step", "must": true, "any": ["readcount = 2", "readcount=2", "read_count = 2", "readcount 變成 2", "readcount 為 2", "1 → 2", "readcount 變 2", "readcount：2", "readcount 加為 2"]},
+  {"say": "R2 is not the first reader, so it does not need the lock and reads together with R1, ahead of W", "kind": "step", "must": true, "any": ["一起讀", "同時讀", "直接讀", "不用等", "不必等", "R2 可以讀", "R2 先讀", "R2 進", "直接進來讀"]},
+  {"say": "A leaving reader decrements the count and checks whether it is 0; R1 leaving does not release the lock", "kind": "check", "must": true, "any": ["2 → 1", "還有 Reader", "還有 reader", "readcount == 0", "readcount 不是 0", "還有人在讀", "還有 R2", "readcount 減"]},
+  {"say": "The last reader (count 0) releases the lock", "kind": "step", "must": true, "any": ["最後一個 Reader", "最後一個 reader", "最後一個讀", "last reader", "signal(wrt)", "signal(rw_mutex)", "readcount = 0", "1 → 0"]},
+  {"say": "Only then does W write", "kind": "step", "must": true, "any": ["W 才能寫", "W 開始寫", "W 寫入", "W 可以寫", "W 才寫", "輪到 W", "W 才可以", "W 進", "W 取得 wrt 開始寫"]},
+  {"say": "If readers keep arriving the writer may starve", "kind": "failure", "must": false, "any": ["starvation", "Starvation", "餓死", "一直等不到"], "reason": "Consequence analysis may be on the code or discussion slide."}
+]},
+{"n": 61, "title": "P1 與 P2 是鄰居，先後呼叫 pickup", "items": [
+  {"say": "P1 sets its state to hungry", "kind": "step", "must": true, "any": ["HUNGRY", "hungry", "Hungry", "想吃", "餓了"]},
+  {"say": "test checks that both neighbours are not eating (and that the philosopher is hungry)", "kind": "check", "must": true, "any": ["左右鄰居", "兩邊鄰居", "左右都沒", "兩邊都沒", "鄰居都沒", "鄰居沒有在吃", "鄰居是否", "鄰居有沒有"]},
+  {"say": "Neither neighbour eats, so P1 becomes eating", "kind": "step", "must": true, "any": ["P1 EATING", "state[1] = EATING", "P1 eating", "P1 開始吃", "P1 可以吃", "P1 吃", "P1 變成 EATING", "P1 → EATING", "變 eating"]},
+  {"say": "P2 calls pickup and its test fails because neighbour P1 is eating", "kind": "check", "must": true, "any": ["P1 正在吃", "P1 在吃", "P1 還在吃", "P1 是 EATING", "鄰居 P1", "P1 is eating", "P1 正在 EATING"]},
+  {"say": "P2 stays hungry and waits on self[2], leaving the monitor", "kind": "failure", "must": true, "any": ["self[2].wait", "self[2]", "P2 等待", "P2 等", "P2 睡", "P2 waits"]},
+  {"say": "P1 calls putdown and returns to thinking", "kind": "step", "must": true, "any": ["putdown", "THINKING", "thinking", "Thinking", "放下筷子", "放下", "P1 吃完"]},
+  {"say": "putdown tests both neighbours again on their behalf", "kind": "check", "must": true, "any": ["test(2)", "test P2", "檢查 P2", "檢查鄰居", "幫 P2", "替 P2", "檢查左右", "test 左右"]},
+  {"say": "P2's test now succeeds: its state becomes eating and it is signalled", "kind": "step", "must": true, "any": ["self[2].signal", "signal", "叫醒 P2", "喚醒 P2", "P2 開始吃", "state[2] = EATING", "P2 EATING", "P2 可以吃"]},
+  {"say": "No deadlock, but starvation is possible", "kind": "failure", "must": false, "any": ["deadlock", "Deadlock", "starvation", "Starvation", "餓死"], "reason": "Property analysis belongs to another slide."}
 ]}
 ]}

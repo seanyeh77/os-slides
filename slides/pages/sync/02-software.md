@@ -13,6 +13,20 @@ chapter: Ch 2 · Software Solutions
 ---
 layout: textbook
 chapter: Ch 2 · Software Solutions
+clicks: 4
+---
+
+# P0 與 P1 依 turn 輪流進入 CS
+
+<MotionCanvas src="motion/index.html" scene="turn" :steps="4" />
+
+::note::
+
+<Note :notes="['turn 初始為 0，表示輪到 P0。', 'P1 先到，但 turn 是 0，P1 只能等待，反覆檢查 turn。', 'P0 檢查 turn 為 0，輪到自己，P0 進入 CS。', 'P0 離開時把 turn 設為 1，交給 P1，P1 進入 CS。', 'P1 離開時把 turn 設回 0，又輪到 P0。']" />
+
+---
+layout: textbook
+chapter: Ch 2 · Software Solutions
 clicks: 3
 ---
 
@@ -47,6 +61,20 @@ rows:
 ---
 
 # 以 turn 輪流的分析
+
+---
+layout: textbook
+chapter: Ch 2 · Software Solutions
+clicks: 6
+---
+
+# Peterson：P0 與 P1 同時想進入
+
+<MotionCanvas src="motion/index.html" scene="peterson" :steps="6" />
+
+::note::
+
+<Note :notes="['flag[i] 表示 Pi 想進入 CS，turn 表示同時想進入時由誰先。', 'P0 想進入，先把 flag[0] 設為 TRUE。', 'P1 也想進入，把 flag[1] 設為 TRUE。', 'P0 把 turn 設為 1，讓 P1 先。', 'P1 把 turn 設為 0，讓 P0 先，蓋掉 P0 寫的 1。', '對方的 flag 為 TRUE 且 turn 是對方時才等待。turn 為 0，所以 P0 進入 CS，P1 等待。', 'P0 離開時把 flag[0] 設為 FALSE，P1 進入 CS。']" />
 
 ---
 layout: textbook
@@ -184,6 +212,20 @@ clicks: 1
 ---
 layout: textbook
 chapter: Ch 2 · Software Solutions
+clicks: 6
+---
+
+# Bakery：P0 先到，P1 與 P2 同時到
+
+<MotionCanvas src="motion/index.html" scene="bakery" :steps="6" />
+
+::note::
+
+<Note :notes="['choosing[i] 為 T 表示 Pi 正在拿號碼，num[i] 為 0 表示沒有號碼。', 'P0 拿號碼：目前最大的是 0，加 1 得到 1。', 'P1 與 P2 同時開始拿號碼，P0 必須等它們拿完才能比較。', '兩者都看到最大號碼是 1，都拿到 2，拿完後 choosing 回到 F。', '比較 (num, i)，號碼小的先進入。(1, 0) 最小，P0 進入 CS，其他人等待。', 'P0 離開，num[0] 歸 0；P1 與 P2 號碼相同，編號小的 P1 先進入。', 'P1 離開，num[1] 歸 0，P2 進入 CS。']" />
+
+---
+layout: textbook
+chapter: Ch 2 · Software Solutions
 clicks: 4
 ---
 
@@ -228,28 +270,6 @@ clicks: 3
 ::note::
 
 <Note :notes="['', '', '', '有 choosing 時，P4 會等 P1 拿完號碼，兩者都是 6 之後才依 (num, i) 決定順序。']" />
-
----
-layout: textbook
-chapter: Ch 2 · Software Solutions
-clicks: 6
----
-
-# Bakery：P0 先到，P1 與 P2 同時到
-
-<RevealTable
-  :start="-1"
-  :head="['階段', 'choosing', 'num', '狀態']"
-  :rows="[
-    ['1', '[F, F, F]', '[1, 0, 0]', 'P0 拿到 1'],
-    ['2', '[F, T, T]', '[1, 0, 0]', 'P1、P2 開始拿號碼，P0 等 choosing[1]'],
-    ['3', '[F, T, T]', '[1, 2, 2]', 'P1、P2 同時算出 max + 1 = 2'],
-    ['4', '[F, F, F]', '[1, 2, 2]', '(1, 0) 最小，P0 進入 CS'],
-    ['5', '[F, F, F]', '[0, 2, 2]', 'P0 離開，號碼歸 0'],
-    ['6', '[F, F, F]', '[0, 2, 2]', '(2, 1) 小於 (2, 2)，P1 先進入'],
-    ['7', '[F, F, F]', '[0, 0, 2]', 'P1 離開，P2 進入 CS'],
-  ]"
-/>
 
 ---
 layout: quiz
