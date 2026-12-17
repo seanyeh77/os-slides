@@ -109,7 +109,7 @@ clicks: 3
 printf("%d", exp2(x, y));     /* user program */
 int exp2(int x, int y);       /* interface: x * 2^y */
 
-int exp2(int x, int y) { for (int i = 0; i < y; i++) x *= 2; return x; }
+int exp2(int x, int y) { while (y-- > 0) x *= 2; return x; }
 int exp2(int x, int y) { return x << y; }
 int exp2(int x, int y) { return HW_EXP(x, y); }
 ```

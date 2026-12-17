@@ -23,8 +23,8 @@ OUT=${OUT:-${XDG_CACHE_HOME:-$HOME/.cache}/slides-check}
 mkdir -p "$OUT" && chmod 700 "$OUT"
 [ -O "$OUT" ] || { echo "$OUT is not owned by you; refusing to use it"; exit 2; }
 # The checker is code this script runs: pinned to a commit and to its sha256, downloaded again on any mismatch.
-CHECKER_REF=${CHECKER_REF:-2974e57ed6672402046ed8ed92f17ff50b6909b3}   # teaching-materials-style 1.24.0
-CHECKER_SHA256=${CHECKER_SHA256:-ce37b3716d25c55c9dd20a9c7c2c314e922b943e89de4711d9340b50fbef7df6}
+CHECKER_REF=${CHECKER_REF:-b9e5ad4964ca268922e33f19d2912f85086456b3}   # teaching-materials-style 1.26.0
+CHECKER_SHA256=${CHECKER_SHA256:-24803e440351cf759bcbd8ca829eaa8add63e0a203e08006d6634e4968876694}
 FACTS_SHA256=${FACTS_SHA256:-7c453a6b795d02da41c836930916959bc8c1c07a1888f830d60d900f058a4eb5}
 # pinned <file> <sha256>: download a script of the skill at the pinned commit, unless the right one is there; prints its path
 pinned() {
