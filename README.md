@@ -23,7 +23,7 @@
 - 講稿（NOTES 檔）逐張列出 NOTE 欄的筆記與講者要說的內容，投影片本身不含講者備註。
 - 事實清單（FACTS 檔）列出過程頁必須有的步驟、檢查與失敗，由沒看過投影片的人只依標題寫。`check-all.sh` 先用它比對投影片與講稿。`must: false` 且 reason 為 `open, see audit` 的項目還沒有決定。
 - 大綱（OUTLINE 檔）逐張寫出這一頁要不要動畫：要動畫的寫做法，不動畫的寫依內容判斷的理由。新增或修改投影片時先改這份表，checker 會拿它和建置出來的簡報逐張對照。
-- 同一件事的兩種表示（圖與對應的程式、Gantt chart 與由它算出的表）放在同一頁並排，同一次點擊標示兩邊的同一步。寫大綱時逐列做遮蓋測試：只看這一頁，用到的名稱、代號、數字是否都有定義；要翻上一頁才看得懂，就合併兩頁。
+- 同一件事的兩種表示（圖與對應的程式、演算法的動畫與程式、Gantt chart 與由它算出的表）放在同一頁並排，同一次點擊標示兩邊的同一步。寫大綱時逐列做遮蓋測試：只看這一頁，用到的名稱、代號、數字是否都有定義；要翻上一頁才看得懂，就合併兩頁。
 
 ## 開發
 
@@ -42,7 +42,7 @@ scripts/check-all.sh --all          # 檢查每份簡報，CI 執行的就是這
 | `slides/<deck>.md` | 每份簡報的設定與封面，依序引入 `slides/pages/<deck>/` |
 | `slides/site/` | 入口頁 `index.html` 與首頁索引用的 `slides.json`，build 時複製到 `dist/` 根目錄 |
 | `slides/layouts/` | Textbook 版型：cover、textbook、section、quiz、compare、focus、figure、reference、bento、end |
-| `slides/components/` | `Note`、`Tile`、`RevealTable`、分步圖 `Dg` 與外框 `Stepper`、Lecture 5 到 7 用的 `Gantt`、`DgStates`、`DgLanes`、`DgPrec`、`DgRag`、`TerminalTyping`，以及播放動畫的 `MotionCanvas` |
+| `slides/components/` | `Note`、`Tile`、`RevealTable`、分步圖 `Dg` 與外框 `Stepper`、Lecture 5 到 7 用的 `Gantt`、`DgStates`、`DgLanes`、`DgPrec`、`DgRag`、演算法狀態與程式並排的 `SyncCode`（Dining Philosophers 的圓桌是 `DiningTable`）、`TerminalTyping`，以及播放動畫的 `MotionCanvas` |
 | `slides/styles/` | 版型樣式與 ui-design-system 的 teaching preset |
 | `motion/` | Motion Canvas 動畫，見 [motion/README.md](motion/README.md) |
 

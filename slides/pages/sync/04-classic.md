@@ -29,43 +29,41 @@ items:
 # 測試同步機制的三個問題
 
 ---
-layout: textbook
+layout: figure
 chapter: Ch 4 · Classical Problems and Monitors
 clicks: 5
 ---
 
 # First Readers-Writers：R1 先讀，W 與 R2 後到
 
-<MotionCanvas src="motion/index.html" scene="readersWriters" :steps="5" />
+<SyncCode
+  :vars="[{name: 'readcount', at: ['0', '1', '1', '2', '1', '0']}, {name: 'wrt', at: ['1', '0', '0', '0', '0', '0']}]"
+  :areas="['Not accessing', 'Waiting on wrt', 'Accessing data']"
+  :procs="[
+    {name: 'R1', place: [0, 2, 2, 2, 0, 0], info: ['', '', '', '', '', '']},
+    {name: 'W', place: [0, 0, 1, 1, 1, 2], info: ['', '', '', '', '', ''], late: [5]},
+    {name: 'R2', place: [0, 0, 0, 2, 2, 0], info: ['', '', '', '', '', '']},
+  ]"
+  :acts="['', 'R1', 'W', 'R2', 'R1', ['R2', 'W']]"
+  :captions="['readcount 是正在讀的 reader 數，由 mutex 保護；wrt 為 1 表示資料沒有人使用。', 'R1 是第一個 reader：readcount 加為 1，並對 wrt 執行 wait，wrt 減為 0。', 'W 也對 wrt 執行 wait，但 wrt 為 0，W 只能等待。', 'R2 不是第一個 reader，不用碰 wrt：readcount 加為 2，直接進來讀，排在 W 前面。', 'R1 離開，readcount 減為 1。只要一直有 reader，它不會回到 0，W 可能 starvation。', 'R2 是最後一個 reader：readcount 歸 0，signal 把 wrt 加為 1，W 取得 wrt 開始寫。']"
+>
 
-::note::
-
-<Note :notes="['readcount 是正在讀的 reader 數；wrt 為 1 表示資料沒有人使用，這裡用 busy waiting 版，值不會小於 0。', 'R1 是第一個 reader：readcount 加為 1，並對 wrt 執行 wait，wrt 減為 0。', 'W 也對 wrt 執行 wait，但 wrt 為 0，W 只能等待。', 'R2 不是第一個 reader，不用碰 wrt：readcount 加為 2，直接進來讀，排在 W 前面。', 'R1 離開，readcount 減為 1，還有人在讀，W 繼續等待。', 'R2 是最後一個 reader：readcount 歸 0，signal 把 wrt 加為 1，W 取得 wrt 開始寫。']" />
-
----
-layout: textbook
-chapter: Ch 4 · Classical Problems and Monitors
-clicks: 3
----
-
-# First Readers-Writers
-
-```c {all|4-6|8-10|2}
-/* shared: semaphore wrt = 1, mutex = 1; int readcount = 0 */
-Writer:  wait(wrt);  /* write */  signal(wrt);
+```c {1-2|6-9|4|6-9|10-12|4,10-12}
+/* shared: semaphore wrt = 1, mutex = 1 */
+/* shared: int readcount = 0 */
+Writer:
+    wait(wrt);  /* write */  signal(wrt);
 Reader:
-    wait(mutex); readcount++;
-    if (readcount == 1) wait(wrt);     /* first reader locks */
+    wait(mutex);  readcount++;
+    if (readcount == 1) wait(wrt);
     signal(mutex);
     /* read */
-    wait(mutex); readcount--;
-    if (readcount == 0) signal(wrt);   /* last reader unlocks */
+    wait(mutex);  readcount--;
+    if (readcount == 0) signal(wrt);
     signal(mutex);
 ```
 
-::note::
-
-<Note :notes="['wrt 保護寫入，mutex 保護 readcount。', '第一個 reader 取得 wrt，後面的 reader 直接進來讀。', '最後一個 reader 離開時才釋放 wrt。', '只要一直有 reader，readcount 不會回到 0，writer 可能 starvation。']" />
+</SyncCode>
 
 ---
 layout: statement
@@ -120,46 +118,37 @@ rows:
 # 兩種 signal 的差異
 
 ---
-layout: textbook
+layout: figure
 chapter: Ch 4 · Classical Problems and Monitors
 clicks: 5
 ---
 
-# P1 與 P2 是鄰居，先後呼叫 pickup
-
-<MotionCanvas src="motion/index.html" scene="dining" :steps="5" />
-
-::note::
-
-<Note :notes="['五位哲學家，每兩人之間一支筷子，吃飯需要左右兩支。', 'P1 呼叫 pickup(1)：鄰居 P0 與 P2 都沒在吃，一次拿起兩支筷子，變 eating。', 'P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿就執行 self[2].wait()，停在 hungry。', 'P1 呼叫 putdown(1)：放回筷子，變 thinking，並用 test 檢查左右鄰居能不能吃。', 'test(2) 成立：P2 變 eating，self[2].signal() 叫醒 P2。', 'P2 呼叫 putdown(2)：全部回到 thinking。']" />
-
----
-layout: textbook
-chapter: Ch 4 · Classical Problems and Monitors
-clicks: 3
----
-
 # Dining Philosophers 的 Monitor
 
-```c {all|1-4|5-7|8-13}
+<SyncCode :captions="['每兩人之間一支筷子，吃飯需要左右兩支。state[5] 記錄狀態，self[5] 是 condition。', 'P1 呼叫 pickup(1)：鄰居 P0 與 P2 都沒在吃，一次拿起兩支筷子，變 eating。', 'P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿就 self[2].wait()，所以不會 deadlock。', 'P1 呼叫 putdown(1)：放回筷子，變 thinking，並用 test 檢查左右鄰居能不能吃。', 'test(2) 成立：先設為 eating 再 signal 叫醒 P2，醒來不用再檢查，所以用 if。', 'P2 呼叫 putdown(2)：全部回到 thinking。']">
+
+<template #stage="{ s }">
+  <DiningTable :s="s" :states="[['thinking', 'thinking', 'thinking', 'thinking', 'thinking'], ['thinking', 'eating', 'thinking', 'thinking', 'thinking'], ['thinking', 'eating', 'hungry', 'thinking', 'thinking'], ['thinking', 'thinking', 'hungry', 'thinking', 'thinking'], ['thinking', 'thinking', 'eating', 'thinking', 'thinking'], ['thinking', 'thinking', 'thinking', 'thinking', 'thinking']]" :now="[[], [1], [2], [1], [2], [2]]" />
+</template>
+
+```c {all|2,10-13|2-3|6-7|10-13|6-7}
 void pickup(int i) {
     state[i] = hungry;  test(i);
     if (state[i] != eating) self[i].wait();
 }
 void putdown(int i) {
-    state[i] = thinking;  test((i + 4) % 5);  test((i + 1) % 5);
+    state[i] = thinking;
+    test((i + 4) % 5);  test((i + 1) % 5);
 }
 void test(int i) {
-    if (state[i] == hungry && state[(i+4)%5] != eating
-        && state[(i+1)%5] != eating) {
-        state[i] = eating;  self[i].signal();
-    }
+    if (state[i] == hungry &&
+        state[(i + 4) % 5] != eating &&
+        state[(i + 1) % 5] != eating)
+        { state[i] = eating; self[i].signal(); }
 }
 ```
 
-::note::
-
-<Note :notes="['state[5] 記錄每人是 thinking、hungry 或 eating，self[5] 是 condition。', '吃不到就 wait。叫醒前 test 已把 state[i] 設為 eating，只有 Pi 自己會改掉它，醒來不用再檢查，所以用 if。', '放下筷子後檢查左右鄰居能不能吃。', '左右都沒在吃才變 eating，兩支筷子一起拿。等待的人手上沒有筷子，所以不會互相等待，不會 deadlock。']" />
+</SyncCode>
 
 ---
 layout: compare

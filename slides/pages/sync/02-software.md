@@ -11,40 +11,35 @@ chapter: Ch 2 · Software Solutions
 - **2.3** Bakery Algorithm
 
 ---
-layout: textbook
+layout: figure
 chapter: Ch 2 · Software Solutions
 clicks: 4
 ---
 
 # P0 與 P1 依 turn 輪流進入 CS
 
-<MotionCanvas src="motion/index.html" scene="turn" :steps="4" />
+<SyncCode
+  :vars="[{name: 'turn', at: ['0', '0', '0', '1', '0']}]"
+  :areas="['Remainder section', 'Entry section', 'Critical section']"
+  :procs="[
+    {name: 'P0', place: [0, 0, 2, 0, 0], info: ['', '', '', '', '']},
+    {name: 'P1', place: [0, 1, 1, 2, 0], info: ['', '', '', '', ''], late: [3]},
+  ]"
+  :acts="['', 'P1', 'P0', ['P0', 'P1'], 'P1']"
+  :captions="['只有 P0 與 P1，j 是對方。turn 初始為 0，表示輪到 P0。', 'P1 先到，但 turn 是 0，P1 只能等待，反覆檢查 turn。', 'P0 檢查 turn 為 0，輪到自己，P0 進入 CS。', 'P0 離開時把 turn 設為 1，交給 P1，P1 進入 CS。', 'P1 離開時把 turn 設回 0，又輪到 P0。']"
+>
 
-::note::
-
-<Note :notes="['turn 初始為 0，表示輪到 P0。', 'P1 先到，但 turn 是 0，P1 只能等待，反覆檢查 turn。', 'P0 檢查 turn 為 0，輪到自己，P0 進入 CS。', 'P0 離開時把 turn 設為 1，交給 P1，P1 進入 CS。', 'P1 離開時把 turn 設回 0，又輪到 P0。']" />
-
----
-layout: textbook
-chapter: Ch 2 · Software Solutions
-clicks: 3
----
-
-# 以 turn 輪流進入
-
-```c {all|1|3|5}
-/* Process i; shared int turn = 0; j is the other process */
+```c {1|3|3-4|3-5|5}
+/* Pi; shared int turn = 0 */
 do {
-    while (turn != i) ;      /* entry: wait for my turn */
+    while (turn != i) ;     /* entry */
         critical section;
-    turn = j;                /* exit: give the turn away */
+    turn = j;               /* exit */
         remainder section;
 } while (1);
 ```
 
-::note::
-
-<Note :notes="['', '只有兩個 process：P0 與 P1。', 'turn 等於 i 才能進入 CS。', '離開時把 turn 交給對方。']" />
+</SyncCode>
 
 ---
 layout: compare
@@ -63,32 +58,30 @@ rows:
 # 以 turn 輪流的分析
 
 ---
-layout: textbook
+layout: figure
 chapter: Ch 2 · Software Solutions
 clicks: 6
 ---
 
 # Peterson：P0 與 P1 同時想進入
 
-<MotionCanvas src="motion/index.html" scene="peterson" :steps="6" />
+<SyncCode
+  :vars="[{name: 'flag', at: [['FALSE', 'FALSE'], ['TRUE', 'FALSE'], ['TRUE', 'TRUE'], ['TRUE', 'TRUE'], ['TRUE', 'TRUE'], ['TRUE', 'TRUE'], ['FALSE', 'TRUE']]}, {name: 'turn', at: ['0', '0', '0', '1', '0', '0', '0']}]"
+  :areas="['Remainder section', 'Entry section', 'Critical section']"
+  :procs="[
+    {name: 'P0', place: [0, 1, 1, 1, 1, 2, 0], info: ['', '', '', '', '', '', '']},
+    {name: 'P1', place: [0, 0, 1, 1, 1, 1, 2], info: ['', '', '', '', '', '', ''], late: [6]},
+  ]"
+  :acts="['', 'P0', 'P1', 'P0', 'P1', ['P0', 'P1'], ['P0', 'P1']]"
+  :captions="['flag[i] 表示 Pi 想進入 CS，turn 表示同時想進入時由誰先。', 'P0 想進入，先把 flag[0] 設為 TRUE。', 'P1 也想進入，把 flag[1] 設為 TRUE。', 'P0 把 turn 設為 1，讓 P1 先。', 'P1 把 turn 設為 0，讓 P0 先，蓋掉 P0 寫的 1。', '對方的 flag 為 TRUE 且 turn 是對方時才等待。turn 為 0，P0 進入，P1 等待。', 'P0 離開時把 flag[0] 設為 FALSE，P1 進入 CS。']"
+>
 
-::note::
-
-<Note :notes="['flag[i] 表示 Pi 想進入 CS，turn 表示同時想進入時由誰先。', 'P0 想進入，先把 flag[0] 設為 TRUE。', 'P1 也想進入，把 flag[1] 設為 TRUE。', 'P0 把 turn 設為 1，讓 P1 先。', 'P1 把 turn 設為 0，讓 P0 先，蓋掉 P0 寫的 1。', '對方的 flag 為 TRUE 且 turn 是對方時才等待。turn 為 0，所以 P0 進入 CS，P1 等待。', 'P0 離開時把 flag[0] 設為 FALSE，P1 進入 CS。']" />
-
----
-layout: textbook
-chapter: Ch 2 · Software Solutions
-clicks: 4
----
-
-# Peterson's Solution
-
-```c {all|3|4|5|7}
-/* Pi; shared int turn = 0; bool flag[2] = {false, false} */
+```c {1-2|4|4|5|5|6-7|6-8}
+/* Pi; shared int turn = 0 */
+/* shared bool flag[2] = {FALSE, FALSE} */
 do {
-    flag[i] = TRUE;                   /* I am ready */
-    turn = j;                         /* let the other go first */
+    flag[i] = TRUE;       /* I am ready */
+    turn = j;             /* let Pj go first */
     while (flag[j] && turn == j) ;
         critical section;
     flag[i] = FALSE;
@@ -96,9 +89,7 @@ do {
 } while (1);
 ```
 
-::note::
-
-<Note :notes="['', 'flag[i] 為 true 表示 Pi 想進入 CS。', '先把 turn 讓給對方。', '對方沒準備好，或輪到自己時，才進入 CS。', '離開時表示自己不再需要 CS。']" />
+</SyncCode>
 
 ---
 layout: focus
@@ -216,45 +207,42 @@ clicks: 1
 比較規則 (a, b) 小於 (c, d)：a 小於 c，或 a 等於 c 且 b 小於 d。例如 (6, 1) 小於 (6, 4)。
 
 ---
-layout: textbook
+layout: figure
 chapter: Ch 2 · Software Solutions
 clicks: 6
 ---
 
 # Bakery：P0 先到，P1 與 P2 同時到
 
-<MotionCanvas src="motion/index.html" scene="bakery" :steps="6" />
+<SyncCode
+  :vars="[{name: 'choosing', at: [['F', 'F', 'F'], ['F', 'F', 'F'], ['F', 'T', 'T'], ['F', 'F', 'F'], ['F', 'F', 'F'], ['F', 'F', 'F'], ['F', 'F', 'F']]}, {name: 'num', at: [['0', '0', '0'], ['1', '0', '0'], ['1', '0', '0'], ['1', '2', '2'], ['1', '2', '2'], ['0', '2', '2'], ['0', '0', '2']]}]"
+  :areas="['Remainder section', 'Entry section', 'Critical section']"
+  :procs="[
+    {name: 'P0', place: [0, 1, 1, 1, 2, 0, 0], info: ['', '', '', '', '', '', '']},
+    {name: 'P1', place: [0, 0, 1, 1, 1, 2, 0], info: ['', '', '', '', '', '', ''], late: [5]},
+    {name: 'P2', place: [0, 0, 1, 1, 1, 1, 2], info: ['', '', '', '', '', '', ''], late: [6]},
+  ]"
+  :acts="['', 'P0', ['P0', 'P1', 'P2'], ['P1', 'P2'], 'P0', ['P0', 'P1'], ['P1', 'P2']]"
+  :captions="['choosing[i] 為 T 表示 Pi 正在拿號碼，num[i] 為 0 表示沒有號碼。', 'P0 拿號碼：目前最大的是 0，加 1 得到 1，拿完後 choosing[0] 回到 F。', 'P1 與 P2 同時開始拿號碼，P0 必須等它們拿完才能比較。', '兩者都看到最大號碼是 1，都拿到 2，拿完後 choosing 回到 F。', '比較 (num, i)，號碼小的先進入。(1, 0) 最小，P0 進入 CS，其他人等待。', 'P0 離開，num[0] 歸 0；P1 與 P2 號碼相同，編號小的 P1 先進入。', 'P1 離開，num[1] 歸 0，P2 進入。先拿號碼的先進入，滿足 Bounded Waiting。']"
+>
 
-::note::
-
-<Note :notes="['choosing[i] 為 T 表示 Pi 正在拿號碼，num[i] 為 0 表示沒有號碼。', 'P0 拿號碼：目前最大的是 0，加 1 得到 1。', 'P1 與 P2 同時開始拿號碼，P0 必須等它們拿完才能比較。', '兩者都看到最大號碼是 1，都拿到 2，拿完後 choosing 回到 F。', '比較 (num, i)，號碼小的先進入。(1, 0) 最小，P0 進入 CS，其他人等待。', 'P0 離開，num[0] 歸 0；P1 與 P2 號碼相同，編號小的 P1 先進入。', 'P1 離開，num[1] 歸 0，P2 進入 CS。']" />
-
----
-layout: textbook
-chapter: Ch 2 · Software Solutions
-clicks: 4
----
-
-# Bakery Algorithm
-
-```c {all|2-4|6|7|10}
+```c {all|2-4|2,6|3-4|5-10|5-11|5-11}
 do {
-    choosing[i] = TRUE;                           /* get ticket */
+    choosing[i] = TRUE;    /* get ticket */
     num[i] = max(num[0], ..., num[n-1]) + 1;
     choosing[i] = FALSE;
     for (j = 0; j < n; j++) {
         while (choosing[j]) ;
-        while (num[j] != 0 && (num[j], j) < (num[i], i)) ;
+        while (num[j] != 0 &&
+               (num[j], j) < (num[i], i)) ;
     }
         critical section;
-    num[i] = 0;                                   /* release ticket */
+    num[i] = 0;            /* release ticket */
         remainder section;
 } while (1);
 ```
 
-::note::
-
-<Note :notes="['', '拿號碼：目前最大的號碼加 1，拿號碼期間 choosing 為 true。', 'Pj 正在拿號碼時先等它拿完，才能比較。', '有號碼且比自己小的 process 都要先讓它進入。', '離開 CS 時把號碼歸 0。process 依 first-come, first-served 進入，滿足 bounded waiting。']" />
+</SyncCode>
 
 ---
 layout: textbook
