@@ -68,8 +68,9 @@ clicks: 4
 
 # 以 CV 等待 x 等於 0
 
-```c {all|1|3-5|9-12|6-7}
+```c {all|1-2|4-6|10-13|7-8}
 int x = 1;  pthread_cond_t cond = PTHREAD_COND_INITIALIZER;
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 /* T1: wait until x is 0 */
 pthread_mutex_lock(&mutex);
 while (x != 0)
@@ -85,7 +86,7 @@ pthread_mutex_unlock(&mutex);
 
 ::note::
 
-<Note :notes="['', 'CV 不記錄 x，只負責 sleep 與叫醒，條件用一般變數表示。mutex 也要先初始化。', '用 while：醒來時 x 可能又被改過，也可能沒有 signal 就醒來，所以要再檢查。', '在 mutex 內修改 x 再 signal。沒有人等待時 signal 會消失，所以 T1 要先檢查 x。', 'wait return 時已重新取得 mutex，用完再 unlock。']" />
+<Note :notes="['', 'CV 不記錄 x，只負責 sleep 與叫醒，條件用一般變數表示。', '用 while：醒來時 x 可能又被改過，也可能沒有 signal 就醒來，所以要再檢查。', '在 mutex 內修改 x 再 signal。沒有人等待時 signal 會消失，所以 T1 要先檢查 x。', 'wait return 時已重新取得 mutex，用完再 unlock。']" />
 
 ---
 layout: focus
@@ -294,7 +295,7 @@ do {
 
 ::note::
 
-<Note :notes="['', '初始值 1：第一個 process 把它減為 0 進入，其他人等待。', 'Progress 成立，bounded waiting 則取決於 wait 的實作，例如 queue 是否 FIFO。']" />
+<Note :notes="['', '初始值 1：第一個 process 把它減為 0 進入，其他人等待。', 'Progress 成立，bounded waiting 則取決於先等待的 process 是否先被放行。']" />
 
 ---
 layout: textbook
@@ -316,22 +317,41 @@ chapter: Ch 3 · Synchronization Tools
 clicks: 2
 ---
 
-# Non-busy Waiting 實作
+# Busy 與 Non-busy Waiting 的實作
 
-```c {all|1-4|5-8}
-void wait(semaphore S) {
-    S.value--;                                   /* subtract first */
-    if (S.value < 0) { add this process to S.L; sleep(P); }
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+
+```c {all|2-5|7-9}{at:1}
+/* busy waiting */
+wait(S) {
+  while (S <= 0) ;
+  S--;
 }
-void signal(semaphore S) {
-    S.value++;
-    if (S.value <= 0) { remove a process P from S.L; wakeup(P); }
+
+signal(S) {
+  S++;
 }
 ```
 
+```c {all|2-6|7-11}{at:1}
+/* non-busy waiting */
+wait(S) {
+  S.value--;
+  if (S.value < 0)
+    { add to S.L; sleep(); }
+}
+signal(S) {
+  S.value++;
+  if (S.value <= 0)
+    { remove P; wakeup(P); }
+}
+```
+
+</div>
+
 ::note::
 
-<Note :notes="['Semaphore 是 value 加上一個 process queue L。', '先減 1，減完小於 0 表示資源不夠，加入 queue 並 sleep，不佔用 CPU。', '先加 1；加完仍小於等於 0 表示有人在等，叫醒一個。value 為負時，絕對值就是等待的 process 數。']" />
+<Note :notes="['Non-busy 版的 semaphore 是 value 加上一個 process queue S.L。', 'Busy 版先檢查再減，value 不會小於 0；non-busy 版先減再檢查，小於 0 就加入 queue 並 sleep，不佔用 CPU。', '先加 1；加完仍小於等於 0 表示有人在等，叫醒一個。value 為負時，絕對值就是等待的 process 數。']" />
 
 ---
 layout: focus
@@ -363,7 +383,7 @@ clicks: 4
 
 ::note::
 
-<Note :notes="['目標是 S1 先執行，S2 後執行。sync 初始為 0。', 'P2 先執行 wait(sync)，但 sync 為 0，所以 P2 等待，S2 還沒執行。', 'P1 不用等待，直接執行 S1。', 'P1 做完 S1 後執行 signal(sync)，sync 加為 1。', 'P2 的 wait 通過，sync 減回 0，開始執行 S2。']" />
+<Note :notes="['目標是 S1 先執行，S2 後執行。sync 初始為 0，這裡用 busy waiting 版，值不會小於 0。', 'P2 先執行 wait(sync)，但 sync 為 0，所以 P2 等待，S2 還沒執行。', 'P1 不用等待，直接執行 S1。', 'P1 做完 S1 後執行 signal(sync)，sync 加為 1。', 'P2 的 wait 通過，sync 減回 0，開始執行 S2。']" />
 
 ---
 layout: textbook
@@ -387,23 +407,15 @@ signal(sync);         S2;
 ---
 layout: figure
 chapter: Ch 3 · Synchronization Tools
-takeaway: 每條邊一個初始為 0 的 semaphore，例如 P6 執行 wait(f) 與 wait(d)。
+takeaway: 每條邊一個初始為 0 的 semaphore：入邊是 wait，出邊是 signal。
 clicks: 4
 ---
 
-# Precedence Graph
+# Precedence Graph 與對應的程式
 
-<DgPrec :steps="5" :captions="['P1 最先執行，不等任何人。', 'P1 完成後，P2 與 P3 可以同時執行。', 'P4 等 P2 完成。', 'P5 與 P6 等 P4 完成，P6 另外還要等 P3。', 'P7 等 P5 與 P6 都完成才執行。']" />
+<DgPrec :captions="['P1 沒有入邊，不用 wait；出邊 a 與 b 各 signal 一次。', '入邊 a 對應 P2 的 wait(a)，入邊 b 對應 P3 的 wait(b)；P2 與 P3 可以同時執行。', 'P4 等 P2：wait(c)。它有兩條出邊，所以 signal 兩次。', 'P5 與 P6 都等 P4；P6 另外要等 P3，兩條入邊就有兩個 wait。', 'P7 等 P5 與 P6 都完成才執行 S7。']">
 
----
-layout: textbook
-chapter: Ch 3 · Synchronization Tools
-clicks: 3
----
-
-# Precedence Graph 的程式
-
-```c {all|1|6|7}
+```c {1|2-3|4|5-6|7}
 P1: S1; signal(a); signal(b);
 P2: wait(a); S2; signal(c);
 P3: wait(b); S3; signal(d);
@@ -413,9 +425,7 @@ P6: wait(f); wait(d); S6; signal(h);
 P7: wait(g); wait(h); S7;
 ```
 
-::note::
-
-<Note :notes="['所有 semaphore 初始為 0。', 'P1 沒有前驅，做完 S1 通知兩個後繼。', 'P6 有兩個前驅 P4 與 P3。', 'P7 等 P5 與 P6 都完成。']" />
+</DgPrec>
 
 ---
 layout: compare
@@ -427,7 +437,7 @@ reveal: true
 clicks: 2
 rows:
   - [意義, 兩個以上 process 無限期等待對方釋放資源, 某個 process 無限期等不到資源，其他 process 仍在前進]
-  - [例子, P0 wait(S) 再 wait(Q)，P1 wait(Q) 再 wait(S), Semaphore 的 queue 使用 LIFO]
+  - [例子, S 與 Q 初始為 1，P0 wait(S) 後等 Q，P1 wait(Q) 後等 S, Semaphore 的 queue 使用 LIFO，後到的先被叫醒，先到的可能一直等]
 ---
 
 # Deadlock 與 Starvation

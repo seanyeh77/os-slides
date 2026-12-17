@@ -105,9 +105,9 @@ layout: focus
 chapter: Ch 2 · Software Solutions
 clicks: 2
 items:
-  - label: 反證
+  - label: 晚寫的人等
     title: Mutual Exclusion
-    text: 若兩者都在 CS，flag[0] 與 flag[1] 都是 true，P0 需要 turn 為 0、P1 需要 turn 為 1。兩人都寫過 turn，最後只會留下一個值，矛盾。
+    text: 兩者都先設 flag 再寫 turn。假設 P0 較晚寫，turn 為 1，而 P1 的 flag 早已是 true，所以 P0 檢查時兩個條件都成立，必須等待。較晚寫 turn 的人一定等待，前提是 flag 先設好。
   - label: 總有一個能進
     title: Progress
     text: P1 沒準備好時 flag[1] 為 false，P0 直接進入，兩者都準備好時，turn 是哪個值就由誰進入。
@@ -126,6 +126,10 @@ clicks: 5
 
 # 對調前兩行：turn = j 先於 flag[i] = TRUE
 
+```c
+while (flag[j] && turn == j) ;    /* Pi waits while this holds */
+```
+
 <RevealTable
   :head="['步驟', '執行者', '動作', '結果']"
   :rows="[
@@ -133,7 +137,7 @@ clicks: 5
     ['2', 'P1', '<code>turn = 0</code>', 'turn = 0'],
     ['3', 'P1', '<code>flag[1] = TRUE</code>', 'flag[0] 仍為 false'],
     ['4', 'P1', '檢查 <code>flag[0] && turn == 0</code>', '條件不成立，進入 CS'],
-    ['5', 'P0', '<code>flag[0] = TRUE</code>，檢查 <code>turn == 1</code>', 'turn 為 0，也進入 CS'],
+    ['5', 'P0', '<code>flag[0] = TRUE</code>，檢查 <code>flag[1] && turn == 1</code>', 'turn 為 0，也進入 CS'],
   ]"
 />
 
@@ -166,19 +170,21 @@ clicks: 3
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
 
-```c {2-5|2-5|4-5|4}{at:1}
+```c {2-6|2-6|5-6|5}{at:1}
 while (true) {      // producer
   while (counter == SIZE) ;
   buffer[in] = item;
+  in = (in + 1) % SIZE;
   counter++;
   computing();
 }
 ```
 
-```c {2-5|2-5|4-5|4}{at:1}
+```c {2-6|2-6|5-6|5}{at:1}
 while (true) {      // consumer
   while (counter == 0) ;
   item = buffer[out];
+  out = (out + 1) % SIZE;
   counter--;
   computing();
 }
@@ -191,7 +197,7 @@ while (true) {      // consumer
   :rows="[
     ['整個迴圈，包含 <code>while (counter == 0) ;</code>', '錯誤：consumer 在 CS 內等資料，producer 進不了 CS，deadlock'],
     ['<code>counter++</code> 與 <code>computing()</code>', '正確，但 computing 也被鎖住，效能差'],
-    ['只有 <code>counter++</code> 與 <code>counter--</code>', '正確，而且 concurrency 最高'],
+    ['只有 <code>counter++</code> 與 <code>counter--</code>', '只有一個 producer 與一個 consumer 時正確，concurrency 最高'],
   ]"
 />
 
@@ -258,12 +264,16 @@ clicks: 3
 
 # 少了 choosing 的問題
 
+```c
+while (num[j] != 0 && (num[j], j) < (num[i], i)) ;  /* Pi waits */
+```
+
 <RevealTable
   :head="['步驟', '狀態', '結果']"
   :rows="[
     ['1', '目前最大號碼是 5，P1 與 P4 同時拿號碼', 'num[1] 與 num[4] 都將是 6'],
-    ['2', 'P4 先寫入 6，號碼 5 的 process 已離開，<br>此時 num[1] 仍是 0', 'P4 認為 P1 不想進入，進入 CS'],
-    ['3', 'P1 接著寫入 6，比較 (6, 1) 小於 (6, 4)', 'P1 不用等 P4，也進入 CS'],
+    ['2', 'P4 先寫入 6，號碼 5 的 process 已離開，<br>此時 num[1] 仍是 0', '<code>num[1] != 0</code> 不成立，P4 不等 P1，進入 CS'],
+    ['3', 'P1 接著寫入 6，比較 (6, 1) 小於 (6, 4)', 'P4 的號碼沒有比較小，P1 不等 P4，也進入 CS'],
   ]"
 />
 

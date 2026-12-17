@@ -40,7 +40,7 @@ clicks: 5
 
 ::note::
 
-<Note :notes="['readcount 是正在讀的 reader 數；wrt 為 1 表示資料沒有人使用。', 'R1 是第一個 reader：readcount 加為 1，並對 wrt 執行 wait，wrt 減為 0。', 'W 也對 wrt 執行 wait，但 wrt 為 0，W 只能等待。', 'R2 不是第一個 reader，不用碰 wrt：readcount 加為 2，直接進來讀，排在 W 前面。', 'R1 離開，readcount 減為 1，還有人在讀，W 繼續等待。', 'R2 是最後一個 reader：readcount 歸 0，signal 把 wrt 加為 1，W 取得 wrt 開始寫。']" />
+<Note :notes="['readcount 是正在讀的 reader 數；wrt 為 1 表示資料沒有人使用，這裡用 busy waiting 版，值不會小於 0。', 'R1 是第一個 reader：readcount 加為 1，並對 wrt 執行 wait，wrt 減為 0。', 'W 也對 wrt 執行 wait，但 wrt 為 0，W 只能等待。', 'R2 不是第一個 reader，不用碰 wrt：readcount 加為 2，直接進來讀，排在 W 前面。', 'R1 離開，readcount 減為 1，還有人在讀，W 繼續等待。', 'R2 是最後一個 reader：readcount 歸 0，signal 把 wrt 加為 1，W 取得 wrt 開始寫。']" />
 
 ---
 layout: textbook
@@ -131,7 +131,7 @@ clicks: 5
 
 ::note::
 
-<Note :notes="['五位哲學家，每兩人之間一支筷子，吃飯需要左右兩支。', 'P1 呼叫 pickup(1)：鄰居 P0 與 P2 都沒在吃，一次拿起兩支筷子，變 eating。', 'P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿，停在 hungry，執行 self[2].wait()。', 'P1 呼叫 putdown(1)：放回筷子，變 thinking，並檢查左右鄰居能不能吃。', 'test(2) 成立：P2 變 eating，self[2].signal() 叫醒 P2。', 'P2 呼叫 putdown(2)：全部回到 thinking。']" />
+<Note :notes="['五位哲學家，每兩人之間一支筷子，吃飯需要左右兩支。', 'P1 呼叫 pickup(1)：鄰居 P0 與 P2 都沒在吃，一次拿起兩支筷子，變 eating。', 'P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿就執行 self[2].wait()，停在 hungry。', 'P1 呼叫 putdown(1)：放回筷子，變 thinking，並用 test 檢查左右鄰居能不能吃。', 'test(2) 成立：P2 變 eating，self[2].signal() 叫醒 P2。', 'P2 呼叫 putdown(2)：全部回到 thinking。']" />
 
 ---
 layout: textbook
@@ -141,7 +141,7 @@ clicks: 3
 
 # Dining Philosophers 的 Monitor
 
-```c {all|1-4|5-7|8-11}
+```c {all|1-4|5-7|8-13}
 void pickup(int i) {
     state[i] = hungry;  test(i);
     if (state[i] != eating) self[i].wait();
@@ -150,14 +150,16 @@ void putdown(int i) {
     state[i] = thinking;  test((i + 4) % 5);  test((i + 1) % 5);
 }
 void test(int i) {
-    if (state[(i+4)%5] != eating && state[(i+1)%5] != eating
-        && state[i] == hungry) { state[i] = eating; self[i].signal(); }
+    if (state[i] == hungry && state[(i+4)%5] != eating
+        && state[(i+1)%5] != eating) {
+        state[i] = eating;  self[i].signal();
+    }
 }
 ```
 
 ::note::
 
-<Note :notes="['state[5] 記錄每人是 thinking、hungry 或 eating，self[5] 是 condition。', '想吃時先變 hungry，試著吃，吃不到就 wait。', '放下筷子後檢查左右鄰居能不能吃。', '左右都沒在吃且自己 hungry 才變 eating；兩支筷子一起拿，所以不會 deadlock。']" />
+<Note :notes="['state[5] 記錄每人是 thinking、hungry 或 eating，self[5] 是 condition。', '吃不到就 wait。叫醒前 test 已把 state[i] 設為 eating，只有 Pi 自己會改掉它，醒來不用再檢查，所以用 if。', '放下筷子後檢查左右鄰居能不能吃。', '左右都沒在吃才變 eating，兩支筷子一起拿。等待的人手上沒有筷子，所以不會互相等待，不會 deadlock。']" />
 
 ---
 layout: compare
@@ -210,10 +212,38 @@ clicks: 1
 items:
   - label: 記錄修改
     title: Write-ahead Logging
-    text: 每次 write 先在 stable storage 記下 transaction、資料名稱、舊值與新值，以及 Ti starts、Ti commits。故障後用 undo 回到舊值、redo 套用新值。
+    text: 每次 write 先在 stable storage 記下 transaction、資料名稱、舊值與新值，以及 Ti starts、Ti commits。故障後，有 commits 的 transaction 做 redo 套用新值，沒有的做 undo 回到舊值。Stable storage 的內容在故障後仍然保留。
   - label: 縮短 Recovery
     title: Checkpoint
     text: 定期把 log 與修改過的資料寫入 stable storage，再寫一筆 checkpoint 記錄。Recovery 只需處理最後一個 checkpoint 時尚未完成，以及之後才開始的 transaction。
 ---
 
 # Log-Based Recovery
+
+---
+layout: textbook
+chapter: Ch 4 · Classical Problems and Monitors
+clicks: 2
+---
+
+# 故障後依 Log 決定 Undo 或 Redo
+
+```text {all|1-3|4-5}{at:1}
+<T1 starts>
+<T1, A, 100, 50>     transaction, data, old value, new value
+<T1 commits>
+<T2 starts>
+<T2, B, 7, 9>        crash after this record
+```
+
+<RevealTable
+  :head="['Transaction', 'Log 中的記錄', '動作', '結果']"
+  :rows="[
+    ['T1', '有 starts，有 commits', 'redo：寫入新值', 'A = 50'],
+    ['T2', '有 starts，沒有 commits', 'undo：寫回舊值', 'B = 7'],
+  ]"
+/>
+
+::note::
+
+<Note :notes="['', 'Commit 時新值可能只在 memory，還沒寫入 stable storage，所以已 commit 的也要 redo。', 'T2 沒有完成，必須當作完全沒發生。']" />

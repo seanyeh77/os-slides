@@ -16,7 +16,7 @@ export default makeScene2D(function* (view) {
     areas: ['Not accessing', 'Waiting on wrt', 'Accessing the data'],
     procs: [{name: 'R1'}, {name: 'W'}, {name: 'R2'}],
   });
-  s.say('readcount 是正在讀的 reader 數；wrt 為 1 表示資料沒有人使用。');
+  s.say('readcount 是正在讀的 reader 數；wrt 為 1 表示資料沒有人使用，這裡用 busy waiting 版，值不會小於 0。');
   yield* s.step('R1 reads', 'R1 是第一個 reader：readcount 加為 1，並對 wrt 執行 wait，wrt 減為 0。');
   yield* all(s.go('R1', 2, 1.2), delay(0.2, s.set('readcount', '1')), delay(0.7, s.set('wrt', '0')));
   yield* s.step('W waits', 'W 也對 wrt 執行 wait，但 wrt 為 0，W 只能等待。');

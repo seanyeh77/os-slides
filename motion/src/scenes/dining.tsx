@@ -70,10 +70,10 @@ export default makeScene2D(function* (view) {
   yield* state(1, 'hungry');
   yield* all(take(1), delay(0.4, state(1, 'eating')));
   yield* step('P2 waits');
-  say('P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿，停在 hungry，執行 self[2].wait()。');
+  say('P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿就執行 self[2].wait()，停在 hungry。');
   yield* state(2, 'hungry');
   yield* step('P1 puts down');
-  say('P1 呼叫 putdown(1)：放回筷子，變 thinking，並檢查左右鄰居能不能吃。');
+  say('P1 呼叫 putdown(1)：放回筷子，變 thinking，並用 test 檢查左右鄰居能不能吃。');
   yield* all(putBack(1), delay(0.3, state(1, 'thinking')));
   yield* step('P2 eats');
   say('test(2) 成立：P2 變 eating，self[2].signal() 叫醒 P2。');

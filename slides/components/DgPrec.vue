@@ -1,46 +1,67 @@
 <script setup>
-// Precedence graph of the seven statements S1 to S7 (one semaphore per edge).
-// Rows are R px apart, boxes BW x BH; every line end is derived from these constants.
-// steps 5: one row per click, in execution order; every edge appears with the row it points to.
-const props = defineProps({ captions: { type: Array, default: () => [] }, steps: { type: Number, default: 1 } })
-const show = (s, r) => props.steps === 1 || r < s
-const R = 118, BW = 160, BH = 56, G = 30
-const col = { a: 570, b: 270, c: 870, d: 70 }
-const y = (r) => r * R
-const box = [
-  ['P1', col.a, y(0)], ['P2', col.b, y(1)], ['P3', col.c, y(1)], ['P4', col.b, y(2)],
-  ['P5', col.d, y(3)], ['P6', col.a, y(3)], ['P7', col.b, y(4)],
+// Precedence graph of the seven statements S1 to S7 beside its program (the code block in the default slot).
+// The whole graph, with the semaphore of every edge, is there from the start in the muted ink, because line 1 of the
+// program already names a and b. Step s turns row s dark and draws its incoming edges, the waits of that step, in the
+// accent; the line highlight of the code block moves with the same click.
+defineProps({ captions: { type: Array, default: () => [] } })
+const R = 130, BW = 160, BH = 60, G = 30, TIP = 14
+const col = { d: 0, b: 190, a: 420, c: 650 }
+const W = col.c + BW, H = 4 * R + BH
+const cx = (c) => col[c] + BW / 2
+const bot = (r) => r * R + BH
+const top = (r) => r * R
+const mid = (r) => (bot(r) + top(r + 1)) / 2
+const box = [['P1', 'a', 0], ['P2', 'b', 1], ['P3', 'c', 1], ['P4', 'b', 2], ['P5', 'd', 3], ['P6', 'a', 3], ['P7', 'b', 4]]
+const down = (x, y) => `M${x} ${y}l-8 ${-TIP}h16z`
+const left = (x, y) => `M${x} ${y}l${TIP} -8v16z`
+// An edge that bends between row r and r + 1, from column f to x; its name stands over the horizontal part.
+const bend = (id, r, f, x) => ({ id, row: r + 1, d: `M${cx(f)} ${bot(r)}V${mid(r)}H${x}V${top(r + 1) - TIP}`, tip: down(x, top(r + 1)), lx: (cx(f) + x) / 2, ly: mid(r) - 10 })
+const edges = [
+  bend('a', 0, 'a', cx('b')),
+  bend('b', 0, 'a', cx('c')),
+  { id: 'c', row: 2, d: `M${cx('b')} ${bot(1)}V${top(2) - TIP}`, tip: down(cx('b'), top(2)), lx: cx('b') + 24, ly: mid(1) + 9 },
+  { id: 'd', row: 3, d: `M${cx('c')} ${bot(1)}V${top(3) + BH / 2}H${col.a + BW + TIP}`, tip: left(col.a + BW, top(3) + BH / 2), lx: cx('c') + 24, ly: mid(1) + 9 },
+  bend('e', 2, 'b', cx('d')),
+  bend('f', 2, 'b', cx('a')),
+  bend('g', 3, 'd', cx('b') - G),
+  bend('h', 3, 'a', cx('b') + G),
 ]
-const cx = (x) => x + BW / 2
-const bot = (r) => y(r) + BH + 2
-const top = (r) => y(r) - 4
-const mid = (r) => (y(r) + BH + y(r + 1)) / 2
+const state = (row, s) => (row < s - 1 ? 'done' : row === s - 1 ? 'now' : 'later')
 </script>
 
 <template>
-  <Stepper v-slot="{ s }" :steps="steps" :captions="captions" :width="1064">
-    <svg :viewBox="`-4 -4 1068 ${y(4) + BH + 8}`" role="img" aria-label="Precedence graph">
-      <g v-for="b in box" :key="b[0]" class="f" :class="{ off: !show(s, b[2] / R) }">
-        <rect :x="b[1]" :y="b[2]" :width="BW" :height="BH" class="svc" />
-        <text :x="cx(b[1])" :y="b[2] + BH / 2 + 9" text-anchor="middle" class="b">{{ b[0] }}</text>
-      </g>
-      <path :d="`M${cx(col.a)} ${bot(0)}V${mid(0)}H${cx(col.b)}V${top(1)}`" class="ln f" :class="{ off: !show(s, 1) }" marker-end="url(#ah-pg)" />
-      <path :d="`M${cx(col.a)} ${mid(0)}H${cx(col.c)}V${top(1)}`" class="ln f" :class="{ off: !show(s, 1) }" marker-end="url(#ah-pg)" />
-      <text :x="(cx(col.a) + cx(col.b)) / 2" :y="mid(0) - 10" text-anchor="middle" class="m f" :class="{ off: !show(s, 1) }">a</text>
-      <text :x="(cx(col.a) + cx(col.c)) / 2" :y="mid(0) - 10" text-anchor="middle" class="m f" :class="{ off: !show(s, 1) }">b</text>
-      <path :d="`M${cx(col.b)} ${bot(1)}V${top(2)}`" class="ln f" :class="{ off: !show(s, 2) }" marker-end="url(#ah-pg)" />
-      <text :x="cx(col.b) + 22" :y="mid(1) + 8" class="m f" :class="{ off: !show(s, 2) }">c</text>
-      <path :d="`M${cx(col.c)} ${bot(1)}V${y(3) + BH / 2}H${col.a + BW + 4}`" class="ln f" :class="{ off: !show(s, 3) }" marker-end="url(#ah-pg)" />
-      <text :x="cx(col.c) + 22" :y="mid(2) + 8" class="m f" :class="{ off: !show(s, 3) }">d</text>
-      <path :d="`M${cx(col.b)} ${bot(2)}V${mid(2)}H${cx(col.d)}V${top(3)}`" class="ln f" :class="{ off: !show(s, 3) }" marker-end="url(#ah-pg)" />
-      <path :d="`M${cx(col.b)} ${mid(2)}H${cx(col.a)}V${top(3)}`" class="ln f" :class="{ off: !show(s, 3) }" marker-end="url(#ah-pg)" />
-      <text :x="(cx(col.b) + cx(col.d)) / 2" :y="mid(2) - 10" text-anchor="middle" class="m f" :class="{ off: !show(s, 3) }">e</text>
-      <text :x="(cx(col.b) + cx(col.a)) / 2" :y="mid(2) - 10" text-anchor="middle" class="m f" :class="{ off: !show(s, 3) }">f</text>
-      <path :d="`M${cx(col.d)} ${bot(3)}V${mid(3)}H${cx(col.b) - G}V${top(4)}`" class="ln f" :class="{ off: !show(s, 4) }" marker-end="url(#ah-pg)" />
-      <path :d="`M${cx(col.a)} ${bot(3)}V${mid(3)}H${cx(col.b) + G}V${top(4)}`" class="ln f" :class="{ off: !show(s, 4) }" marker-end="url(#ah-pg)" />
-      <text :x="(cx(col.d) + cx(col.b) - G) / 2" :y="mid(3) - 10" text-anchor="middle" class="m f" :class="{ off: !show(s, 4) }">g</text>
-      <text :x="(cx(col.a) + cx(col.b) + G) / 2" :y="mid(3) - 10" text-anchor="middle" class="m f" :class="{ off: !show(s, 4) }">h</text>
-      <defs><marker id="ah-pg" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333333" /></marker></defs>
-    </svg>
+  <Stepper v-slot="{ s }" :steps="captions.length" :captions="captions" :width="1760">
+    <div class="pg">
+      <svg :viewBox="`-4 -4 ${W + 8} ${H + 8}`" role="img" aria-label="Precedence graph">
+        <g v-for="e in edges" :key="e.id" class="pg-edge" :class="state(e.row, s)">
+          <path :d="e.d" class="pg-line" />
+          <path :d="e.tip" class="pg-tip" />
+          <text :x="e.lx" :y="e.ly" text-anchor="middle" class="pg-name">{{ e.id }}</text>
+        </g>
+        <g v-for="[name, c, r] in box" :key="name" class="pg-box" :class="state(r, s)">
+          <rect :x="col[c]" :y="top(r)" :width="BW" :height="BH" />
+          <text :x="cx(c)" :y="top(r) + BH / 2 + 10" text-anchor="middle">{{ name }}</text>
+        </g>
+      </svg>
+      <div class="pg-code"><slot /></div>
+    </div>
   </Stepper>
 </template>
+
+<style>
+.pg { display: grid; grid-template-columns: 860px 1fr; gap: 64px; align-items: center; }
+.pg svg { width: 860px; height: auto; display: block; }
+.pg-line { fill: none; stroke: var(--ink-muted); stroke-width: 2; transition: stroke .35s, stroke-width .35s; }
+.pg-tip { fill: var(--ink-muted); transition: fill .35s; }
+.pg text.pg-name { font-family: var(--tb-mono); font-size: 28px; fill: var(--ink-muted); transition: fill .35s; }
+.pg-edge.done .pg-line { stroke: #333333; }
+.pg-edge.done .pg-tip { fill: #333333; }
+.pg-edge.done text.pg-name { fill: #1a1a1a; }
+.pg-edge.now .pg-line { stroke: var(--accent); stroke-width: 4; }
+.pg-edge.now .pg-tip { fill: var(--accent); }
+.pg-edge.now text.pg-name { fill: var(--accent-text); font-weight: 600; }
+.pg-box rect { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 2; transition: fill .35s, stroke .35s; }
+.pg-box text { font-size: 28px; font-weight: 600; fill: var(--ink-muted); transition: fill .35s; }
+.pg-box:not(.later) rect { fill: #adf0c7; stroke: #1a1a1a; }
+.pg-box:not(.later) text { fill: #1a1a1a; }
+</style>

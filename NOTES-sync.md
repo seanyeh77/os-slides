@@ -72,7 +72,7 @@ NOTE 欄：
 
 講稿：
 
-- Critical Section：每個 process 中存取 shared data 的程式碼。目標：一個 process 在它的 CS 中時，其他 process 不能進入它們的 CS。
+- Critical Section：每個 process 中存取 shared data、與其他 process 同時執行會出錯的程式碼。目標：一個 process 在它的 CS 中時，其他 process 不能進入它們的 CS。
 - 例子：counter++ 與 counter-- 這兩行就是 producer 與 consumer 的 critical section。
 
 ## 第 9 張：程式的四個 Section
@@ -186,7 +186,7 @@ NOTE 欄：
 
 講稿：
 
-- Mutual Exclusion：若兩者都在 CS，flag[0] 與 flag[1] 都是 true，P0 需要 turn 為 0、P1 需要 turn 為 1。兩人都寫過 turn，最後只會留下一個值，矛盾。
+- Mutual Exclusion：兩者都先設 flag 再寫 turn。假設 P0 較晚寫，turn 為 1，而 P1 的 flag 早已是 true，所以 P0 檢查時兩個條件都成立，必須等待。較晚寫 turn 的人一定等待，前提是 flag 先設好。
 - Progress：P1 沒準備好時 flag[1] 為 false，P0 直接進入，兩者都準備好時，turn 是哪個值就由誰進入。
 - Bounded Waiting：P1 離開時把 flag[1] 設為 false，即使它立刻又想進入，也會把 turn 設為 0，讓 P0 先進入。
 
@@ -215,10 +215,10 @@ NOTE 欄：
 
 講稿：
 
-- 開始：上方是 producer 與 consumer 的程式，兩者共用 counter；下方表格列出三種 CS 範圍，結果先蓋住，請聽眾逐一判斷。程式上標示的是目前討論的範圍。
+- 開始：上方是 producer 與 consumer 的程式，兩者共用 counter，in 與 out 是下一個寫入與取出的位置，SIZE 是 buffer 的格數，computing() 不碰共用資料；下方表格列出三種 CS 範圍，結果先蓋住，請聽眾逐一判斷。程式上標示的是目前討論的範圍。
 - 第 1 次點擊：整個迴圈都包進 CS，錯誤。Consumer 先進入時，在 CS 內的 while (counter == 0) 等資料，producer 卻進不了 CS 放資料，兩邊互等，deadlock。
 - 第 2 次點擊：只包 counter 的更新與 computing()，結果正確，但 computing() 不碰共用資料也被鎖住，另一方只能等，效能差。
-- 第 3 次點擊：只包 counter++ 與 counter--，結果正確，CS 最短，其他程式可以同時執行，concurrency 最高。
+- 第 3 次點擊：只包 counter++ 與 counter--，結果正確，CS 最短，其他程式可以同時執行，concurrency 最高。前提是只有一個 producer 與一個 consumer：in 只有 producer 使用，out 只有 consumer 使用，counter 又保證兩者不會同時碰同一格 buffer，只讀 counter 的 while 也不會改壞它。有多個 producer 時，buffer[in] 與 in 也必須放進 CS。
 
 ## 第 23 張：Bakery Algorithm (n processes)
 
@@ -327,7 +327,7 @@ NOTE 欄：
 NOTE 欄：
 
 - 第 0 次點擊：空白
-- 第 1 次點擊：CV 不記錄 x，只負責 sleep 與叫醒，條件用一般變數表示。mutex 也要先初始化。
+- 第 1 次點擊：CV 不記錄 x，只負責 sleep 與叫醒，條件用一般變數表示。
 - 第 2 次點擊：用 while：醒來時 x 可能又被改過，也可能沒有 signal 就醒來，所以要再檢查。
 - 第 3 次點擊：在 mutex 內修改 x 再 signal。沒有人等待時 signal 會消失，所以 T1 要先檢查 x。
 - 第 4 次點擊：wait return 時已重新取得 mutex，用完再 unlock。
@@ -458,7 +458,7 @@ NOTE 欄：
 
 - 第 0 次點擊：空白
 - 第 1 次點擊：初始值 1：第一個 process 把它減為 0 進入，其他人等待。
-- 第 2 次點擊：Progress 成立，bounded waiting 則取決於 wait 的實作，例如 queue 是否 FIFO。
+- 第 2 次點擊：Progress 成立，bounded waiting 則取決於先等待的 process 是否先被放行。
 
 講稿：
 
@@ -479,12 +479,12 @@ NOTE 欄：
 
 - 依投影片內容說明。
 
-## 第 45 張：Non-busy Waiting 實作
+## 第 45 張：Busy 與 Non-busy Waiting 的實作
 
 NOTE 欄：
 
-- 第 0 次點擊：Semaphore 是 value 加上一個 process queue L。
-- 第 1 次點擊：先減 1，減完小於 0 表示資源不夠，加入 queue 並 sleep，不佔用 CPU。
+- 第 0 次點擊：Non-busy 版的 semaphore 是 value 加上一個 process queue S.L。
+- 第 1 次點擊：Busy 版先檢查再減，value 不會小於 0；non-busy 版先減再檢查，小於 0 就加入 queue 並 sleep，不佔用 CPU。
 - 第 2 次點擊：先加 1；加完仍小於等於 0 表示有人在等，叫醒一個。value 為負時，絕對值就是等待的 process 數。
 
 講稿：
@@ -503,7 +503,7 @@ NOTE 欄：
 
 NOTE 欄：
 
-- 第 0 次點擊：目標是 S1 先執行，S2 後執行。sync 初始為 0。
+- 第 0 次點擊：目標是 S1 先執行，S2 後執行。sync 初始為 0，這裡用 busy waiting 版，值不會小於 0。
 - 第 1 次點擊：P2 先執行 wait(sync)，但 sync 為 0，所以 P2 等待，S2 還沒執行。
 - 第 2 次點擊：P1 不用等待，直接執行 S1。
 - 第 3 次點擊：P1 做完 S1 後執行 signal(sync)，sync 加為 1。
@@ -525,47 +525,40 @@ NOTE 欄：
 
 - 依序說明亮起的程式行，重點寫在 NOTE 欄。
 
-## 第 49 張：Precedence Graph
+## 第 49 張：Precedence Graph 與對應的程式
 
-動畫：依執行順序逐層畫出 statement，聽眾跟著看出哪些可以同時執行。
-
-講稿：
-
-- 結論：每條邊一個初始為 0 的 semaphore，例如 P6 執行 wait(f) 與 wait(d)。
-
-## 第 50 張：Precedence Graph 的程式
-
-NOTE 欄：
-
-- 第 0 次點擊：所有 semaphore 初始為 0。
-- 第 1 次點擊：P1 沒有前驅，做完 S1 通知兩個後繼。
-- 第 2 次點擊：P6 有兩個前驅 P4 與 P3。
-- 第 3 次點擊：P7 等 P5 與 P6 都完成。
+動畫：左邊是圖，右邊是同一張圖的程式。每次點擊讓圖的一列變深、入邊變強調色，程式標示同時移到對應的行。
 
 講稿：
 
-- 依序說明亮起的程式行，重點寫在 NOTE 欄。
+- 開始：P1 沒有入邊，不用 wait；出邊 a 與 b 各 signal 一次。
+- 第 1 次點擊：入邊 a 對應 P2 的 wait(a)，入邊 b 對應 P3 的 wait(b)；P2 與 P3 可以同時執行。
+- 第 2 次點擊：P4 等 P2：wait(c)。它有兩條出邊，所以 signal 兩次。
+- 第 3 次點擊：P5 與 P6 都等 P4；P6 另外要等 P3，兩條入邊就有兩個 wait。
+- 第 4 次點擊：P7 等 P5 與 P6 都完成才執行 S7。
+- 可以先遮住程式，請聽眾看圖說出下一個 process 要 wait 哪幾個 semaphore，再按下一步。
+- 結論：每條邊一個初始為 0 的 semaphore，入邊是 wait，出邊是 signal。
 
-## 第 51 張：Deadlock 與 Starvation
+## 第 50 張：Deadlock 與 Starvation
 
 講稿：
 
 - 意義：Deadlock 兩個以上 process 無限期等待對方釋放資源；Starvation 某個 process 無限期等不到資源，其他 process 仍在前進
-- 例子：Deadlock P0 wait(S) 再 wait(Q)，P1 wait(Q) 再 wait(S)；Starvation Semaphore 的 queue 使用 LIFO
+- 例子：Deadlock S 與 Q 初始為 1，P0 wait(S) 後等 Q，P1 wait(Q) 後等 S；Starvation Semaphore 的 queue 使用 LIFO，後到的先被叫醒，先到的可能一直等
 
-## 第 52 張：Q4．Non-busy waiting semaphore 的 S.value 為 −3，代表什麼？
+## 第 51 張：Q4．Non-busy waiting semaphore 的 S.value 為 −3，代表什麼？
 
 講稿：
 
 - 先讓大家選，再按下一步公布答案：B。wait 先減 1 再判斷，所以每多一個等待的 process，value 就再減 1，因此負值的絕對值就是 queue 中的 process 數。
 
-## 第 53 張：Classical Problems and Monitors
+## 第 52 張：Classical Problems and Monitors
 
 講稿：
 
 - 4.1 Classical Synchronization Problems；4.2 Monitors；4.3 Atomic Transactions
 
-## 第 54 張：測試同步機制的三個問題
+## 第 53 張：測試同步機制的三個問題
 
 講稿：
 
@@ -573,11 +566,11 @@ NOTE 欄：
 - Readers-Writers：多個 reader 可以同時讀，writer 必須獨佔。First 版本 reader 優先；second 版本 writer 準備好後不再讓新的 reader 開始。
 - Dining-Philosophers：每人在思考與吃飯之間切換，吃飯需要左右兩支筷子，一次拿一支。五人同時拿起左邊的筷子就會 deadlock。
 
-## 第 55 張：First Readers-Writers：R1 先讀，W 與 R2 後到
+## 第 54 張：First Readers-Writers：R1 先讀，W 與 R2 後到
 
 NOTE 欄：
 
-- 第 0 次點擊：readcount 是正在讀的 reader 數；wrt 為 1 表示資料沒有人使用。
+- 第 0 次點擊：readcount 是正在讀的 reader 數；wrt 為 1 表示資料沒有人使用，這裡用 busy waiting 版，值不會小於 0。
 - 第 1 次點擊：R1 是第一個 reader：readcount 加為 1，並對 wrt 執行 wait，wrt 減為 0。
 - 第 2 次點擊：W 也對 wrt 執行 wait，但 wrt 為 0，W 只能等待。
 - 第 3 次點擊：R2 不是第一個 reader，不用碰 wrt：readcount 加為 2，直接進來讀，排在 W 前面。
@@ -588,7 +581,7 @@ NOTE 欄：
 
 - 每按一下說明一個動作，先請聽眾預測下一步由誰前進，再按下一步。下一張才看程式碼。
 
-## 第 56 張：First Readers-Writers
+## 第 55 張：First Readers-Writers
 
 NOTE 欄：
 
@@ -601,13 +594,13 @@ NOTE 欄：
 
 - 依序說明亮起的程式行，重點寫在 NOTE 欄。
 
-## 第 57 張：Semaphore 的正確性依賴程式設計者
+## 第 56 張：Semaphore 的正確性依賴程式設計者
 
 講稿：
 
 - 每個 process 都必須在正確的位置、以正確的順序呼叫 wait 與 signal，一處錯誤就會破壞同步。
 
-## 第 58 張：Monitor (TERM)
+## 第 57 張：Monitor (TERM)
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
@@ -616,7 +609,7 @@ NOTE 欄：
 - Monitor：高階語言的結構，把 shared data 與操作它的 procedure 包在一起，類似 class。Monitor 保證同一時間只有一個 process 在 monitor 內 active。
 - 例子：Procedure 只能存取 monitor 內的變數與自己的參數。Concurrent Pascal、C#、Java 都有類似的設計。
 
-## 第 59 張：Condition (monitor 內的等待)
+## 第 58 張：Condition (monitor 內的等待)
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
@@ -625,21 +618,21 @@ NOTE 欄：
 - Condition：宣告 condition x; 讓 process 在 monitor 內等待。x.wait() 暫停呼叫者；x.signal() 恰好恢復一個被暫停的 process，沒有人等待時沒有效果。
 - 例子：哲學家拿不到筷子時執行 self[i].wait()，鄰居放下筷子後以 self[i].signal() 叫醒他。
 
-## 第 60 張：兩種 signal 的差異
+## 第 59 張：兩種 signal 的差異
 
 講稿：
 
 - 有 process 在等：Monitor x.signal() 恢復其中一個；Semaphore signal() value 加 1，並叫醒一個
 - 沒有 process 在等：Monitor x.signal() 沒有效果，不會被記住；Semaphore signal() value 仍加 1，之後的 wait 可直接通過
 
-## 第 61 張：P1 與 P2 是鄰居，先後呼叫 pickup
+## 第 60 張：P1 與 P2 是鄰居，先後呼叫 pickup
 
 NOTE 欄：
 
 - 第 0 次點擊：五位哲學家，每兩人之間一支筷子，吃飯需要左右兩支。
 - 第 1 次點擊：P1 呼叫 pickup(1)：鄰居 P0 與 P2 都沒在吃，一次拿起兩支筷子，變 eating。
-- 第 2 次點擊：P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿，停在 hungry，執行 self[2].wait()。
-- 第 3 次點擊：P1 呼叫 putdown(1)：放回筷子，變 thinking，並檢查左右鄰居能不能吃。
+- 第 2 次點擊：P2 呼叫 pickup(2)：鄰居 P1 在吃，一支都不拿就執行 self[2].wait()，停在 hungry。
+- 第 3 次點擊：P1 呼叫 putdown(1)：放回筷子，變 thinking，並用 test 檢查左右鄰居能不能吃。
 - 第 4 次點擊：test(2) 成立：P2 變 eating，self[2].signal() 叫醒 P2。
 - 第 5 次點擊：P2 呼叫 putdown(2)：全部回到 thinking。
 
@@ -647,33 +640,33 @@ NOTE 欄：
 
 - 每按一下說明一個動作，先請聽眾預測下一步由誰前進，再按下一步。下一張才看程式碼。
 
-## 第 62 張：Dining Philosophers 的 Monitor
+## 第 61 張：Dining Philosophers 的 Monitor
 
 NOTE 欄：
 
 - 第 0 次點擊：state[5] 記錄每人是 thinking、hungry 或 eating，self[5] 是 condition。
-- 第 1 次點擊：想吃時先變 hungry，試著吃，吃不到就 wait。
+- 第 1 次點擊：吃不到就 wait。叫醒前 test 已把 state[i] 設為 eating，只有 Pi 自己會改掉它，醒來不用再檢查，所以用 if。
 - 第 2 次點擊：放下筷子後檢查左右鄰居能不能吃。
-- 第 3 次點擊：左右都沒在吃且自己 hungry 才變 eating；兩支筷子一起拿，所以不會 deadlock。
+- 第 3 次點擊：左右都沒在吃才變 eating，兩支筷子一起拿。等待的人手上沒有筷子，所以不會互相等待，不會 deadlock。
 
 講稿：
 
 - 依序說明亮起的程式行，重點寫在 NOTE 欄。
 
-## 第 63 張：Java 的同步工具
+## 第 62 張：Java 的同步工具
 
 講稿：
 
 - 對應：Synchronized method Monitor；Synchronized statement Mutex lock
 - Lock：Synchronized method 被呼叫的 method 所屬的物件；Synchronized statement 指定的物件，只鎖住一個區塊
 
-## 第 64 張：Q5．沒有 process 在等待時呼叫 monitor 的 x.signal()，會怎樣？
+## 第 63 張：Q5．沒有 process 在等待時呼叫 monitor 的 x.signal()，會怎樣？
 
 講稿：
 
 - 先讓大家選，再按下一步公布答案：C。Monitor 的 signal 不會被記住；semaphore 的 signal 則一定把 value 加 1。
 
-## 第 65 張：Atomic Transaction (TERM)
+## 第 64 張：Atomic Transaction (TERM)
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
@@ -682,12 +675,25 @@ NOTE 欄：
 - Atomic Transaction：執行單一邏輯功能的一組操作，要嗎全部完成 (commit)，要嗎完全不發生 (abort 後 roll back，復原所有修改)。
 - 例子：轉帳：從 A 扣款與存入 B 必須一起成功，中途失敗時，A 的扣款也要復原。
 
-## 第 66 張：Log-Based Recovery
+## 第 65 張：Log-Based Recovery
 
 講稿：
 
-- Write-ahead Logging：每次 write 先在 stable storage 記下 transaction、資料名稱、舊值與新值，以及 Ti starts、Ti commits。故障後用 undo 回到舊值、redo 套用新值。
+- Write-ahead Logging：每次 write 先在 stable storage 記下 transaction、資料名稱、舊值與新值，以及 Ti starts、Ti commits。故障後，有 commits 的 transaction 做 redo 套用新值，沒有的做 undo 回到舊值。Stable storage 的內容在故障後仍然保留。
 - Checkpoint：定期把 log 與修改過的資料寫入 stable storage，再寫一筆 checkpoint 記錄。Recovery 只需處理最後一個 checkpoint 時尚未完成，以及之後才開始的 transaction。
+
+## 第 66 張：故障後依 Log 決定 Undo 或 Redo
+
+NOTE 欄：
+
+- 第 0 次點擊：空白
+- 第 1 次點擊：Commit 時新值可能只在 memory，還沒寫入 stable storage，所以已 commit 的也要 redo。
+- 第 2 次點擊：T2 沒有完成，必須當作完全沒發生。
+
+講稿：
+
+- 先請聽眾看 log 判斷 T1 與 T2 各要做什麼，再逐列公布。判斷規則只有一條：log 中有沒有 commits 記錄。
+- A 與 B 的數值是說明用的例子，不是實際執行。
 
 ## 第 67 張：重點整理
 

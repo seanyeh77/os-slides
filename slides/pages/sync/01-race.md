@@ -79,7 +79,7 @@ kind: CS
 clicks: 1
 ---
 
-每個 process 中存取 shared data 的程式碼。目標：一個 process 在它的 CS 中時，其他 process 不能進入它們的 CS。
+每個 process 中存取 shared data、與其他 process 同時執行會出錯的程式碼。目標：一個 process 在它的 CS 中時，其他 process 不能進入它們的 CS。
 
 ::example::
 

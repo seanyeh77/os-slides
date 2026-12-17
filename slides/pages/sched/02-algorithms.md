@@ -165,11 +165,12 @@ chapter: Ch 2 · Scheduling Algorithms
 layout: figure
 chapter: Ch 2 · Scheduling Algorithms
 clicks: 4
+takeaway: Waiting time = 完成 − arrival − burst，平均 (0 + 6 + 3 + 7) / 4 = 4 ms
 ---
 
 # Non-preemptive SJF
 
-<Gantt
+<Gantt waiting
   :info="{ head: ['項目', 'P1', 'P2', 'P3', 'P4'], rows: [['Arrival (ms)', 0, 2, 4, 5], ['Burst (ms)', 7, 4, 1, 4]] }"
   :segs="[['P1', 0, 7], ['P3', 7, 8], ['P2', 8, 12], ['P4', 12, 16]]"
   :show="[0, 1, 2, 3, 4]"
@@ -183,39 +184,15 @@ clicks: 4
 />
 
 ---
-layout: textbook
-chapter: Ch 2 · Scheduling Algorithms
-clicks: 2
----
-
-# Non-preemptive SJF 的 Waiting Time
-
-<RevealTable
-  :groups="[1, 3]"
-  :head="['Process', 'Completion − Arrival − Burst (ms)', 'Waiting (ms)']"
-  :rows="[
-    ['P1', '7 − 0 − 7', '0'],
-    ['P2', '12 − 2 − 4', '6'],
-    ['P3', '8 − 4 − 1', '3'],
-    ['P4', '16 − 5 − 4', '7'],
-  ]"
-/>
-
-<div v-click="2" class="formula">
-
-$\text{average waiting time} = \dfrac{0 + 6 + 3 + 7}{4} = 4\ \text{ms}$
-
-</div>
-
----
 layout: figure
 chapter: Ch 2 · Scheduling Algorithms
 clicks: 6
+takeaway: Waiting time = 完成 − arrival − burst，平均 (9 + 1 + 0 + 2) / 4 = 3 ms
 ---
 
 # Preemptive SJF
 
-<Gantt
+<Gantt waiting
   :info="{ head: ['項目', 'P1', 'P2', 'P3', 'P4'], rows: [['Arrival (ms)', 0, 2, 4, 5], ['Burst (ms)', 7, 4, 1, 4]] }"
   :segs="[['P1', 0, 2], ['P2', 2, 4], ['P3', 4, 5], ['P2', 5, 7], ['P4', 7, 11], ['P1', 11, 16]]"
   :show="[0, 1, 2, 3, 4, 5, 6]"
@@ -237,31 +214,6 @@ clicks: 6
     't = 11 P4 完成，只剩 P1，執行剩下的 5 ms。若短 process 不斷到達，P1 可能 starvation。',
   ]"
 />
-
----
-layout: textbook
-chapter: Ch 2 · Scheduling Algorithms
-clicks: 2
----
-
-# Preemptive SJF 的 Waiting Time
-
-<RevealTable
-  :groups="[1, 3]"
-  :head="['Process', 'Completion − Arrival − Burst (ms)', 'Waiting (ms)']"
-  :rows="[
-    ['P1', '16 − 0 − 7', '9'],
-    ['P2', '7 − 2 − 4', '1'],
-    ['P3', '5 − 4 − 1', '0'],
-    ['P4', '11 − 5 − 4', '2'],
-  ]"
-/>
-
-<div v-click="2" class="formula">
-
-$\text{average waiting time} = \dfrac{9 + 1 + 0 + 2}{4} = 3\ \text{ms}$
-
-</div>
 
 ---
 layout: quiz

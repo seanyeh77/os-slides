@@ -10,7 +10,7 @@ export default makeScene2D(function* (view) {
     areas: ['Not running', 'Waiting on sync', 'Running'],
     procs: [{name: 'P1', info: 'S1'}, {name: 'P2', info: 'S2'}],
   });
-  s.say('目標是 S1 先執行，S2 後執行。sync 初始為 0。');
+  s.say('目標是 S1 先執行，S2 後執行。sync 初始為 0，這裡用 busy waiting 版，值不會小於 0。');
   yield* s.step('P2 waits', 'P2 先執行 wait(sync)，但 sync 為 0，所以 P2 等待，S2 還沒執行。');
   yield* s.go('P2', 1);
   yield* s.check('P2');

@@ -14,6 +14,9 @@ const props = defineProps({
   colors: { type: Object, default: () => ({}) },
   // info: parameters the chart uses, shown above it: { head: ['', 'P1', ...], rows: [['Burst (ms)', 7, ...]] }
   info: { type: Object, default: null },
+  // waiting: adds the rows Completion and Waiting to info (its rows must be arrival and burst). Both are computed from
+  // segs, and the values of a process appear with the segment that completes it.
+  waiting: Boolean,
   // state: remaining time at each decision point, drawn as a matrix aligned with the time axis.
   // { label, rows: ['P1', ...], cols: [{ t, vals: [7, '', ...], pick: 0 }] }; column k appears at step k + 1.
   // '' leaves a cell empty (not arrived yet); text such as 'done' is drawn muted.
@@ -40,6 +43,10 @@ const ticks = computed(() => {
     return { t, row, on: props.segs.slice(0, n.value).some((g) => g[1] === t || g[2] === t) }
   })
 })
+const results = computed(() => (props.waiting ? props.info.head.slice(1).map((p, i) => {
+  const last = props.segs.findLastIndex((g) => g[0] === p), end = props.segs[last][2]
+  return { done: last < n.value, cur: n.value > 0 && last === n.value - 1, end, wait: end - props.info.rows[0][i + 1] - props.info.rows[1][i + 1] }
+}) : []))
 const fill = (l) => props.colors[l] || (l === 'idle' ? '#ffffff' : '#adf0c7')
 </script>
 
@@ -47,7 +54,12 @@ const fill = (l) => props.colors[l] || (l === 'idle' ? '#ffffff' : '#adf0c7')
   <Stepper class="gantt" :steps="steps.length" :captions="captions" :width="1600">
     <table v-if="info" class="rt sm gantt-info">
       <thead><tr><th v-for="(h, j) in info.head" :key="j">{{ h }}</th></tr></thead>
-      <tbody><tr v-for="(r, i) in info.rows" :key="i"><td v-for="(c, j) in r" :key="j" :class="{ num: j > 0 }">{{ c }}</td></tr></tbody>
+      <tbody><tr v-for="(r, i) in info.rows" :key="i"><td v-for="(c, j) in r" :key="j" :class="{ num: j > 0 }">{{ c }}</td></tr>
+        <tr v-for="[label, key] in waiting ? [['Completion (ms)', 'end'], ['Waiting (ms)', 'wait']] : []" :key="key">
+          <td>{{ label }}</td>
+          <td v-for="(r, j) in results" :key="j" class="num gt-res" :class="{ cur: r.cur }"><div class="rt-in" :class="{ wait: !r.done }">{{ r[key] }}</div></td>
+        </tr>
+      </tbody>
     </table>
     <svg :viewBox="`0 0 1600 ${VH}`" width="1600" role="img" aria-label="Gantt chart">
       <rect :x="X0" :y="Y" :width="W" :height="H" class="plain" />
@@ -79,6 +91,8 @@ const fill = (l) => props.colors[l] || (l === 'idle' ? '#ffffff' : '#adf0c7')
 </template>
 
 <style scoped>
+.gt-res { transition: background-color .35s; }
+.gt-res.cur { background: var(--accent-soft); }
 .seg { stroke: #1a1a1a; stroke-width: 2; }
 .hlbar { fill: var(--accent); }
 .gt-grid { stroke: var(--line); stroke-width: 1.5; }

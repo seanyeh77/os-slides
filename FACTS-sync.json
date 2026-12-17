@@ -91,7 +91,7 @@
   {"say": "A negative value's magnitude equals the number of processes waiting on the semaphore", "kind": "check", "must": true, "any": ["絕對值", "magnitude", "number of waiting", "等待的行程數", "|S->value|", "幾個行程在等"]},
   {"say": "signal(S) increments the value; if it is still <= 0 some process is waiting, so the one at the head of the list is removed and wakeup(P) moves it to the ready queue", "kind": "check", "must": true, "any": ["wakeup(P)", "wakeup", "value <= 0", "<= 0", "喚醒", "S->value++", "ready queue", "叫醒"]},
   {"say": "Because the list is FIFO, processes are woken in the order they blocked (P2 before P3), giving bounded waiting; a LIFO list could starve an early waiter", "kind": "check", "must": true, "any": ["bounded waiting", "有限等待", "starvation", "飢餓", "LIFO", "先到先", "head", "S.L 的第一個"]},
-  {"say": "After every holder has signaled the value returns to its initial value and the list is empty", "kind": "step", "must": false, "any": ["list 為空", "empty list", "沒有行程在等", "no process waiting", "回到初始值"], "reason": "第 39 張的例子結束在 P1 signal 之後，P2 仍在 critical section、尚未 signal，S.value 為 0；所有持有者都 signal 後回到初始值 1 不在這張演出"},
+  {"say": "After every holder has signaled the value returns to its initial value and the list is empty", "kind": "step", "must": false, "any": ["list 為空", "empty list", "沒有行程在等", "no process waiting", "回到初始值"], "reason": "第 44 張的例子結束在 P1 signal 之後，P2 仍在 critical section、尚未 signal，S.value 為 0；所有持有者都 signal 後回到初始值 1 不在這張演出"},
   {"say": "wait and signal must themselves run atomically (disable interrupts on one CPU, spinlock or compare_and_swap on multiprocessors); otherwise two waits could both read 1 and both enter, breaking mutual exclusion", "kind": "failure", "must": false, "reason": "Atomicity of wait/signal is usually covered on the implementation slide; a trace slide may omit it.", "any": ["atomic", "原子", "disable interrupts", "關中斷", "spinlock", "compare_and_swap"]}
 ]},
 {"n": 47, "title": "sync 初始為 0，P2 先執行", "items": [
@@ -104,7 +104,7 @@
   {"say": "P2 passes wait and then runs S2", "kind": "step", "must": true, "any": ["P2 執行 S2", "P2 做 S2", "P2 才執行", "P2 才做", "執行 S2", "P2 通過", "P2 繼續", "P2 runs S2"]},
   {"say": "If P1 runs first instead, signal makes sync 1 and P2 passes wait at once, so the order still holds", "kind": "check", "must": false, "any": ["P1 先執行", "P1 先跑", "如果 P1 先", "若 P1 先", "不用等", "直接通過", "signal 不會遺失"], "reason": "The example starts with P2; the other order is an extra case."}
 ]},
-{"n": 55, "title": "First Readers-Writers：R1 先讀，W 與 R2 後到", "items": [
+{"n": 54, "title": "First Readers-Writers：R1 先讀，W 與 R2 後到", "items": [
   {"say": "R1 arrives and the reader count becomes 1", "kind": "step", "must": true, "any": ["readcount = 1", "readcount=1", "read_count = 1", "readcount 變成 1", "readcount 為 1", "0 → 1", "readcount 變 1", "readcount：1", "readcount 加為 1"]},
   {"say": "The count is 1, so R1 is the first reader and takes the writer lock for all readers", "kind": "check", "must": true, "any": ["第一個 Reader", "第一個 reader", "第一個讀", "first reader", "wait(wrt)", "wait(rw_mutex)", "鎖住 wrt", "拿 wrt"]},
   {"say": "W wants to write but the lock is held by the readers, so it waits", "kind": "failure", "must": true, "any": ["W 等", "W 只能等", "W 要等", "W 必須等", "W 被擋", "W 不能寫", "W 卡", "W waits"]},
@@ -115,7 +115,7 @@
   {"say": "Only then does W write", "kind": "step", "must": true, "any": ["W 才能寫", "W 開始寫", "W 寫入", "W 可以寫", "W 才寫", "輪到 W", "W 才可以", "W 進", "W 取得 wrt 開始寫"]},
   {"say": "If readers keep arriving the writer may starve", "kind": "failure", "must": false, "any": ["starvation", "Starvation", "餓死", "一直等不到"], "reason": "Consequence analysis may be on the code or discussion slide."}
 ]},
-{"n": 61, "title": "P1 與 P2 是鄰居，先後呼叫 pickup", "items": [
+{"n": 60, "title": "P1 與 P2 是鄰居，先後呼叫 pickup", "items": [
   {"say": "P1 sets its state to hungry", "kind": "step", "must": true, "any": ["HUNGRY", "hungry", "Hungry", "想吃", "餓了"]},
   {"say": "test checks that both neighbours are not eating (and that the philosopher is hungry)", "kind": "check", "must": true, "any": ["左右鄰居", "兩邊鄰居", "左右都沒", "兩邊都沒", "鄰居都沒", "鄰居沒有在吃", "鄰居是否", "鄰居有沒有"]},
   {"say": "Neither neighbour eats, so P1 becomes eating", "kind": "step", "must": true, "any": ["P1 EATING", "state[1] = EATING", "P1 eating", "P1 開始吃", "P1 可以吃", "P1 吃", "P1 變成 EATING", "P1 → EATING", "變 eating"]},
