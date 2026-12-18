@@ -110,9 +110,9 @@ layout: statement
 chapter: Ch 1 · Demand Paging
 ---
 
-# 效能下降 10% 以內，每 399,990 次存取只能有 1 次 Page Fault
+# 每 399,990 次存取最多 1 次 Page Fault
 
-EAT 要小於 220 ns，p 必須小於 0.0000025。程式有 locality，一次 page fault 帶進 4 KB，實際上不常發生。
+要讓效能下降 10% 以內，EAT 要小於 220 ns，p 必須小於 0.0000025。程式有 locality，一次 page fault 帶進 4 KB，實際上不常發生。
 
 ---
 layout: quiz

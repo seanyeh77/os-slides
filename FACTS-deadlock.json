@@ -16,7 +16,7 @@
       {"say": "The released instance is given to a waiting thread, which breaks the cycle.", "kind": "step", "must": true, "any": ["break", "打破", "解除", "allocated to", "分配給", "配置給", "消失", "取得"]},
       {"say": "So a cycle is necessary but not sufficient: it means only possible deadlock.", "kind": "check", "must": false, "reason": "標題已表達，第 11 張的表格有完整規則", "any": ["necessary", "not sufficient", "必要", "不一定", "充分", "可能", "may"]}
     ]},
-    {"n": 22, "title": "Resource-Allocation Graph Algorithm", "items": [
+    {"n": 24, "title": "Resource-Allocation Graph Algorithm", "items": [
       {"say": "Adds a claim edge Pi -> Rj, drawn as a dashed line, meaning Pi may request Rj at some time in the future", "kind": "step", "must": true, "any": ["claim edge", "宣告邊", "dashed", "虛線", "may request", "未來可能"]},
       {"say": "All claim edges must be declared a priori, before the process starts executing", "kind": "check", "must": true, "any": ["a priori", "事先宣告", "before it starts", "開始執行前", "預先"]},
       {"say": "When Pi actually requests Rj, the claim edge is converted to a request edge", "kind": "step", "must": true, "any": ["request edge", "請求邊", "converted", "轉成", "轉換"]},
@@ -27,7 +27,7 @@
       {"say": "Cycle detection costs O(n^2) operations, n being the number of processes", "kind": "check", "must": false, "any": ["O(n^2)", "O(n²)", "n^2", "n 平方", "number of processes"], "reason": "complexity is a side fact, not part of the grant/deny logic"},
       {"say": "The scheme works only when every resource type has a single instance; multiple instances need the banker's algorithm", "kind": "check", "must": true, "any": ["single instance", "單一實例", "one instance", "banker", "銀行家", "每種資源只有一個", "只有 1 個 instance"]}
     ]},
-    {"n": 23, "title": "Safe State：12 台 Tape Drive", "items": [
+    {"n": 25, "title": "Safe State：12 台 Tape Drive", "items": [
       {"say": "Setup: 12 tape drives, three processes with maximum needs P0 = 10, P1 = 4, P2 = 9", "kind": "step", "must": true, "any": ["P0", "10", "maximum needs", "最大需求", "Max"]},
       {"say": "At time t0 P0 holds 5, P1 holds 2, P2 holds 2, so 9 are allocated and 3 drives are available", "kind": "step", "must": true, "any": ["3", "available", "可用", "holds", "持有", "5, 2, 2"]},
       {"say": "Remaining need = max - held: P0 needs 5, P1 needs 2, P2 needs 7", "kind": "step", "must": true, "any": ["need", "需求", "還需", "5", "7", "2"]},
@@ -38,14 +38,14 @@
       {"say": "If at t1 P2 is granted one more drive (holds 3, available 2), only P1 can finish (available 4); P0 needs 5 and P2 needs 6, so no safe sequence exists and the state is unsafe", "kind": "failure", "must": true, "any": ["unsafe", "不安全", "P2", "one more", "多一台", "2", "4"]},
       {"say": "Unsafe does not mean deadlocked, but it can lead to one; the mistake was granting P2's request, so P2 should have been made to wait", "kind": "failure", "must": false, "any": ["not necessarily", "不一定", "possible", "可能", "should wait", "應等待", "mistake"], "reason": "interpretation of the t1 case; the slide may stop at the safe-sequence result"}
     ]},
-    {"n": 27, "title": "執行 Safety Algorithm", "items": [
+    {"n": 29, "title": "執行 Safety Algorithm", "items": [
       {"say": "Compute Need = Max - Allocation for each process before running the check", "kind": "step", "must": true, "any": ["Need", "Max - Allocation", "Max − Allocation", "需求矩陣", "還需"]},
       {"say": "Initialize Work = Available and Finish[i] = false for every process i", "kind": "step", "must": true, "any": ["Work = Available", "Work", "Finish[i] = false", "Finish", "初始化"]},
       {"say": "Find a process i with Finish[i] == false and Need_i <= Work (every resource type compared)", "kind": "check", "must": true, "any": ["Need_i <= Work", "Need ≤ Work", "Needi ≤ Work", "Finish[i] == false", "小於等於", "<="]},
       {"say": "If found, pretend it runs to completion: Work = Work + Allocation_i, Finish[i] = true, then search again", "kind": "step", "must": true, "any": ["Work + Allocation", "Work = Work + Allocation", "Finish[i] = true", "歸還", "加回", "release"]},
       {"say": "The order in which processes are picked forms the safe sequence", "kind": "step", "must": true, "any": ["safe sequence", "安全序列", "順序", "order", "<P", "safe sequence 為"]},
       {"say": "If Finish[i] is true for all i, the system is in a safe state", "kind": "check", "must": true, "any": ["all true", "全部為 true", "safe", "安全", "全部完成"]},
-      {"say": "If no remaining process has Need_i <= Work while some Finish[i] is still false, the state is unsafe", "kind": "failure", "must": false, "any": ["unsafe", "不安全", "no such i", "找不到", "cannot finish", "無法完成"], "reason": "第 25 張 Safety Algorithm 的 Step 4 已寫「找不到能完成的 process 就是 unsafe」；第 27 張跑的課本例題每一輪都找得到 process，不會走到這個分支"},
+      {"say": "If no remaining process has Need_i <= Work while some Finish[i] is still false, the state is unsafe", "kind": "failure", "must": false, "any": ["unsafe", "不安全", "no such i", "找不到", "cannot finish", "無法完成"], "reason": "第 27 張 Safety Algorithm 的 Step 4 已寫「找不到能完成的 process 就是 unsafe」；第 29 張跑的課本例題每一輪都找得到 process，不會走到這個分支"},
       {"say": "Textbook data (A=10, B=5, C=7, Available 3 3 2) gives Work 3 3 2 -> 5 3 2 -> 7 4 3 -> 7 4 5 -> 10 4 7 -> 10 5 7 with safe sequence <P1, P3, P4, P2, P0>", "kind": "step", "must": false, "any": ["<P1, P3, P4, P2, P0>", "P1, P3, P4, P2, P0", "3 3 2", "5 3 2", "7 4 3", "10 5 7"], "reason": "title does not fix the numbers; a slide may use other data"},
       {"say": "The algorithm may require m x n^2 operations (m resource types, n processes)", "kind": "check", "must": false, "any": ["m x n^2", "m × n²", "m*n^2", "O(mn^2)", "n 平方"], "reason": "complexity is a side fact"}
     ]}

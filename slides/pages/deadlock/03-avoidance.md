@@ -161,23 +161,46 @@ clicks: 3
 <table class="rt given">
   <thead><tr><th>Process</th><th class="num">P0</th><th class="num">P1</th><th class="num">P2</th><th class="num">P3</th><th class="num">P4</th></tr></thead>
   <tbody>
-    <tr><td>Allocation (A B C)</td><td class="num">0 1 0</td><td class="num">2 0 0</td><td class="num">3 0 2</td><td class="num">2 1 1</td><td class="num">0 0 2</td></tr>
-    <tr><td>Need (A B C)</td><td class="num">7 4 3</td><td class="num">1 2 2</td><td class="num">6 0 0</td><td class="num">0 1 1</td><td class="num">4 3 1</td></tr>
+    <tr><td>Allocation (A B C)</td><td class="num">0 1 0</td><td class="num"><span class="mv-stack"><span v-click.hide="3">2 0 0</span><span v-click="3" style="color: var(--accent-text)">3 0 2</span></span></td><td class="num">3 0 2</td><td class="num">2 1 1</td><td class="num">0 0 2</td></tr>
+    <tr><td>Need (A B C)</td><td class="num">7 4 3</td><td class="num"><span class="mv-stack"><span v-click.hide="3">1 2 2</span><span v-click="3" style="color: var(--accent-text)">0 2 0</span></span></td><td class="num">6 0 0</td><td class="num">0 1 1</td><td class="num">4 3 1</td></tr>
   </tbody>
 </table>
 
 <RevealTable
-  :head="['檢查', '結果']"
+  style="margin-left: 0"
+  :head="['步驟', '結果']"
   :rows="[
-    ['Request ≤ Need', '(1, 0, 2) ≤ (1, 2, 2)，成立'],
+    ['Request ≤ Need', '(1, 0, 2) ≤ P1 的 Need (1, 2, 2)，成立'],
     ['Request ≤ Available', '(1, 0, 2) ≤ (3, 3, 2)，成立'],
-    ['假裝分配', 'Available (2, 3, 0)、P1 Need (0, 2, 0)，safe sequence P1、P3、P4、P0、P2'],
+    ['假裝分配', 'Available (3, 3, 2) − (1, 0, 2) = (2, 3, 0)'],
   ]"
 />
 
 ::note::
 
-<Note :notes="['P1 原本 Allocation (2, 0, 0)、Need (1, 2, 2)，Available (3, 3, 2)。', '', '', '仍是 safe state，可以立即分配給 P1。']" />
+<Note :notes="['P1 要求 A 1 個、B 0 個、C 2 個，目前 Available (3, 3, 2)。', '', '', 'P1 的 Allocation 加上 (1, 0, 2)，Need 減去 (1, 0, 2)，表中標色的兩格。接著檢查這個狀態是否 safe。']" />
+
+---
+layout: figure
+chapter: Ch 3 · Deadlock Avoidance
+clicks: 5
+---
+
+# 假裝分配後執行 Safety Algorithm：Work 從 (2, 3, 0) 開始
+
+<RevealTable
+  :keep="3"
+  :head="['Process', 'Allocation (A B C)', 'Need (A B C)', 'Need ≤ Work', 'Work 加上 Allocation']"
+  :rows="[
+    ['P1', '3 0 2', '0 2 0', '(0, 2, 0) ≤ (2, 3, 0)', '(5, 3, 2)'],
+    ['P3', '2 1 1', '0 1 1', '(0, 1, 1) ≤ (5, 3, 2)', '(7, 4, 3)'],
+    ['P4', '0 0 2', '4 3 1', '(4, 3, 1) ≤ (7, 4, 3)', '(7, 4, 5)'],
+    ['P0', '0 1 0', '7 4 3', '(7, 4, 3) ≤ (7, 4, 5)', '(7, 5, 5)'],
+    ['P2', '3 0 2', '6 0 0', '(6, 0, 0) ≤ (7, 5, 5)', '(10, 5, 7)'],
+  ]"
+/>
+
+<div v-click="5" class="fig-take">全部完成，safe sequence P1、P3、P4、P0、P2：可以立即分配給 P1。</div>
 
 ---
 layout: quiz
@@ -203,3 +226,19 @@ P4 的 Need 為 (4, 3, 1)、Available 為 (3, 3, 2)，雖然前兩項檢查都�
     <tr><td>Need (A B C)</td><td class="num">7 4 3</td><td class="num">1 2 2</td><td class="num">6 0 0</td><td class="num">0 1 1</td><td class="num">4 3 1</td></tr>
   </tbody>
 </table>
+
+---
+layout: compare
+chapter: Ch 3 · Deadlock Avoidance
+left: Resource-allocation graph algorithm
+right: Banker's algorithm
+reveal: true
+clicks: 4
+rows:
+  - [適用, 每種資源只有 1 個 instance, 有多個 instance]
+  - [事先要知道, Claim edge：將來可能要求哪些資源, Max：每種資源最多要幾個]
+  - [怎麼檢查, 改成 assignment edge 後沒有 cycle, 假裝分配後找得到 safe sequence]
+  - [相同, 分配後仍是 safe state 才分配，否則 process 等待]
+---
+
+# 小結：兩種 Avoidance 演算法的異同

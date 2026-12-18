@@ -89,9 +89,9 @@ layout: statement
 chapter: Ch 3 · Page Replacement
 ---
 
-# FIFO 的 Frame 從 3 個增加到 4 個，Page Fault 反而從 9 次變成 10 次
+# FIFO：Frame 變多，Page Fault 反而變多
 
-這個現象稱為 Belady's anomaly。Optimal 是理論上的最佳值，無法得知未來，只用來比較。
+Frame 從 3 個增加到 4 個，page fault 從 9 次變成 10 次。這個現象稱為 Belady's anomaly。Optimal 是理論上的最佳值，無法得知未來，只用來比較。
 
 ---
 layout: definition

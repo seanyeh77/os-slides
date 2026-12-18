@@ -168,3 +168,20 @@ options:
 ---
 
 多個 instance 時，cycle 外的 process 可能做完並釋放資源，打破等待，所以只是可能 deadlock。
+
+---
+layout: compare
+chapter: Ch 1 · Deadlock Characterization
+corner: 每種資源
+left: 只有 1 個 instance
+right: 有多個 instance
+reveal: true
+clicks: 4
+rows:
+  - [四個必要條件, 同時成立才可能 deadlock，少一個就不會]
+  - [沒有 cycle, 一定沒有 deadlock]
+  - [有 cycle, 一定 deadlock, 可能 deadlock，要再檢查]
+  - [處理方式, Prevention 不讓條件成立、Avoidance 分配前檢查、Detection 事後偵測再復原]
+---
+
+# 小結：Deadlock 的條件與判斷

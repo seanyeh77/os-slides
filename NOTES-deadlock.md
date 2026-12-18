@@ -121,19 +121,26 @@
 
 - 先讓大家選，再按下一步公布答案：C。多個 instance 時，cycle 外的 process 可能做完並釋放資源，打破等待，所以只是可能 deadlock。
 
-## 第 14 張：Deadlock Prevention
+## 第 14 張：小結：Deadlock 的條件與判斷
+
+講稿：
+
+- 四個條件同時成立才可能 deadlock；graph 沒有 cycle 就沒有 deadlock，有 cycle 時要看每種資源有幾個 instance。
+- 最後一列預告後面三段：prevention、avoidance、detection 各從哪裡下手。
+
+## 第 15 張：Deadlock Prevention
 
 講稿：
 
 - 2.1 破壞四個必要條件；2.2 Circular Wait 的證明
 
-## 第 15 張：逐一破壞四個條件
+## 第 16 張：逐一破壞四個條件
 
 講稿：
 
 - 逐列說明：條件，破壞方法，限制；Mutual exclusion，可共享的資源不要求 ME，例如 read-only file，印表機等資源本質上不能共享；Hold and wait，執行前一次配置所有資源，Utilization 低，可能 starvation；No preemption，Process 等待時，搶走它持有的資源，只適用於 CPU register、memory；Circular wait，資源編號，只能依遞增順序要求，要事先排好順序
 
-## 第 16 張：No Preemption (破壞方法的例子)
+## 第 17 張：No Preemption (破壞方法的例子)
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
@@ -142,7 +149,7 @@
 - No Preemption：P1 要求 R1，而 R1 分配給了 P2，P2 又在等 R2。因為 P2 正在等待，可以把 R1 從 P2 搶過來交給 P1。
 - 例子：適用於狀態容易儲存與還原的資源，例如 CPU register 與 memory，不適用於印表機與 tape drive。
 
-## 第 17 張：Total Ordering (破壞 circular wait)
+## 第 18 張：Total Ordering (破壞 circular wait)
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
@@ -151,32 +158,39 @@
 - Total Ordering：給每種資源一個編號，例如 F(tape drive) = 1、F(disk drive) = 5、F(printer) = 12。Process 只能依編號遞增的順序要求資源。
 - 例子：同時需要 tape drive 與 printer 的 process，必須先要 tape drive，再要 printer。
 
-## 第 18 張：證明：遞增順序不會形成 Circular Wait
+## 第 19 張：證明：遞增順序不會形成 Circular Wait
 
 講稿：
 
 - 逐列說明：步驟，推論；1，假設有 circular wait：P0 持有 R0 等 R1，P1 持有 R1 等 R2，直到 PN 持有 RN 等 R0；2，依規則每個 process 等的資源編號都比手上的大，得到 R0 小於 R1 小於 … 小於 RN 小於 R0；3，R0 小於 R0 矛盾，所以 circular wait 不可能發生
 
-## 第 19 張：Q2．規定 process 執行前一次要齊所有資源，破壞的是哪個條件？
+## 第 20 張：Q2．規定 process 執行前一次要齊所有資源，破壞的是哪個條件？
 
 講稿：
 
 - 先讓大家選，再按下一步公布答案：B。一開始就拿齊，執行中不會一邊持有一邊等待，代價是資源被長時間佔住，utilization 低。
 
-## 第 20 張：Deadlock Avoidance
+## 第 21 張：小結：四種 Prevention 的異同
+
+講稿：
+
+- 四種做法的共同點：都在事先限制要求資源的方式，所以不需要 process 事先宣告最大需求，這點和下一段的 avoidance 不同。
+- 差別在破壞哪一個條件；代價都是限制多、資源使用率低。
+
+## 第 22 張：Deadlock Avoidance
 
 講稿：
 
 - 3.1 Resource-Allocation Graph Algorithm；3.2 Safe State；3.3 Banker's Algorithm
 
-## 第 21 張：兩種 Avoidance 演算法
+## 第 23 張：兩種 Avoidance 演算法
 
 講稿：
 
 - 演算法：只有 1 個 instance Resource-allocation graph algorithm；有多個 instance Banker's algorithm
 - 依據：只有 1 個 instance Cycle detection；有多個 instance Safe sequence detection
 
-## 第 22 張：Resource-Allocation Graph Algorithm
+## 第 24 張：Resource-Allocation Graph Algorithm
 
 NOTE 欄：
 
@@ -193,7 +207,7 @@ NOTE 欄：
 - 判斷方式：假裝把 request edge 轉成 assignment edge，連同虛線檢查是否有 cycle。沒有就分配，有就讓它等待。
 - 第 3 步的重點：R2 明明空著卻不給，因為一旦給了，P1 將來要 R2 時就會形成循環等待。
 
-## 第 23 張：Safe State：12 台 Tape Drive
+## 第 25 張：Safe State：12 台 Tape Drive
 
 NOTE 欄：
 
@@ -211,7 +225,7 @@ NOTE 欄：
 - Safe 一定沒有 deadlock；unsafe 只是可能，因為 process 不一定真的要求到 Max。
 - 反例說明：當下雖然還有空閒的 tape drive，多給 P2 一台仍會讓系統進入 unsafe state，所以 avoidance 不允許。
 
-## 第 24 張：Banker's Algorithm 的資料
+## 第 26 張：Banker's Algorithm 的資料
 
 動畫：合併為 2 步：先列出題目給的三個資料，再出現由它們算出的 Need。
 
@@ -219,7 +233,7 @@ NOTE 欄：
 
 - | 名稱 | 意義 |；| --- | --- |；| Available | 每種資源目前可用的數量 |；| Max | 每個 process 對每種資源的最大需求 |；| Allocation | 每個 process 目前持有的數量 |；| Need | Max − Allocation，還可能再要的數量 |；X 小於等於 Y 表示每一個分量都滿足，例如 (1, 2, 2) 小於等於 (3, 3, 2)。
 
-## 第 25 張：Safety Algorithm
+## 第 27 張：Safety Algorithm
 
 講稿：
 
@@ -228,7 +242,7 @@ NOTE 欄：
 - 歸還資源：假設它執行完成，把它的 Allocation 加回 Work。
 - 重複：全部完成就是 safe，找不到能完成的 process 就是 unsafe。
 
-## 第 26 張：範例：Total A 10、B 5、C 7，Available (3, 3, 2)
+## 第 28 張：範例：Total A 10、B 5、C 7，Available (3, 3, 2)
 
 動畫：合併為 2 步：Need 都是 Max 減 Allocation，第一列示範後其餘四列一起出現。
 
@@ -236,7 +250,7 @@ NOTE 欄：
 
 - | Process | Max (A B C) | Allocation (A B C) | Need (A B C) |；| --- | --- | --- | --- |；| P0 | 7 5 3 | 0 1 0 | 7 4 3 |；| P1 | 3 2 2 | 2 0 0 | 1 2 2 |；| P2 | 9 0 2 | 3 0 2 | 6 0 0 |；| P3 | 2 2 2 | 2 1 1 | 0 1 1 |；| P4 | 4 3 3 | 0 0 2 | 4 3 1 |
 
-## 第 27 張：執行 Safety Algorithm
+## 第 29 張：執行 Safety Algorithm
 
 NOTE 欄：
 
@@ -252,7 +266,7 @@ NOTE 欄：
 
 - 依投影片內容說明。
 
-## 第 28 張：Resource-Request Algorithm
+## 第 30 張：Resource-Request Algorithm
 
 講稿：
 
@@ -261,32 +275,52 @@ NOTE 欄：
 - Request ≤ Available：資源不夠，process 必須等待。
 - 假裝分配再檢查：Available 減去 Request、Allocation 加上、Need 減去，再執行 safety algorithm，safe 才真的分配，否則還原並等待。
 
-## 第 29 張：Available (3, 3, 2) 時 P1 要求 (1, 0, 2)
+## 第 31 張：Available (3, 3, 2) 時 P1 要求 (1, 0, 2)
 
 NOTE 欄：
 
-- 第 0 次點擊：P1 原本 Allocation (2, 0, 0)、Need (1, 2, 2)，Available (3, 3, 2)。
+- 第 0 次點擊：P1 要求 A 1 個、B 0 個、C 2 個，目前 Available (3, 3, 2)。
 - 第 1 次點擊：空白
 - 第 2 次點擊：空白
-- 第 3 次點擊：仍是 safe state，可以立即分配給 P1。
+- 第 3 次點擊：P1 的 Allocation 加上 (1, 0, 2)，Need 減去 (1, 0, 2)，表中標色的兩格。接著檢查這個狀態是否 safe。
 
 講稿：
 
-- 逐列說明：檢查，結果；Request ≤ Need，(1, 0, 2) ≤ (1, 2, 2)，成立；Request ≤ Available，(1, 0, 2) ≤ (3, 3, 2)，成立；假裝分配，Available (2, 3, 0)、P1 Need (0, 2, 0)，safe sequence P1、P3、P4、P0、P2；P1 原本 Allocation (2, 0, 0)、Need (1, 2, 2)，Available (3, 3, 2)。，仍是 safe state，可以立即分配給 P1。
+- Request ≤ Need：(1, 0, 2) ≤ P1 的 Need (1, 2, 2)，沒有超過宣告的最大需求。
+- Request ≤ Available：(1, 0, 2) ≤ (3, 3, 2)，資源夠。
+- 假裝分配：Available (3, 3, 2) − (1, 0, 2) = (2, 3, 0)；P1 的 Allocation (2, 0, 0) + (1, 0, 2) = (3, 0, 2)，Need (1, 2, 2) − (1, 0, 2) = (0, 2, 0)。下一張檢查這個狀態是否 safe。
 
-## 第 30 張：Q3．Available 為 (3, 3, 2) 時，P4 要求 (3, 3, 0)，能立即分配嗎？
+## 第 32 張：假裝分配後執行 Safety Algorithm：Work 從 (2, 3, 0) 開始
+
+NOTE 欄：無（版型沒有 NOTE 欄，結論在表格下方）。
+
+講稿：
+
+- Work 從假裝分配後的 Available (2, 3, 0) 開始。每一列找一個 Need ≤ Work 的 process，假設它做完並歸還資源，Work 加上它的 Allocation。
+- P1 的 Allocation 與 Need 已是假裝分配後的值 (3, 0, 2)、(0, 2, 0)。
+- 順序依課本，P1、P3、P4、P0、P2；有多個 process 符合時任選一個，例如 P3 之後先選 P0 也能全部完成。
+- 五個都完成，所以假裝分配後仍是 safe state，可以立即分配給 P1。
+
+## 第 33 張：Q3．Available 為 (3, 3, 2) 時，P4 要求 (3, 3, 0)，能立即分配嗎？
 
 講稿：
 
 - 先讓大家選，再按下一步公布答案：C。P4 的 Need 為 (4, 3, 1)、Available 為 (3, 3, 2)，雖然前兩項檢查都符合，但假裝分配後 Available 剩 (0, 0, 2)，P0 到 P4 的 Need 都不小於等於它，會進入 unsafe state，所以 P4 必須等待。
 
-## 第 31 張：Detection and Recovery
+## 第 34 張：小結：兩種 Avoidance 演算法的異同
+
+講稿：
+
+- 兩種演算法都要事先知道 process 可能的需求，也都只在分配後仍是 safe state 時才分配。
+- 差別在資源有幾個 instance：1 個用 graph 看 cycle，多個用 Banker 的 safety algorithm。
+
+## 第 35 張：Detection and Recovery
 
 講稿：
 
 - 4.1 Wait-for Graph；4.2 Multiple Instances；4.3 Recovery
 
-## 第 32 張：Wait-for Graph (single instance)
+## 第 36 張：Wait-for Graph (single instance)
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
@@ -295,13 +329,13 @@ NOTE 欄：
 - Wait-for Graph：每種資源只有 1 個 instance 時，把 Pi 指向 Rq、Rq 指向 Pj 合併成 Pi 指向 Pj，表示 Pi 在等 Pj。Wait-for graph 有 cycle 就有 deadlock。
 - 例子：P1 等 R1，而 R1 在 P2 手上，就畫成 P1 指向 P2。
 
-## 第 33 張：Multiple Instances：以 Request 取代 Need 執行 Safety Algorithm
+## 第 37 張：Multiple Instances：以 Request 取代 Need
 
 講稿：
 
 - 最後無法完成的 process，就是 deadlock 的成員。
 
-## 第 34 張：範例：Total A 7、B 2、C 6，Available (0, 0, 0)
+## 第 38 張：範例：Total A 7、B 2、C 6，Available (0, 0, 0)
 
 NOTE 欄：
 
@@ -317,7 +351,7 @@ NOTE 欄：
 - Allocation 與 Request 一開始就顯示，每次點擊揭露一個 process 的比較與完成後的 Work。
 - 和 safety algorithm 的差別只在比較的對象：detection 用目前的 Request，不用 Need。
 
-## 第 35 張：Available (0, 0, 0) 時 P2 再要求 (0, 0, 1)
+## 第 39 張：Available (0, 0, 0) 時 P2 再要求 (0, 0, 1)
 
 動畫：合併為 2 步：第一列算出 Work，其餘四列的結論相同（都無法完成），一起出現。
 
@@ -331,26 +365,33 @@ NOTE 欄：
 
 - 只多要一個 C，P2 就無法完成，也拿不回它持有的 (3, 0, 3)，其他 process 跟著卡住。
 
-## 第 36 張：Deadlock Recovery
+## 第 40 張：Deadlock Recovery
 
 講稿：
 
 - 做法：Process termination 終止所有 deadlock 的 process，或一次終止一個直到 cycle 消失；Resource preemption 從某些 process 搶走資源交給其他 process
 - 要決定的事：Process termination 先終止哪一個；Resource preemption 選哪個 victim、rollback 多少、同一個 process 會不會一直被選中而 starvation
 
-## 第 37 張：Q4．Detection algorithm 用哪個量取代 safety algorithm 的 Need？
+## 第 41 張：Q4．Detection algorithm 用哪個量取代 safety algorithm 的 Need？
 
 講稿：
 
 - 先讓大家選，再按下一步公布答案：B。Detection 只看 process 目前正在要求的量，只要把 Max 定義為 Request 加上 Allocation，Need 就等於 Request，所以可以重用 safety algorithm。
 
-## 第 38 張：重點整理
+## 第 42 張：小結：Prevention、Avoidance、Detection 的異同
+
+講稿：
+
+- 三種方式的差別在處理的時間點：prevention 事先限制、avoidance 每次要求時檢查、detection 允許發生再偵測。
+- Avoidance 和 detection 在多個 instance 時用同一套 safety algorithm，只差在比 Need 還是比 Request。
+
+## 第 43 張：重點整理
 
 講稿：
 
 - Mutual exclusion、hold and wait、no preemption、circular wait。；單一 instance 一定 deadlock，多個 instance 可能。；例如資源編號、依遞增順序要求。；假裝分配後仍 safe 才分配。；以 Request 取代 Need 執行 safety algorithm。
 
-## 第 39 張：Deadlocks
+## 第 44 張：Deadlocks
 
 講稿：
 

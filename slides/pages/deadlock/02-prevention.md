@@ -86,3 +86,20 @@ options:
 ---
 
 一開始就拿齊，執行中不會一邊持有一邊等待，代價是資源被長時間佔住，utilization 低。
+
+---
+layout: reference
+chapter: Ch 2 · Deadlock Prevention
+clicks: 3
+---
+
+# 小結：四種 Prevention 的異同
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['相同', '都事先規定 process 怎麼要求資源，讓四個條件至少一個不成立，不必知道未來需求'],
+    ['不同', '各破壞一個條件：可共享的資源不互斥、執行前一次要齊、等待時被搶走資源、依編號遞增要求'],
+    ['代價', '限制多、資源使用率低；一次要齊還可能 starvation'],
+  ]"
+/>

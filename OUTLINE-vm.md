@@ -16,7 +16,7 @@
 | 6 | Swapper 與 Pager | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 7 | 處理 Page Fault 的步驟 | animated | 跟著 load 依序讀取三個位址的一次執行：terminal 輸入指令後進入硬體與 OS，一次一個結構，每一步的結果移到上方成為下一步的輸入，最後 terminal 顯示 page fault 次數與不合法參照的 Segmentation fault | 10 | 保留多步：每一步查詢或修改的結構不同，順序就是重點，最後兩步是不合法參照的對照，不會讀取磁碟 | figure |
 | 8 | Effective Access Time | animated | 重點逐點出現 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | textbook |
-| 9 | 效能下降 10% 以內，每 399,990 次存取只能有 1 次 Page Fault | static: 只有一句結論與它的計算，沒有可以拆開的步驟 |  | 0 |  | statement |
+| 9 | 每 399,990 次存取最多 1 次 Page Fault | static: 只有一句結論與它的計算，沒有可以拆開的步驟 |  | 0 |  | statement |
 | 10 | Q1．Page fault 處理完之後，process 從哪裡繼續執行？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
 | 11 | Process Creation | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
 | 12 | Copy-on-Write | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
@@ -27,7 +27,7 @@
 | 17 | Dirty Bit | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 18 | 三種 Replacement 演算法 | animated | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |
 | 19 | 不同 Frame 數的 Page Fault 次數 | animated | 分組揭示表格的值，分組見「多步驟分析」 | 2 | 合併為 2 步：先出現有 Belady's anomaly 的 FIFO，再一起出現作為比較的 Optimal 與 LRU | reference |
-| 20 | FIFO 的 Frame 從 3 個增加到 4 個，Page Fault 反而從 9 次變成 10 次 | static: 只有一句結論，數字已在上一張逐列算出，這裡完整重述 |  | 0 |  | statement |
+| 20 | FIFO：Frame 變多，Page Fault 反而變多 | static: 只有一句結論，數字已在上一張逐列算出，這裡完整重述 |  | 0 |  | statement |
 | 21 | Stack Algorithm | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
 | 22 | LRU 的兩種實作 | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
 | 23 | LRU 的近似做法 | animated | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |

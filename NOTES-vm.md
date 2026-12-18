@@ -96,9 +96,9 @@ Note：
 
 講稿：逐項點開：符號，p 是 page fault rate，memory 是記憶體存取時間 200 ns，fault 是處理 page fault 的時間 8 ms。公式依序出現。
 
-## 第 9 張　效能下降 10% 以內，每 399,990 次存取只能有 1 次 Page Fault
+## 第 9 張　每 399,990 次存取最多 1 次 Page Fault
 
-講稿：這張的結論是：效能下降 10% 以內，每 399,990 次存取只能有 1 次 Page Fault。EAT 要小於 220 ns，p 必須小於 0.0000025。程式有 locality，一次 page fault 帶進 4 KB，實際上不常發生。
+講稿：這張的結論是：效能要下降 10% 以內，每 399,990 次存取最多只能有 1 次 page fault。EAT 要小於 220 ns，p 必須小於 0.0000025。程式有 locality，一次 page fault 帶進 4 KB，實際上不常發生。
 
 ## 第 10 張　Q1．Page fault 處理完之後，process 從哪裡繼續執行？
 
@@ -148,9 +148,9 @@ Note：
 
 講稿：逐列說明：FIFO、Optimal、LRU。Reference string 為 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5，共 12 次存取。
 
-## 第 20 張　FIFO 的 Frame 從 3 個增加到 4 個，Page Fault 反而從 9 次變成 10 次
+## 第 20 張　FIFO：Frame 變多，Page Fault 反而變多
 
-講稿：這張的結論是：FIFO 的 Frame 從 3 個增加到 4 個，Page Fault 反而從 9 次變成 10 次。這個現象稱為 Belady's anomaly。Optimal 是理論上的最佳值，無法得知未來，只用來比較。
+講稿：這張的結論是：FIFO 的 frame 從 3 個增加到 4 個，page fault 反而從 9 次變成 10 次。這個現象稱為 Belady's anomaly。Optimal 是理論上的最佳值，無法得知未來，只用來比較。
 
 ## 第 21 張　Stack Algorithm
 

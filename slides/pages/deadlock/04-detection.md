@@ -29,9 +29,9 @@ layout: statement
 chapter: Ch 4 · Detection and Recovery
 ---
 
-# Multiple Instances：以 Request 取代 Need 執行 Safety Algorithm
+# Multiple Instances：以 Request 取代 Need
 
-最後無法完成的 process，就是 deadlock 的成員。
+執行 safety algorithm，最後無法完成的 process 就是 deadlock 的成員。
 
 ---
 layout: textbook
@@ -111,6 +111,23 @@ options:
 ---
 
 Detection 只看 process 目前正在要求的量，只要把 Max 定義為 Request 加上 Allocation，Need 就等於 Request，所以可以重用 safety algorithm。
+
+---
+layout: reference
+chapter: Ch 4 · Detection and Recovery
+clicks: 3
+---
+
+# 小結：Prevention、Avoidance、Detection 的異同
+
+<RevealTable
+  :head="['方式', '何時處理', '方法', '結果']"
+  :rows="[
+    ['Prevention', '事先限制要求方式', '破壞一個必要條件', '不會發生 deadlock'],
+    ['Avoidance', '每次要求資源時檢查', 'Graph algorithm，或 safety algorithm 比 Need', '不 safe 就讓 process 等待'],
+    ['Detection', '允許發生，事後偵測', 'Wait-for graph，或 safety algorithm 比 Request', '找到後終止 process 或搶走資源'],
+  ]"
+/>
 
 ---
 layout: bento
