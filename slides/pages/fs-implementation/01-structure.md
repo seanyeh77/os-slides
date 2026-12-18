@@ -46,7 +46,7 @@ clicks: 7
   :captions="[
     'report.txt 有 12000 bytes，現在要讀取其中一段。',
     '讀取第 9000 byte 起的 100 bytes，按下 Enter 後，程式停下來等待 OS。',
-    '由檔名找到 FCB（file control block，ext4 稱為 inode），再算出資料在第幾個 block。',
+    '由檔名找到 FCB（file control block，ext4 稱為 inode）。這個 file system 的 block 大小是 4096 bytes，第 9000 byte 在 block 2。',
     'FCB 記錄檔案的每個 block 存在磁碟的哪裡。',
     '先查 page cache，沒有才向裝置要求讀取。',
     'Device driver 把一個 block 換成 8 個 sector。',
