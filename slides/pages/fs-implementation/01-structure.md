@@ -246,3 +246,21 @@ options:
 ---
 
 Inode 每個檔案一個，記錄權限、大小與 data block 的位置，是 UFS 的 file control block。UFS 的 partition control block 稱為 superblock。
+
+---
+layout: reference
+chapter: Ch 1 · File-System Structure
+clicks: 4
+---
+
+# 小結：File-System Structure
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['Layered file system', '從 application programs 到 device，檔名逐層轉成磁碟命令'],
+    ['On-disk', 'Boot block、superblock、FCB、directory'],
+    ['In-memory', 'Partition table、directory、兩層 open-file table'],
+    ['VFS', '同一組系統呼叫存取不同的 file system'],
+  ]"
+/>

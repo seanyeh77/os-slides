@@ -158,3 +158,21 @@ options:
 ---
 
 `ioctl()` 是 back-door interface，透過它可以使用 device driver 實作的任何功能，不必為每個功能發明新的系統呼叫。
+
+---
+layout: reference
+chapter: Ch 4 · Application I/O Interface
+clicks: 4
+---
+
+# 小結：Application I/O Interface
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['分層', 'Kernel I/O subsystem 只和 driver 溝通，每種裝置有自己的 driver'],
+    ['Block device', '<code>read()</code>、<code>write()</code>、<code>seek()</code>，例如磁碟'],
+    ['Character device', '<code>get()</code>、<code>put()</code>，例如鍵盤'],
+    ['Back-door', '<code>ioctl()</code>，不必新增系統呼叫就能使用 driver 的功能'],
+  ]"
+/>

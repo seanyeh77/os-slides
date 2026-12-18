@@ -172,3 +172,21 @@ options:
 ::default::
 
 三次 open 使 open count 變為 3，P2 close 後降為 2。只有 P1 與 P3 的 per-process table 還有這個檔案的 entry。
+
+---
+layout: reference
+chapter: Ch 1 · File Concept
+clicks: 4
+---
+
+# 小結：File Concept
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['File', 'OS 把 sector 包裝成有名字、可讀寫的邏輯儲存單位'],
+    ['open()', '只在開啟時搜尋 directory，之後以 open-file table 存取'],
+    ['Per-process table', 'File pointer、access rights'],
+    ['System-wide table', 'Open count、disk location'],
+  ]"
+/>

@@ -159,3 +159,21 @@ options:
 ---
 
 Spooling 先把每個 process 的輸出各自存起來，再依序送到印表機。Buffering 處理的是速度與傳輸單位的差異，caching 保存的是資料的複本。
+
+---
+layout: reference
+chapter: Ch 3 · Kernel I/O Subsystem
+clicks: 4
+---
+
+# 小結：Kernel I/O Subsystem
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['服務', 'Scheduling、buffering、caching、spooling、error handling、protection'],
+    ['Buffer 與 cache', 'Buffer 可能是資料唯一的一份，cache 永遠是複本'],
+    ['Blocking 與 nonblocking', 'Blocking 等到完成，nonblocking 立即回傳目前能讀寫的 byte 數'],
+    ['效能', 'Driver、context switch、資料複製、interrupt 都會佔用 CPU 與 bus'],
+  ]"
+/>

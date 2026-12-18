@@ -236,3 +236,20 @@ clicks: 2
 ::note::
 
 <Note :notes="['', 'Commit 時新值可能只在 memory，還沒寫入 stable storage，所以已 commit 的也要 redo。', 'T2 沒有完成，必須當作完全沒發生。']" />
+
+---
+layout: compare
+chapter: Ch 4 · Classical Problems and Monitors
+corner: 項目
+left: Semaphore
+right: Monitor
+reveal: true
+clicks: 4
+rows:
+  - ['互斥', '程式設計者自己在 CS 前後呼叫 wait 與 signal', '同一時間只有一個 process 在 monitor 內 active']
+  - ['正確性', '依賴程式設計者，順序寫錯就出錯', '互斥由 monitor 保證']
+  - ['沒有 process 在等時 signal', 'Value 仍加 1，之後的 wait 可直接通過', '<code>x.signal()</code> 沒有效果，不會被記住']
+  - ['相同', '都能解 classical problems，例如 readers-writers 與 dining philosophers']
+---
+
+# 小結：Semaphore 與 Monitor 的異同

@@ -80,3 +80,20 @@ options:
 ---
 
 先查 index 找到 pointer，再依 pointer 直接讀取，是 index access。Index access 建立在 direct access 之上，多了一層 index。Contiguous allocation 是磁碟空間的配置方式，不是 access method。
+
+---
+layout: reference
+chapter: Ch 2 · Access Methods
+clicks: 3
+---
+
+# 小結：三種 Access Method 的異同
+
+<RevealTable
+  :head="['方法', '怎麼找到資料', '適合']"
+  :rows="[
+    ['Sequential', '從目前位置往後讀下一筆', '編譯器讀原始碼、播放影片'],
+    ['Direct', '依 block 編號直接讀取', '資料庫依編號查詢紀錄'],
+    ['Index', '先查 index 找到 pointer，再直接讀取', '在大檔案中依關鍵字查詢'],
+  ]"
+/>

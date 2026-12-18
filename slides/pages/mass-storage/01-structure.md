@@ -64,3 +64,20 @@ clicks: 3
   'OS 只和 host controller 溝通。',
   '',
 ]" />
+
+---
+layout: reference
+chapter: Ch 1 · Disk Structure
+clicks: 3
+---
+
+# 小結：Disk Structure
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['Logical block', '磁碟看成一維陣列，sector 0 在最外圈，由外往內編號'],
+    ['每條 track 的 sector', 'CLV 外圈較多，CAV 每條 track 相同'],
+    ['Disk I/O', 'OS 只和 host controller 溝通，命令經 bus 送到 disk controller'],
+  ]"
+/>

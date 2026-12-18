@@ -23,32 +23,35 @@
 | 13 | Linux VFS 的四種物件 | animated | 出現 | 四種物件逐一說明 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
 | 14 | Directory 的實作方式 | animated | 出現 | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
 | 15 | Q1．UNIX 的 inode 屬於哪一種 on-disk 結構？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
-| 16 | Allocation Methods | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
-| 17 | Contiguous Allocation | animated | 標示 | 分步圖，每一步加入或標示一個元素 | 2 | 保留多步：機制的過程，一步一個動作 | figure |  |  |  |
-| 18 | Contiguous Allocation 的優缺點 | animated | 出現 | 先講 directory entry 與優點，再逐一揭曉兩個問題 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
-| 19 | Extent | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
-| 20 | Linked Allocation | animated | 移動、成長、數值 | 分步圖：畫出指標，標記移到下一個 block（appear、move） | 6 | 保留多步：讀出一個 block 才知道下一個，次數本身就是重點，最後一步是反例 | figure | jeep 的 5 個 block：start 9、end 25 | 課本例題的編號，不是實際執行 | start 9 → 讀 block 9 得 next 16 → 讀 block 16 得 next 1 → 讀 block 1 得 next 10 → 讀 block 10 得 next 25 → 讀 block 25 得 next -1，結束；最後一步 block 1 損壞，next 10 跟著遺失 |
-| 21 | Linked Allocation 的問題 | animated | 出現 | 問題逐一說明 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
-| 22 | FAT：把所有指標集中在一張表 | animated | 移動、成長、出現 | 分步圖：標記在 FAT 中移動，每查一格就多知道一個 block（move、appear） | 5 | 保留多步：查出的值就是下一步要查的格子 | figure | 同一個 jeep 改用 FAT：directory 記錄 start 9 | 課本例題的編號，不是實際執行 | start 9 → FAT 第 9 格得 16 → 第 16 格得 1 → 第 1 格得 10 → 第 10 格得 25 → 第 25 格為 EOF，結束，沒有讀取任何 data block |
-| 23 | Q2．FAT 主要改善了 linked allocation 的哪一個問題？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
-| 24 | Indexed Allocation | animated | 出現 | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |  |  |  |
-| 25 | Indexed Allocation 的優缺點 | animated | 出現 | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
-| 26 | Index Block 不夠大時 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |
-| 27 | Combined Scheme：UNIX Inode | animated | 移動、成長、出現 | 分步圖：標記往下移一格，接著依序畫出經過的 index 與 data（move、appear） | 3 | 保留多步：每一步多一層 index | figure | Block 4 KB、指標 4 bytes 的 inode，依序走 direct、single、double、triple 指標 | 課本例題的設定；12 個 direct pointer 與每個 index block 1024 個指標以 ext2 映像檔和 debugfs 確認，輸出在 NOTES | direct：0 層 index，12 乘以 4 KB = 48 KB → single indirect：多讀 1 個 index block，1024 乘以 4 KB = 4 MB → double indirect：多讀 2 個，4 GB → triple indirect：多讀 3 個，4 TB |
-| 28 | 32 位元的 file pointer 只能表示 4 GB | static: 只有一句結論與它的計算，沒有可以拆開的步驟 |  |  | 0 |  | statement |  |  |  |
-| 29 | Q3．依下表的設定，single indirect 能多表示多少資料？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
-| 30 | Free-Space Management | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
-| 31 | Bit Vector | animated | 標示 | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |  |  |  |
-| 32 | 1 TB 磁碟的 Bitmap 有多大 | animated | 出現 | 逐列揭示表格的值 | 4 | 保留多步：步驟有先後或因果，順序本身就是重點 | textbook |  |  |  |
-| 33 | 另外三種方法 | animated | 出現 | 三種方法逐一說明 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
-| 34 | Bit Vector 與 Linked List 的比較 | animated | 出現 | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
-| 35 | File system 用管理檔案的方式管理空間 | static: 只有一句結論與它的對應關係，沒有可以拆開的步驟 |  |  | 0 |  | statement |  |  |  |
-| 36 | Q4．依下表的設定，bit vector 需要多少空間？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
-| 37 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  |  | 0 |  | bento |  |  |  |
-| 38 | File System Implementation | static: 結尾頁，只有本份重點與下一份簡報 |  |  | 0 |  | end |  |  |  |
+| 16 | 小結：File-System Structure | animated | 出現 | 逐列揭示，一列一個比較項目 | 4 | 保留多步：每一列是不同的概念，逐列對照 | reference |  |  |  |
+| 17 | Allocation Methods | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
+| 18 | Contiguous Allocation | animated | 標示 | 分步圖，每一步加入或標示一個元素 | 2 | 保留多步：機制的過程，一步一個動作 | figure |  |  |  |
+| 19 | Contiguous Allocation 的優缺點 | animated | 出現 | 先講 directory entry 與優點，再逐一揭曉兩個問題 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
+| 20 | Extent | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
+| 21 | Linked Allocation | animated | 移動、成長、數值 | 分步圖：畫出指標，標記移到下一個 block（appear、move） | 6 | 保留多步：讀出一個 block 才知道下一個，次數本身就是重點，最後一步是反例 | figure | jeep 的 5 個 block：start 9、end 25 | 課本例題的編號，不是實際執行 | start 9 → 讀 block 9 得 next 16 → 讀 block 16 得 next 1 → 讀 block 1 得 next 10 → 讀 block 10 得 next 25 → 讀 block 25 得 next -1，結束；最後一步 block 1 損壞，next 10 跟著遺失 |
+| 22 | Linked Allocation 的問題 | animated | 出現 | 問題逐一說明 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
+| 23 | FAT：把所有指標集中在一張表 | animated | 移動、成長、出現 | 分步圖：標記在 FAT 中移動，每查一格就多知道一個 block（move、appear） | 5 | 保留多步：查出的值就是下一步要查的格子 | figure | 同一個 jeep 改用 FAT：directory 記錄 start 9 | 課本例題的編號，不是實際執行 | start 9 → FAT 第 9 格得 16 → 第 16 格得 1 → 第 1 格得 10 → 第 10 格得 25 → 第 25 格為 EOF，結束，沒有讀取任何 data block |
+| 24 | Q2．FAT 主要改善了 linked allocation 的哪一個問題？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
+| 25 | Indexed Allocation | animated | 出現 | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |  |  |  |
+| 26 | Indexed Allocation 的優缺點 | animated | 出現 | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
+| 27 | Index Block 不夠大時 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |
+| 28 | Combined Scheme：UNIX Inode | animated | 移動、成長、出現 | 分步圖：標記往下移一格，接著依序畫出經過的 index 與 data（move、appear） | 3 | 保留多步：每一步多一層 index | figure | Block 4 KB、指標 4 bytes 的 inode，依序走 direct、single、double、triple 指標 | 課本例題的設定；12 個 direct pointer 與每個 index block 1024 個指標以 ext2 映像檔和 debugfs 確認，輸出在 NOTES | direct：0 層 index，12 乘以 4 KB = 48 KB → single indirect：多讀 1 個 index block，1024 乘以 4 KB = 4 MB → double indirect：多讀 2 個，4 GB → triple indirect：多讀 3 個，4 TB |
+| 29 | 32 位元的 file pointer 只能表示 4 GB | static: 只有一句結論與它的計算，沒有可以拆開的步驟 |  |  | 0 |  | statement |  |  |  |
+| 30 | Q3．依下表的設定，single indirect 能多表示多少資料？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
+| 31 | 小結：三種 Allocation 的異同 | animated | 出現 | 逐列揭示，一列一個比較項目 | 3 | 保留多步：每一列是不同的概念，逐列對照 | reference |  |  |  |
+| 32 | Free-Space Management | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
+| 33 | Bit Vector | animated | 標示 | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |  |  |  |
+| 34 | 1 TB 磁碟的 Bitmap 有多大 | animated | 出現 | 逐列揭示表格的值 | 4 | 保留多步：步驟有先後或因果，順序本身就是重點 | textbook |  |  |  |
+| 35 | 另外三種方法 | animated | 出現 | 三種方法逐一說明 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
+| 36 | Bit Vector 與 Linked List 的比較 | animated | 出現 | 逐列揭示兩邊的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
+| 37 | File system 用管理檔案的方式管理空間 | static: 只有一句結論與它的對應關係，沒有可以拆開的步驟 |  |  | 0 |  | statement |  |  |  |
+| 38 | Q4．依下表的設定，bit vector 需要多少空間？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
+| 39 | 小結：Free-Space 管理方法的異同 | animated | 出現 | 逐列揭示，一列一個比較項目 | 4 | 保留多步：每一列是不同的概念，逐列對照 | reference |  |  |  |
+| 40 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  |  | 0 |  | bento |  |  |  |
+| 41 | File System Implementation | static: 結尾頁，只有本份重點與下一份簡報 |  |  | 0 |  | end |  |  |  |
 
 ## 過程頁
 
-- 第 20 張：讀取 jeep 的 5 個 block。每一步收到一個 block 編號，讀出那個 block，交出它的 next，也就是下一步的編號。失敗情況是 block 1 損壞，next 一起遺失。例子是課本的編號，不是實際執行。
-- 第 22 張：同一個檔案改用 FAT。Directory 的 start 9 是第一個 index，查到的 next 是下一個 index，遇到 EOF 停止。例子是課本的編號，不是實際執行。
-- 第 27 張：四種指標依序多經過 0、1、2、3 層 index block。12 個 direct pointer 與每個 index block 1024 個指標，以 ext2 映像檔和 debugfs 確認，輸出在 NOTES。
+- 第 21 張：讀取 jeep 的 5 個 block。每一步收到一個 block 編號，讀出那個 block，交出它的 next，也就是下一步的編號。失敗情況是 block 1 損壞，next 一起遺失。例子是課本的編號，不是實際執行。
+- 第 23 張：同一個檔案改用 FAT。Directory 的 start 9 是第一個 index，查到的 next 是下一個 index，遇到 EOF 停止。例子是課本的編號，不是實際執行。
+- 第 28 張：四種指標依序多經過 0、1、2、3 層 index block。12 個 direct pointer 與每個 index block 1024 個指標，以 ext2 映像檔和 debugfs 確認，輸出在 NOTES。

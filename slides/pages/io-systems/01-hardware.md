@@ -160,3 +160,20 @@ options:
 ---
 
 Memory-mapped I/O 把裝置的記憶體對應到一般的位址，CPU 用一般的搬移指令即可寫入，處理大量資料較有效率。Polling 與 spooling 不是定址方式。
+
+---
+layout: reference
+chapter: Ch 1 · I/O Hardware
+clicks: 3
+---
+
+# 小結：I/O Hardware
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['連接', '裝置經 port 接到 bus，由 controller 操作'],
+    ['I/O port', 'Data-in、data-out、status、control 四個 register'],
+    ['定址', 'Port-mapped 用專用指令；memory-mapped 用一般指令，適合大量資料'],
+  ]"
+/>

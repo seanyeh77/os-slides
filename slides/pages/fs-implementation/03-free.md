@@ -164,3 +164,21 @@ options:
 ::default::
 
 512 GB 為 2 的 39 次方 bytes，除以 4 KB 得到 2 的 27 次方個 block，即 2 的 27 次方個 bit，除以 8 為 2 的 24 次方 bytes，也就是 16 MB。
+
+---
+layout: reference
+chapter: Ch 3 · Free-Space Management
+clicks: 4
+---
+
+# 小結：Free-Space 管理方法的異同
+
+<RevealTable
+  :head="['方法', '做法', '特點']"
+  :rows="[
+    ['Bit vector', '每個 block 1 bit', '大小固定，1 TB 要 32 MB'],
+    ['Linked list', '空的 block 互相串起來', '不需額外空間，列出全部很慢'],
+    ['Grouping', '一個空 block 存 n 個空 block 的位址', '一次取得多個空 block'],
+    ['Counting', '記錄起點與連續個數', '適合連續的空 block'],
+  ]"
+/>

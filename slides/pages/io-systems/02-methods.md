@@ -140,3 +140,20 @@ options:
 ---
 
 DMA controller 自己搬移資料並遞減計數 C，只在 C 為 0 時發出一次 interrupt。若每個 byte 都通知 CPU，就失去 DMA 減輕 CPU 負擔的意義。
+
+---
+layout: reference
+chapter: Ch 2 · I/O Methods
+clicks: 3
+---
+
+# 小結：三種 I/O 方式的異同
+
+<RevealTable
+  :head="['方式', '做法', '適合']"
+  :rows="[
+    ['Polling', 'CPU 反覆讀取 status register', 'I/O 時間很短'],
+    ['Interrupt', '裝置完成時通知 CPU，等待時 CPU 可做其他事', 'I/O 時間長、不確定何時完成'],
+    ['DMA', 'DMA controller 搬移整批資料，完成後才 interrupt', '大量資料'],
+  ]"
+/>

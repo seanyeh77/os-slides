@@ -283,3 +283,20 @@ options:
 ---
 
 (3, 2) 小於 (3, 5)：號碼相同時比較 process 編號，編號小的先進入。
+
+---
+layout: reference
+chapter: Ch 2 · Software Solutions
+clicks: 3
+---
+
+# 小結：三種軟體解法的異同
+
+<RevealTable
+  :head="['解法', '適用', '做法', '三個 Requirement']"
+  :rows="[
+    ['以 turn 輪流', '2 個 process', '輪到誰，誰進入', 'Progress 不成立'],
+    ['Peterson', '2 個 process', 'flag 表示想進入，turn 讓給對方', '都成立'],
+    ['Bakery', 'n 個 process', '拿號碼，小的先，相同比編號', '都成立'],
+  ]"
+/>

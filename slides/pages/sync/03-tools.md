@@ -459,3 +459,21 @@ options:
 ---
 
 wait 先減 1 再判斷，所以每多一個等待的 process，value 就再減 1，因此負值的絕對值就是 queue 中的 process 數。
+
+---
+layout: reference
+chapter: Ch 3 · Synchronization Tools
+clicks: 4
+---
+
+# 小結：Synchronization Tools 的異同
+
+<RevealTable
+  :head="['工具', '等待方式', '特點']"
+  :rows="[
+    ['TestAndSet、Swap', 'Busy waiting', '硬體保證指令 atomic，bounded waiting 不成立'],
+    ['Busy waiting semaphore', 'Busy waiting', '先檢查再減，value 不會小於 0'],
+    ['Non-busy waiting semaphore', '加入 queue 並 sleep', 'Value 為負時，絕對值是等待的 process 數'],
+    ['Mutex 與 condition variable', '在 condition variable 上 sleep', '等待與通知都在 mutex 鎖住時進行'],
+  ]"
+/>

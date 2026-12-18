@@ -238,3 +238,21 @@ options:
 ::default::
 
 Group 的數字為 4，二進位為 100，只有讀取權限。Owner 的 6 才有讀與寫，others 的 0 不能做任何事。
+
+---
+layout: reference
+chapter: Ch 4 · Mounting and Sharing
+clicks: 4
+---
+
+# 小結：Mounting and Sharing
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['Mount', '新的 file system 接在既有 tree 的 mount point'],
+    ['Protection', 'ACL 可指定每位使用者；三類使用者各 3 個 bit，例如 664'],
+    ['Consistency', 'UNIX semantics 立即看見寫入，session semantics 關閉後才看見'],
+    ['Remote', 'Stateless 重新啟動即可繼續，stateful 要額外復原'],
+  ]"
+/>

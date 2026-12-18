@@ -358,7 +358,7 @@
       ]
     },
     {
-      "n": 20,
+      "n": 21,
       "title": "Linked Allocation",
       "items": [
         {
@@ -460,7 +460,7 @@
       ]
     },
     {
-      "n": 22,
+      "n": 23,
       "title": "FAT：把所有指標集中在一張表",
       "items": [
         {
@@ -576,7 +576,7 @@
       ]
     },
     {
-      "n": 27,
+      "n": 28,
       "title": "Combined Scheme：UNIX Inode",
       "items": [
         {

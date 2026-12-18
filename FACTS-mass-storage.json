@@ -1,6 +1,6 @@
 {
   "slides": [
-    {"n": 11, "title": "FCFS：依到達順序服務", "items": [
+    {"n": 12, "title": "FCFS：依到達順序服務", "items": [
       {"say": "The head serves requests strictly in queue arrival order; no reordering by position.", "kind": "check", "must": true, "any": ["到達順序", "arrival order", "first-come", "先來先服務", "queue order", "佇列順序"]},
       {"say": "Service order from 53: 98, 183, 37, 122, 14, 124, 65, 67.", "kind": "step", "must": true, "any": ["98, 183, 37", "98 → 183 → 37", "53 → 98", "98→183→37→122", "14, 124, 65, 67", "53 到 98"]},
       {"say": "Per-move distances: 45, 85, 146, 85, 108, 110, 59, 2 cylinders.", "kind": "step", "must": true, "any": ["146", "108", "110", "45 + 85", "85 + 146", "移動 146"]},
@@ -9,7 +9,7 @@
       {"say": "FCFS is fair and causes no starvation: every request is eventually served in order.", "kind": "check", "must": true, "any": ["fair", "公平", "no starvation", "不會 starvation", "不會飢餓"]},
       {"say": "But it generally does not give the fastest service (high total seek).", "kind": "failure", "must": true, "any": ["not the fastest", "不是最快", "seek time 高", "high seek", "效率差", "poor performance"]}
     ]},
-    {"n": 12, "title": "SSTF：先服務最近的 Request", "items": [
+    {"n": 13, "title": "SSTF：先服務最近的 Request", "items": [
       {"say": "At each step choose the pending request with the minimum seek distance from the current head position.", "kind": "check", "must": true, "any": ["shortest seek", "minimum seek", "最短 seek", "距離最近", "closest", "nearest", "離目前位置最近"]},
       {"say": "From 53 the nearest is 65 (12), then 67 (2).", "kind": "step", "must": true, "any": ["53 → 65", "65 (12)", "65, 67", "65 → 67", "最近的是 65"]},
       {"say": "At 67 the choice is 37 (distance 30) versus 98 (distance 31); 37 wins, so the head reverses direction.", "kind": "check", "must": true, "any": ["30", "31", "37 vs 98", "67 → 37", "比 98 近"]},
@@ -19,7 +19,7 @@
       {"say": "SSTF is not optimal: e.g. 53 to 37 to 14 then 65, 67, 98, 122, 124, 183 totals 208 cylinders.", "kind": "failure", "must": false, "any": ["not optimal", "非最佳", "208", "不是最佳"], "reason": "The counterexample is a textbook aside; the slide may show only that SSTF improves on FCFS."},
       {"say": "Distance ties have no fixed rule; the implementation must break them somehow.", "kind": "check", "must": false, "any": ["tie", "平手", "相同距離", "equal distance"], "reason": "No tie occurs in this example."}
     ]},
-    {"n": 13, "title": "SCAN：從一端掃到另一端", "items": [
+    {"n": 14, "title": "SCAN：從一端掃到另一端", "items": [
       {"say": "The head moves in one direction, serving every request it passes, until it reaches the end of the disk; then it reverses and serves on the way back (elevator algorithm).", "kind": "step", "must": true, "any": ["elevator", "電梯", "reverse", "反轉", "往回", "迴轉"]},
       {"say": "Direction assumption as in the textbook: the head at 53 is moving toward cylinder 0.", "kind": "check", "must": true, "any": ["toward 0", "往 0", "朝 0", "decreasing", "向下"]},
       {"say": "Service order: 37, 14, then (hitting cylinder 0) 65, 67, 98, 122, 124, 183.", "kind": "step", "must": true, "any": ["37, 14", "53 → 37 → 14", "14 → 0", "0 → 65", "37 → 14 → 0", "走到盡頭 0"]},
@@ -28,7 +28,7 @@
       {"say": "A request arriving just in front of the head is served almost immediately; one just behind it waits nearly a full round trip.", "kind": "failure", "must": true, "any": ["just behind", "剛經過", "just in front", "正前方", "wait almost", "等很久"]},
       {"say": "After reversing, the region just swept has few pending requests while the far end has the most and oldest ones, so wait times are uneven.", "kind": "failure", "must": false, "any": ["uneven", "不均", "heaviest density", "密度最高", "waited the longest", "等最久"], "reason": "This motivation is usually given on the C-SCAN slide."}
     ]},
-    {"n": 14, "title": "C-SCAN：只在一個方向服務", "items": [
+    {"n": 15, "title": "C-SCAN：只在一個方向服務", "items": [
       {"say": "Requests are served only while the head moves in one direction; at the end it returns immediately to the other end without serving anything on the return trip.", "kind": "step", "must": true, "any": ["return trip", "回程", "不服務", "without servicing", "immediately return", "直接返回"]},
       {"say": "Direction assumption as in the textbook figure: the head at 53 moves toward higher cylinders (199).", "kind": "check", "must": true, "any": ["toward 199", "往 199", "increasing", "向上", "higher cylinders"]},
       {"say": "Service order: 65, 67, 98, 122, 124, 183, then go to 199, jump back to 0, then 14, 37.", "kind": "step", "must": true, "any": ["65, 67, 98", "183 → 199", "199 → 0", "0 → 14", "14, 37", "直接跳回 0"]},
@@ -38,7 +38,7 @@
       {"say": "Gives more uniform wait time than SCAN.", "kind": "check", "must": true, "any": ["uniform", "均勻", "平均", "more even", "一致"]},
       {"say": "Whether the return seek is counted is a convention; the slide must say which it uses.", "kind": "failure", "must": false, "any": ["counted", "計入", "不計", "return seek", "是否計算"], "reason": "Needed only if the slide gives a single total."}
     ]},
-    {"n": 15, "title": "C-LOOK：只走到最後一個 Request", "items": [
+    {"n": 16, "title": "C-LOOK：只走到最後一個 Request", "items": [
       {"say": "Like C-SCAN, it serves in one direction only, but the head goes only as far as the last request in that direction, not to the disk end.", "kind": "step", "must": true, "any": ["last request", "最後一個", "as far as", "不走到盡頭", "LOOK", "look ahead"]},
       {"say": "Direction assumption as in the textbook: the head at 53 moves toward higher cylinders.", "kind": "check", "must": true, "any": ["toward 199", "往 199", "increasing", "向上", "higher cylinders"]},
       {"say": "Before moving further, it checks whether any request remains in the current direction; if none, it turns around.", "kind": "check", "must": true, "any": ["any request", "還有 request", "no more requests", "沒有 request", "檢查", "look"]},
@@ -48,7 +48,7 @@
       {"say": "Compared with C-SCAN (382 cylinders) it saves the travel 183 to 199 and 0 to 14.", "kind": "check", "must": false, "any": ["382", "saves", "省下", "16", "比 C-SCAN 少"], "reason": "Comparison is optional if C-SCAN total is on the previous slide."},
       {"say": "Newly arriving requests behind the head still wait for the next sweep.", "kind": "failure", "must": false, "any": ["wait for the next", "下一輪", "next sweep", "behind the head", "後方"], "reason": "Same property as C-SCAN; may be left out."}
     ]},
-    {"n": 23, "title": "從磁碟開機", "items": [
+    {"n": 25, "title": "從磁碟開機", "items": [
       {"say": "At power-on the CPU runs a small bootstrap program in firmware (ROM/NVM, BIOS or UEFI).", "kind": "step", "must": true, "any": ["ROM", "BIOS", "UEFI", "firmware", "韌體", "NVM", "flash"]},
       {"say": "The firmware initializes and tests the hardware.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["POST", "initialize", "初始化", "自我測試", "硬體檢測", "診斷"]},
       {"say": "The firmware reads the MBR, the first sector of the disk, and runs its boot code.", "kind": "step", "must": true, "any": ["MBR", "master boot record", "第一個 sector", "sector 0", "主開機紀錄", "主開機記錄"]},
@@ -58,7 +58,7 @@
       {"say": "The kernel starts its services and the first process.", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["systemd", "init", "daemon", "PID 1", "系統服務", "subsystem"]},
       {"say": "Without a valid boot signature or boot device the boot stops with an error or tries the next device.", "kind": "failure", "must": false, "reason": "optional in the blind ledger", "any": ["0x55AA", "55AA", "signature", "No bootable", "下一個裝置", "開機失敗", "boot order"]}
     ]},
-    {"n": 24, "title": "Sector Sparing：以備用 Sector 取代 Bad Block", "items": [
+    {"n": 26, "title": "Sector Sparing：以備用 Sector 取代 Bad Block", "items": [
       {"say": "Low-level formatting sets aside spare sectors that the OS does not see.", "kind": "step", "must": true, "any": ["spare", "low-level format", "低階格式化", "預留", "保留", "備用磁區"]},
       {"say": "The controller computes the ECC on a read and finds that the sector is bad.", "kind": "check", "must": true, "any": ["ECC", "error-correcting", "錯誤更正", "錯誤修正", "校驗", "checksum"]},
       {"say": "The controller reports the error to the OS.", "kind": "step", "must": true, "any": ["I/O error", "回報", "通知", "report", "EIO", "I/O 錯誤"]},

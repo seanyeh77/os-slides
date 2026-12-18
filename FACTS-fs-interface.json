@@ -9,7 +9,7 @@
       {"say": "close() removes the process's entry and decrements the count.", "kind": "step", "must": true, "any": ["close(", "close", "關閉", "減 1", "decrement", "count = 1"]},
       {"say": "Only when the count reaches zero is the system-wide entry removed.", "kind": "check", "must": true, "any": ["歸零", "count = 0", "變成 0", "降到 0", "到 0", "為 0", "last close", "最後一個"]}
     ]},
-    {"n": 14, "title": "Index Access 的查詢過程", "items": [
+    {"n": 15, "title": "Index Access 的查詢過程", "items": [
       {"say": "The index holds keys with pointers to blocks of the data (relative) file.", "kind": "step", "must": true, "any": ["pointer", "指標", "key", "logical record number", "索引檔", "鍵值", "指向資料的 block"]},
       {"say": "The index is searched first, for example by binary search, because it is sorted by key.", "kind": "step", "must": true, "any": ["binary search", "二分搜尋", "二元搜尋", "sorted", "排序", "搜尋索引"]},
       {"say": "The pointer found is used to read the data block directly.", "kind": "step", "must": true, "any": ["relative file", "直接讀", "direct access", "直接存取", "讀取該 block", "block number", "資料區塊"]},
@@ -18,16 +18,16 @@
       {"say": "A large index gets its own index (master index to secondary index).", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["master index", "secondary index", "主索引", "次索引", "多層", "ISAM", "第二層"]},
       {"say": "If the key is not present, the lookup ends with not found.", "kind": "failure", "must": false, "reason": "optional in the blind ledger", "any": ["not found", "找不到", "不存在", "查無", "沒有這"]}
     ]},
-    {"n": 22, "title": "Acyclic-Graph Directory 的 Link", "items": [
+    {"n": 24, "title": "Acyclic-Graph Directory 的 Link", "items": [
       {"say": "Two directory entries can refer to the same single file, not to copies.", "kind": "step", "must": true, "any": ["shared", "共用", "共享", "同一個 inode", "不是複製", "alias", "別名"]},
       {"say": "A hard link is another directory entry to the same inode.", "kind": "step", "must": true, "any": ["hard link", "硬連結", "ln", "same inode", "同一個 inode"]},
       {"say": "A symbolic link stores a path name that is resolved when it is used.", "kind": "step", "must": true, "any": ["symbolic link", "symlink", "soft link", "符號連結", "軟連結", "ln -s"]},
       {"say": "The link (reference) count rises with each hard link and falls with each unlink.", "kind": "step", "must": true, "any": ["link count", "reference count", "連結數", "參考計數", "nlink", "i_nlink", "count"]},
-      {"say": "The file's space is freed only when the count reaches zero.", "kind": "check", "must": false, "reason": "這張的例子是 symbolic link，沒有 link count；第 23 張說明", "any": ["歸零", "count = 0", "變成 0", "降到 0", "為 0", "到 0", "釋放"]},
+      {"say": "The file's space is freed only when the count reaches zero.", "kind": "check", "must": false, "reason": "這張的例子是 symbolic link，沒有 link count；第 25 張說明", "any": ["歸零", "count = 0", "變成 0", "降到 0", "為 0", "到 0", "釋放"]},
       {"say": "Deleting the target of a symbolic link leaves a dangling pointer, and use of it fails.", "kind": "failure", "must": true, "any": ["dangling", "懸空", "失效", "ENOENT", "No such file", "斷掉"]},
       {"say": "Links to directories are restricted (or ignored in traversal) so that no cycle is formed.", "kind": "check", "must": true, "any": ["cycle", "循環", "迴圈", "環", "EPERM", "不能對目錄"]}
     ]},
-    {"n": 28, "title": "Mount 前後的 Directory Tree", "items": [
+    {"n": 31, "title": "Mount 前後的 Directory Tree", "items": [
       {"say": "Before the mount, the volume's tree is separate and not reachable from the root tree.", "kind": "step", "must": true, "any": ["unmounted", "未掛載", "尚未掛載", "獨立", "無法存取", "看不到"]},
       {"say": "The OS is given the device and the mount point.", "kind": "step", "must": true, "any": ["mount point", "掛載點", "/dev/", "mount -t", "裝置名稱"]},
       {"say": "The OS verifies that the device contains a valid file system.", "kind": "check", "must": true, "any": ["valid file system", "有效的", "superblock", "驗證", "確認", "檢查", "wrong fs type"]},

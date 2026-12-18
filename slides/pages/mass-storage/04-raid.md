@@ -162,3 +162,20 @@ options:
 ::default::
 
 RAID 5 每一列有一個 parity block，相當於拿一顆磁碟的容量存 parity，可用空間為 3 乘以 2 TB，共 6 TB。若是 RAID 1，只剩 4 TB。
+
+---
+layout: reference
+chapter: Ch 4 · RAID
+clicks: 3
+---
+
+# 小結：RAID 的兩種備援方式
+
+<RevealTable
+  :head="['方式', '等級', '空間代價', '寫入一個 block']"
+  :rows="[
+    ['不備援', 'RAID 0', '0%', '只寫 data'],
+    ['Mirroring', 'RAID 1、1+0', '100%', '寫兩份'],
+    ['Parity', 'RAID 3、4、5、6', '1 到 2 顆磁碟', '還要更新 parity'],
+  ]"
+/>

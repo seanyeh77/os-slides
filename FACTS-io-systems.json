@@ -1,6 +1,6 @@
 {
   "slides": [
-    {"n": 13, "title": "CPU 與裝置的 Interrupt Handshake", "items": [
+    {"n": 14, "title": "CPU 與裝置的 Interrupt Handshake", "items": [
       {"say": "The device driver initiates the I/O and the CPU goes on with other work.", "kind": "step", "must": true, "any": ["initiate", "啟動 I/O", "發出", "device driver", "驅動程式", "其他工作", "繼續執行"]},
       {"say": "The controller performs the I/O and raises the interrupt-request line on completion, data ready or error.", "kind": "step", "must": true, "any": ["interrupt-request line", "IRQ", "request line", "raise", "控制器", "中斷請求"]},
       {"say": "The CPU senses the interrupt-request line after every instruction.", "kind": "check", "must": true, "any": ["每執行完", "每個指令", "每道指令", "after every instruction", "after each instruction", "檢查"]},
@@ -10,7 +10,7 @@
       {"say": "The handler determines the cause, services the device and clears the interrupt.", "kind": "step", "must": true, "any": ["interrupt handler", "中斷處理", "ISR", "clear", "清除", "acknowledge", "EOI"]},
       {"say": "The CPU restores the state and returns from interrupt to the interrupted program.", "kind": "step", "must": true, "any": ["return from interrupt", "restore", "恢復", "還原", "iret", "返回", "resume"]}
     ]},
-    {"n": 16, "title": "DMA 的六個步驟", "items": [
+    {"n": 17, "title": "DMA 的六個步驟", "items": [
       {"say": "The device driver is told to transfer data to the buffer at a given memory address.", "kind": "step", "must": true, "any": ["device driver", "驅動程式", "buffer at address", "位址 X", "address X", "緩衝區"]},
       {"say": "The driver tells the drive (device) controller to transfer the bytes.", "kind": "step", "must": true, "any": ["disk controller", "drive controller", "device controller", "磁碟控制器", "裝置控制器", "C bytes"]},
       {"say": "The controller starts the transfer by the DMA engine, which has the address and the count.", "kind": "step", "must": true, "any": ["initiates", "啟動", "count", "位元組數", "command block", "起始位址"]},
@@ -20,7 +20,7 @@
       {"say": "While the DMA controller holds the memory bus, the CPU cannot access memory (cycle stealing).", "kind": "step", "must": false, "reason": "optional in the blind ledger", "any": ["cycle stealing", "週期竊取", "匯流排", "DMA-acknowledge"]},
       {"say": "The CPU does not copy the data and can do other work during the transfer.", "kind": "step", "must": true, "any": ["不經 CPU", "不需要 CPU", "其他工作", "CPU 可以", "without CPU", "programmed I/O", "PIO"]}
     ]},
-    {"n": 23, "title": "一個 I/O Request 的生命週期", "items": [
+    {"n": 25, "title": "一個 I/O Request 的生命週期", "items": [
       {"say": "The process issues a blocking read() on an open descriptor.", "kind": "step", "must": true, "any": ["read(", "blocking", "system call", "系統呼叫", "fd", "file descriptor"]},
       {"say": "The kernel checks the parameters for correctness.", "kind": "check", "must": true, "any": ["參數", "parameter", "EBADF", "EFAULT", "正確性", "合法"]},
       {"say": "The kernel checks whether the data is already in the buffer cache, and if so returns it without device I/O.", "kind": "check", "must": true, "any": ["buffer cache", "page cache", "快取", "cache hit", "already", "already available", "已經在"]},

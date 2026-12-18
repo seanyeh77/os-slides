@@ -54,15 +54,21 @@ Note：
 
 講稿：答案是 memory-mapped I/O。
 
-## 第 11 張　I/O Methods（章節頁）
+## 第 11 張　小結：I/O Hardware
+
+講稿：
+
+- CPU 透過 controller 的 register 和裝置溝通，存取 register 有兩種定址方式。
+
+## 第 12 張　I/O Methods（章節頁）
 
 講稿：接著看 CPU 與裝置互動、傳輸資料的方法。
 
-## 第 12 張　與裝置互動的兩種方式
+## 第 13 張　與裝置互動的兩種方式
 
 講稿：Interrupt 不一定比 polling 好。I/O 很快完成時，處理 interrupt 的成本反而比較高。
 
-## 第 13 張　CPU 與裝置的 Interrupt Handshake
+## 第 14 張　CPU 與裝置的 Interrupt Handshake
 
 動畫：terminal 輸入指令後停住，畫面換成硬體與 OS 內部。每次點擊進入下一個步驟，上方是收到的資料，中間是這一步查看或改變的結構，下方是結果，結果再成為下一步收到的資料。最後回到 terminal 顯示輸出。
 
@@ -108,15 +114,15 @@ int main(void) {
 - 加總期間還有其他 interrupt，例如 timer，處理方式相同，只是不計入 IRQ 37。
 - 其他程式看不到 interrupt 到達的時間，sum 只能從時間變長或次數增加得知。
 
-## 第 14 張　Interrupt 的優先權
+## 第 15 張　Interrupt 的優先權
 
 講稿：NMI 用於不能等待的緊急狀況，例如斷電。
 
-## 第 15 張　由誰控制資料傳輸
+## 第 16 張　由誰控制資料傳輸
 
 講稿：Programmed I/O 由 CPU 逐一搬移，資料量大時改用 DMA。
 
-## 第 16 張　DMA 的六個步驟
+## 第 17 張　DMA 的六個步驟
 
 動畫：分步圖，每次點擊標示動作的元件，位址、計數 C 與 buffer 的內容跟著改變。
 
@@ -140,31 +146,37 @@ int main(void) {
 - 發生錯誤時：controller 在狀態中記錄錯誤並發出 interrupt，由 driver 決定重試或回報錯誤。
 - 位址 X 由誰檢查：使用者程式不能直接設定 DMA，由 kernel 檢查 buffer 並換成實體位址。有 IOMMU 的主機還會限制裝置能存取的記憶體範圍。
 
-## 第 17 張　Q2．以 DMA 從磁碟傳輸 4 KB 資料到記憶體，CPU 何時收到 interrupt？
+## 第 18 張　Q2．以 DMA 從磁碟傳輸 4 KB 資料到記憶體，CPU 何時收到 interrupt？
 
 講稿：答案是 C 減到 0 時。
 
-## 第 18 張　Kernel I/O Subsystem（章節頁）
+## 第 19 張　小結：三種 I/O 方式的異同
+
+講稿：
+
+- 三種方式差在 CPU 花多少時間在等待與搬資料上。
+
+## 第 20 張　Kernel I/O Subsystem（章節頁）
 
 講稿：Kernel 在 driver 之上提供共用的 I/O 服務。
 
-## 第 19 張　Kernel 提供的 I/O 服務
+## 第 21 張　Kernel 提供的 I/O 服務
 
 講稿：六種服務依序出現。Disk scheduling 就是第一種服務的例子。
 
-## 第 20 張　Buffer 與 Cache 的差異
+## 第 22 張　Buffer 與 Cache 的差異
 
 講稿：Buffer 可能是資料唯一的一份，cache 永遠是複本。同一塊記憶體可以同時扮演兩種角色。
 
-## 第 21 張　UNIX 把所有 I/O 裝置當成檔案
+## 第 23 張　UNIX 把所有 I/O 裝置當成檔案
 
 講稿：這就是 File System Interface 中 open-file table 的延伸，裝置也透過 file descriptor 存取。
 
-## 第 22 張　Blocking 與 Nonblocking I/O
+## 第 24 張　Blocking 與 Nonblocking I/O
 
 講稿：Blocking 簡單，nonblocking 讓 process 不必停下來等待，只回傳目前能讀寫的資料，可能少於要求，沒有資料時回傳錯誤（EAGAIN）。Asynchronous I/O 不同，呼叫後立即返回，整個傳輸在背景完成後才通知 process。
 
-## 第 23 張　一個 I/O Request 的生命週期
+## 第 25 張　一個 I/O Request 的生命週期
 
 動畫：terminal 輸入指令後停住，畫面換成 OS 內部。每次點擊進入下一個步驟，上方是收到的資料，中間是這一步查看或改變的結構，下方是結果，結果再成為下一步收到的資料。最後回到 terminal 顯示兩次 read() 的輸出。
 
@@ -205,60 +217,72 @@ int main(void) {
 - Driver 把命令寫到哪裡：課本寫入 controller 的 register。這台主機的 virtio 磁碟把命令放在記憶體的 queue，再通知裝置。
 - 沒有其他 process 可執行時，CPU 執行 idle，直到 interrupt 到達。
 
-## 第 24 張　I/O 影響系統效能的原因
+## 第 26 張　I/O 影響系統效能的原因
 
 動畫：四個原因逐一說明。
 
 講稿：四個原因都會消耗 CPU 或 memory bus。
 
-## 第 25 張　提升 I/O 效能的方法
+## 第 27 張　提升 I/O 效能的方法
 
 講稿：五個方法分別對應上一張的原因。
 
-## 第 26 張　Q3．多個 process 同時列印，印表機不能交錯列印，kernel 用哪一種服務處理？
+## 第 28 張　Q3．多個 process 同時列印，印表機不能交錯列印，kernel 用哪一種服務處理？
 
 講稿：答案是 spooling。
 
-## 第 27 張　Application I/O Interface（章節頁）
+## 第 29 張　小結：Kernel I/O Subsystem
+
+講稿：
+
+- Kernel 在 driver 之上提供共用的服務，也決定 I/O 怎麼影響整體效能。
+
+## 第 30 張　Application I/O Interface（章節頁）
 
 講稿：最後看應用程式看到的 I/O 介面。
 
-## 第 28 張　Kernel I/O Structure
+## 第 31 張　Kernel I/O Structure
 
 動畫：由上往下逐層畫出：kernel I/O subsystem、driver、controller、device。
 
 講稿：每種裝置有自己的 driver 與 controller，kernel I/O subsystem 只和 driver 溝通。
 
-## 第 29 張　Device Class
+## 第 32 張　Device Class
 
 動畫：合併為 1 步：六類裝置各只有一行簡短說明，彼此沒有先後，逐列停頓沒有內容可講。
 
 講稿：不同 OS 的裝置分類大致相同。最後一列的 `ioctl()` 是例外的萬用介面。
 
-## 第 30 張　Block 與 Character Device
+## 第 33 張　Block 與 Character Device
 
 講稿：Block device 可以 seek，character device 一次處理一個字元。
 
-## 第 31 張　select()（定義）
+## 第 34 張　select()（定義）
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：`select()` 讓一個程式同時等待多個 socket，不必逐一 polling。
 
-## 第 32 張　STREAMS 的結構
+## 第 35 張　STREAMS 的結構
 
 動畫：由 STREAM head 到 driver end 依資料流向逐步畫出。
 
 講稿：上排 write queue 由左往右傳到裝置，下排 read queue 由右往左傳回 process，中間可以插入任意數量的 module。
 
-## 第 33 張　Q4．程式要使用 driver 的特殊功能，又不想新增系統呼叫，應該用哪一個？
+## 第 36 張　Q4．程式要使用 driver 的特殊功能，又不想新增系統呼叫，應該用哪一個？
 
 講稿：答案是 `ioctl()`。
 
-## 第 34 張　重點整理
+## 第 37 張　小結：Application I/O Interface
+
+講稿：
+
+- 應用程式看到的是幾類統一的介面，裝置的差異由 driver 處理。
+
+## 第 38 張　重點整理
 
 講稿：Polling、interrupt、DMA 的比較，以及 interrupt 與 DMA 的步驟最常考。
 
-## 第 35 張　I/O Systems（結尾）
+## 第 39 張　I/O Systems（結尾）
 
 講稿：這份是這個系列的最後一份，可以搭配前面三份的重點整理一起複習。

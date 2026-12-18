@@ -358,3 +358,20 @@ options:
 ::default::
 
 一個 index block 可存 1 KB 除以 4 bytes，共 256 個指標，每個指向 1 KB 的 data block，共 256 KB。64 MB 是 double indirect 的大小。
+
+---
+layout: reference
+chapter: Ch 2 · Allocation Methods
+clicks: 3
+---
+
+# 小結：三種 Allocation 的異同
+
+<RevealTable
+  :head="['方法', 'Directory 記錄', '優點', '問題']"
+  :rows="[
+    ['Contiguous', '起點與長度', '存取最快', 'External fragmentation'],
+    ['Linked', '起點與終點', '不必找連續空間', '只適合 sequential access'],
+    ['Indexed', 'Index block', 'Random access 有效率', 'Index block 大小難決定'],
+  ]"
+/>

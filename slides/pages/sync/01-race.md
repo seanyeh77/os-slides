@@ -157,3 +157,20 @@ options:
 ---
 
 Progress 要求：沒有 process 在 CS 中、且有人想進入時，不能無限期延後。兩個都卡住正是違反 progress。
+
+---
+layout: reference
+chapter: Ch 1 · Race Condition
+clicks: 3
+---
+
+# 小結：Race Condition 與 Critical Section
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['問題', '多個 process 同時存取 shared data，結果依執行順序而不同'],
+    ['做法', '存取 shared data 的程式放進 critical section，前後加 entry 與 exit section'],
+    ['檢查', 'Mutual exclusion、progress、bounded waiting 三項，逐項找反例'],
+  ]"
+/>

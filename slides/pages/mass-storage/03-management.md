@@ -173,3 +173,20 @@ clicks: 5
     ['Linux', '同時支援 file 與 raw partition，多個 process 可以共用同一個 swap slot'],
   ]"
 />
+
+---
+layout: reference
+chapter: Ch 3 · Disk Management
+clicks: 3
+---
+
+# 小結：Disk Management
+
+<RevealTable
+  :head="['項目', '內容']"
+  :rows="[
+    ['Formatting', 'Low-level formatting、partition、logical formatting'],
+    ['Bad block', '簡單的磁碟手動標記，進階的磁碟由 controller 以備用 sector 取代'],
+    ['Swap space', '放在一般檔案中容易調整大小，放在 raw partition 速度較快'],
+  ]"
+/>

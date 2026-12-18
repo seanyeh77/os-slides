@@ -111,15 +111,21 @@ int main(int argc, char **argv) {
 
 講稿：先請大家舉手作答，再揭曉。三次 open 加到 3，一次 close 減到 2。
 
-## 第 12 張　Access Methods（章節頁）
+## 第 12 張　小結：File Concept
+
+講稿：
+
+- 每個 process 各自的資訊放 per-process table，所有 process 共用的放 system-wide table。
+
+## 第 13 張　Access Methods（章節頁）
 
 講稿：接下來看讀取檔案內容的三種方式。
 
-## 第 13 張　三種 Access Method
+## 第 14 張　三種 Access Method
 
 講稿：Sequential 像錄音帶，只能往下讀。Direct 像陣列，給編號就能讀。Index 是在 direct 之上多建一層 index。
 
-## 第 14 張　Index Access 的查詢過程
+## 第 15 張　Index Access 的查詢過程
 
 動畫：terminal 輸入指令後停住，畫面先進入 index file，框由 Baker 移到 Smith，得到 block 95。這個結果移到上方，成為讀取 relative file 的輸入，最後回到 terminal 顯示輸出。
 
@@ -171,25 +177,31 @@ int main(int argc, char **argv) {
 - UNIX 與 Linux 的做法：kernel 把檔案視為一連串 bytes，不提供 index access。Index 由程式或資料庫自己維護，再用 pread() 或 lseek() 直接讀取指定的位置。
 - 資料更新時：新增或搬移資料後，index 也要一起更新，否則會指向錯誤的 block。
 
-## 第 15 張　Sequential 與 Direct Access 的比較
+## 第 16 張　Sequential 與 Direct Access 的比較
 
 講稿：逐列比較。關鍵差別是操作是否需要位置參數。
 
-## 第 16 張　Q2．先查存放 pointer 的小檔案，再直接讀取紀錄所在的 block，屬於哪一種方法？
+## 第 17 張　Q2．先查存放 pointer 的小檔案，再直接讀取紀錄所在的 block，屬於哪一種方法？
 
 講稿：答案是 index access。選項 D 是下一份簡報的內容，用來提醒 access method 與 allocation method 是不同層次的問題。
 
-## 第 17 張　Directory Structure（章節頁）
+## 第 18 張　小結：三種 Access Method 的異同
+
+講稿：
+
+- Index 是在 direct access 之上加一層查詢。
+
+## 第 19 張　Directory Structure（章節頁）
 
 講稿：本章從 partition 與 volume 開始，再看 directory 的五種結構。
 
-## 第 18 張　Partition、Volume 與 Directory
+## 第 20 張　Partition、Volume 與 Directory
 
 動畫：三個名詞逐一說明並舉例。
 
 講稿：重點是 volume 是已建立 file system 的空間，通常是一個 partition，也可以跨越多顆磁碟。Partition 則只是一顆磁碟中的一段區域。Raw partition 沒有 file system，例如 swap space 由 OS 直接管理。
 
-## 第 19 張　Directory Operations
+## 第 21 張　Directory Operations
 
 Note：
 - 步驟 1：Directory 與檔案本身都存放在磁碟上。
@@ -197,15 +209,15 @@ Note：
 
 講稿：這六個操作是評估 directory 結構的依據，下一張的五種結構可以用搜尋與命名兩個角度比較。
 
-## 第 20 張　五種 Directory 結構
+## 第 22 張　五種 Directory 結構
 
 講稿：從 single-level 到 general graph，每一種都在解決前一種的問題。Two-level 解決不同使用者檔名衝突，tree 讓使用者自己分類，acyclic graph 讓檔案共用，general graph 允許 cycle 但帶來回收問題。
 
-## 第 21 張　Tree-Structured Directory 的兩種路徑
+## 第 23 張　Tree-Structured Directory 的兩種路徑
 
 講稿：Absolute path 從 root 開始，relative path 從目前的 directory 開始。
 
-## 第 22 張　Acyclic-Graph Directory 的 Link
+## 第 24 張　Acyclic-Graph Directory 的 Link
 
 講稿：
 
@@ -235,13 +247,13 @@ cat: dict/count: No such file or directory
 - Hard link（ln，不加 -s）讓兩個 directory entry 指向同一個 inode，link count 變成 2。刪除其中一個名稱，檔案仍可由另一個名稱讀取，不會 dangling（同一天實測）。課本的 acyclic graph 兩種做法都有討論。
 - 內容以 / 開頭的 link 從 root 開始找，其他從 link 所在的 directory 開始找。
 
-## 第 23 張　刪除有 Link 的檔案
+## 第 25 張　刪除有 Link 的檔案
 
 動畫：先列出三種做法，再逐列揭曉結果。
 
 講稿：三種處理方式。UNIX 的 hard link 使用 reference count，symbolic link 則可能成為 dangling pointer。
 
-## 第 24 張　General Graph 的 Cycle
+## 第 26 張　General Graph 的 Cycle
 
 Note：
 - 步驟 1：Reference count 只算被指向的次數，看不出是不是只有自己指向自己。
@@ -249,21 +261,27 @@ Note：
 
 講稿：問題、解法一、解法二依序出現。Garbage collection 正確但很慢，因此實務上多半在建立 link 時就避免 cycle。
 
-## 第 25 張　Q3．在 general graph 中，為什麼 reference count 無法正確回收空間？
+## 第 27 張　Q3．在 general graph 中，為什麼 reference count 無法正確回收空間？
 
 講稿：答案是 B。這題整理上一張的問題。
 
-## 第 26 張　Mounting and Sharing（章節頁）
+## 第 28 張　小結：五種 Directory 結構的異同
+
+講稿：
+
+- 每一種結構都在解決前一種的問題，同時帶來新的問題。
+
+## 第 29 張　Mounting and Sharing（章節頁）
 
 講稿：最後一章說明 file system 如何接上 directory tree，以及多個使用者如何共享與保護檔案。
 
-## 第 27 張　Mount Point（定義）
+## 第 30 張　Mount Point（定義）
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：以 USB 隨身碟為例，mount 之後才看得到裡面的檔案。
 
-## 第 28 張　Mount 前後的 Directory Tree
+## 第 31 張　Mount 前後的 Directory Tree
 
 講稿：
 
@@ -297,13 +315,13 @@ note
 - 檢查 file system 的步驟沒有實測，因為 tmpfs 沒有磁碟內容可以檢查。依課本，OS 請 device driver 讀取 device 的 directory，確認格式正確。
 - 課本提到有些系統不允許 mount 到非空的 directory，Linux 允許，原本的內容會被遮住。
 
-## 第 29 張　Mount 的時機
+## 第 32 張　Mount 的時機
 
 動畫：合併為 1 步：三個時機都是簡短的例子，彼此沒有先後，逐列停頓沒有內容可講。
 
 講稿：三種時機。開機時 mount 的設定在 Linux 是 /etc/fstab。
 
-## 第 30 張　多使用者的 File Sharing
+## 第 33 張　多使用者的 File Sharing
 
 Note：
 - 步驟 2：Owner 是建立檔案的使用者。
@@ -311,11 +329,11 @@ Note：
 
 講稿：每個操作都帶著使用者的 user ID 與 group ID，OS 用這兩個 ID 判斷屬於哪一類使用者。
 
-## 第 31 張　Access-Control List 的兩種做法
+## 第 34 張　Access-Control List 的兩種做法
 
 講稿：完整的 ACL 很彈性但長度不固定，三類使用者的做法只要 9 個 bit。
 
-## 第 32 張　chmod 664 intro.ps 的權限
+## 第 35 張　chmod 664 intro.ps 的權限
 
 動畫：合併為 2 步：owner 與 group 都是 6，一起出現，others 再單獨出現。
 
@@ -326,31 +344,37 @@ Note：
 
 講稿：逐列揭曉。RWX 的權重分別是 4、2、1，加起來就是八進位數字。
 
-## 第 33 張　Consistency Semantics
+## 第 36 張　Consistency Semantics
 
 動畫：三種語意逐一說明。
 
 講稿：重點是其他使用者何時看到寫入。UNIX semantics 立即看到，session semantics 要等關檔後的新 session。
 
-## 第 34 張　Remote File Systems
+## 第 37 張　Remote File Systems
 
 Note：
 - 步驟 3：Server 擁有檔案並服務多個 client，client 存取遠端的檔案。
 
 講稿：從手動傳輸到 distributed file system，自動化程度越來越高。NFS 與 CIFS 都是 client-server model。
 
-## 第 35 張　遠端存取的兩種 Protocol
+## 第 38 張　遠端存取的兩種 Protocol
 
 講稿：Stateless 的好處是 server 當機後容易恢復，代價是每個 request 要帶完整資訊。
 
-## 第 36 張　Q4．report.txt 的權限為 640，group 中的使用者可以做什麼？
+## 第 39 張　Q4．report.txt 的權限為 640，group 中的使用者可以做什麼？
 
 講稿：答案是只能讀。可以接著問 others 能做什麼，答案是不能做任何事。
 
-## 第 37 張　重點整理
+## 第 40 張　小結：Mounting and Sharing
+
+講稿：
+
+- 多個 file system 與多個使用者共用檔案時，要決定接在哪裡、誰能存取、何時看見寫入。
+
+## 第 41 張　重點整理
 
 講稿：每一格對應一個章節的重點，可以請大家對照回想。
 
-## 第 38 張　File System Interface（結尾）
+## 第 42 張　File System Interface（結尾）
 
 講稿：下一份 File System Implementation 說明 directory、FCB 與檔案資料在磁碟上如何存放。

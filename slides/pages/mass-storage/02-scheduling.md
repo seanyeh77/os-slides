@@ -250,3 +250,23 @@ options:
 ---
 
 SSTF 每次只選最近的 request，若近處不斷有新的 request 到達，遠處的 request 會一直被延後，造成 starvation。
+
+---
+layout: reference
+chapter: Ch 2 · Disk Scheduling
+clicks: 5
+---
+
+# 小結：Disk Scheduling 演算法的異同
+
+<RevealTable
+  :head="['演算法', '下一個服務誰', '總移動量（cylinder）', '問題']"
+  :num="[2]"
+  :rows="[
+    ['FCFS', '最早到的 request', '640', '磁頭來回移動，移動量最大'],
+    ['SSTF', '最近的 request', '236', '可能 starvation'],
+    ['SCAN', '掃到一端再回頭，兩個方向都服務', '236', '剛掃過的位置要等最久'],
+    ['C-SCAN', '只在一個方向服務，回程不服務', '382', '移動量較大，但等待時間較平均'],
+    ['C-LOOK', '同 C-SCAN，但只走到最後一個 request', '322', '比 C-SCAN 少走兩端'],
+  ]"
+/>

@@ -191,3 +191,22 @@ options:
 ---
 
 自我參考的 directory 從上層移除後，自己的 link 仍讓 count 保持 1，因此永遠不會被回收，必須改用 garbage collection 或禁止建立 cycle。
+
+---
+layout: reference
+chapter: Ch 3 · Directory Structure
+clicks: 5
+---
+
+# 小結：五種 Directory 結構的異同
+
+<RevealTable
+  :head="['結構', '解決的問題', '新的問題']"
+  :rows="[
+    ['Single-level', '最簡單', '不同使用者的檔名衝突'],
+    ['Two-level', '每位使用者一個 directory', '使用者不能自己分類'],
+    ['Tree', '使用者自己建立 subdirectory', '檔案不能共用'],
+    ['Acyclic graph', 'Link 讓檔案共用', '刪除時要處理 link'],
+    ['General graph', '允許 cycle', 'Reference count 無法正確回收空間'],
+  ]"
+/>

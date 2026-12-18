@@ -130,27 +130,33 @@ open("grades.txt", O_RDONLY);
 
 講稿：答案是 file control block。容易和 superblock 混淆，superblock 是 partition control block。
 
-## 第 16 張　Allocation Methods（章節頁）
+## 第 16 張　小結：File-System Structure
+
+講稿：
+
+- 磁碟上的結構長期保存，記憶體中的結構在 mount 與開啟檔案時建立。
+
+## 第 17 張　Allocation Methods（章節頁）
 
 講稿：Allocation method 決定一個檔案的 block 放在磁碟的哪裡，共有三種。
 
-## 第 17 張　Contiguous Allocation
+## 第 18 張　Contiguous Allocation
 
 講稿：步驟 1 說明 directory 只記起點與長度。步驟 2 與 3 是它的兩個問題：檔案無法變大，以及 external fragmentation：空的 block 共 7 個，最長的連續空間卻只有 4 個，放不下需要 5 個連續 block 的檔案。
 
-## 第 18 張　Contiguous Allocation 的優缺點
+## 第 19 張　Contiguous Allocation 的優缺點
 
 動畫：先講 directory entry 與優點，再逐一揭曉兩個問題。
 
 講稿：兩個問題各有對應的解法：compaction 與 extent。
 
-## 第 19 張　Extent（定義）
+## 第 20 張　Extent（定義）
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
 講稿：Extent 是 contiguous allocation 的改良，檔案由幾段連續空間組成。
 
-## 第 20 張　Linked Allocation
+## 第 21 張　Linked Allocation
 
 講稿：
 
@@ -166,13 +172,13 @@ open("grades.txt", O_RDONLY);
 - 步驟 7 的 directory 還記得 end 25，所以 block 25 找得到，但沒有任何地方記錄 block 10，中間的內容接不起來。課本提到的補救方式是 doubly linked list，或在每個 block 存放檔名與相對編號，兩者都要付出額外空間。
 - 步驟 5 的 4 次 disk I/O 假設這些 block 都不在記憶體中。
 
-## 第 21 張　Linked Allocation 的問題
+## 第 22 張　Linked Allocation 的問題
 
 動畫：問題逐一說明。
 
 講稿：0.78% 來自 4 除以 512。以 cluster 為單位可以降低比例，代價是 internal fragmentation。
 
-## 第 22 張　FAT：把所有指標集中在一張表
+## 第 23 張　FAT：把所有指標集中在一張表
 
 講稿：
 
@@ -180,7 +186,7 @@ open("grades.txt", O_RDONLY);
 - 步驟 2 到 5：查到的值就是下一個要查的格子，右邊依序出現檔案的 block。
 - 步驟 6：查到 EOF，檔案結束。5 個 block 的位置都由查表得到，沒有讀取任何 data block，所以 FAT 快取在記憶體時 random access 變快。
 
-數字來源：沿用第 20 張課本例子的編號，不是實際執行的輸出。
+數字來源：沿用第 21 張課本例子的編號，不是實際執行的輸出。
 
 被問到時：
 
@@ -189,23 +195,23 @@ open("grades.txt", O_RDONLY);
 - 沒有使用的 block，entry 的值為 0。
 - FAT 通常存兩份，其中一份損壞時可以用另一份復原。
 
-## 第 23 張　Q2．FAT 主要改善了 linked allocation 的哪一個問題？
+## 第 24 張　Q2．FAT 主要改善了 linked allocation 的哪一個問題？
 
 講稿：答案是 B。
 
-## 第 24 張　Indexed Allocation
+## 第 25 張　Indexed Allocation
 
 講稿：Index block 像一個陣列，讀第 n 個 block 只要查第 n 格。-1 代表還沒使用的 entry。
 
-## 第 25 張　Indexed Allocation 的優缺點
+## 第 26 張　Indexed Allocation 的優缺點
 
 講稿：缺點集中在 index block 本身：佔空間，而且大小難以決定。下一張是 index block 不夠大時的三種做法。
 
-## 第 26 張　Index Block 不夠大時
+## 第 27 張　Index Block 不夠大時
 
 講稿：Linked scheme 把 index block 串起來，multilevel 用多層 index，combined scheme 把兩者混合，UNIX inode 就是這種。
 
-## 第 27 張　Combined Scheme：UNIX Inode
+## 第 28 張　Combined Scheme：UNIX Inode
 
 講稿：先說明假設：block 4 KB、指標 4 bytes，一個 index block 存 1024 個指標。
 
@@ -231,23 +237,30 @@ TOTAL: 1224
 - Linux 的 ext2 與 ext3 使用這種結構，ext4 預設改用 extent。
 - 4 TB 是指標能表示的上限，實際的 file system 可能因為其他欄位的寬度而有更小的上限，例如下一張的 file pointer。
 
-## 第 28 張　32 位元的 file pointer 只能表示 4 GB
+## 第 29 張　32 位元的 file pointer 只能表示 4 GB
 
 講稿：Inode 可以表示的大小不等於實際能用的大小，file pointer 的位元數也會限制檔案大小。
 
-## 第 29 張　Q3．依下表的設定，single indirect 能多表示多少資料？
+## 第 30 張　Q3．依下表的設定，single indirect 能多表示多少資料？
 
 講稿：答案是 256 KB。可以接著請大家算 double indirect，答案是 64 MB。
 
-## 第 30 張　Free-Space Management（章節頁）
+## 第 31 張　小結：三種 Allocation 的異同
+
+講稿：
+
+- 三種方法都要回答：怎麼找到檔案的第 n 個 block。
+- FAT 把 linked 的指標集中，inode 用多層 index 解決 index block 不夠大的問題。
+
+## 第 32 張　Free-Space Management（章節頁）
 
 講稿：最後看 file system 如何記錄哪些 block 是空的。
 
-## 第 31 張　Bit Vector
+## 第 33 張　Bit Vector
 
 講稿：上方數字是 block 編號，格子裡是 bit。課本的慣例是 1 表示空的 block。
 
-## 第 32 張　1 TB 磁碟的 Bitmap 有多大
+## 第 34 張　1 TB 磁碟的 Bitmap 有多大
 
 Note：
 - 步驟 3：約 2.7 億個 block。
@@ -255,28 +268,34 @@ Note：
 
 講稿：逐列計算，答案是 32 MB。
 
-## 第 33 張　另外三種方法
+## 第 35 張　另外三種方法
 
 動畫：三種方法逐一說明。
 
 講稿：重點在第三欄：每種方法都對應一種 allocation method。
 
-## 第 34 張　Bit Vector 與 Linked List 的比較
+## 第 36 張　Bit Vector 與 Linked List 的比較
 
 講稿：Linked list 不需要額外空間，但要列出所有空 block 時必須逐一走訪。
 
-## 第 35 張　File system 用管理檔案的方式管理空間
+## 第 37 張　File system 用管理檔案的方式管理空間
 
 講稿：整理前兩張：管理空的 block 與管理檔案的 block 用的是同一套方法。
 
-## 第 36 張　Q4．依下表的設定，bit vector 需要多少空間？
+## 第 38 張　Q4．依下表的設定，bit vector 需要多少空間？
 
 講稿：答案是 16 MB。磁碟大小減半，bitmap 也減半。
 
-## 第 37 張　重點整理
+## 第 39 張　小結：Free-Space 管理方法的異同
+
+講稿：
+
+- 管理空間的方法對應管理檔案的方法：linked list 對應 linked allocation，counting 對應 contiguous allocation。
+
+## 第 40 張　重點整理
 
 講稿：每一格對應一個重點，inode 與 bit vector 的計算最常考。
 
-## 第 38 張　File System Implementation（結尾）
+## 第 41 張　File System Implementation（結尾）
 
 講稿：下一份 Mass Storage System 往下一層，說明磁碟本身的結構、disk scheduling 與 RAID。
