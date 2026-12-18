@@ -132,8 +132,11 @@ clicks: 6
 ---
 layout: focus
 chapter: Ch 3 · Deadlock Avoidance
-clicks: 2
+clicks: 3
 items:
+  - label: 定義
+    title: Request
+    text: Process 這一次要求的各種資源數量。<br>P1 要求 (1, 0, 2)：資源 A 1 個、B 0 個、C 2 個。
   - label: 檢查 1
     title: Request ≤ Need
     text: 超過宣告的最大需求就是錯誤。

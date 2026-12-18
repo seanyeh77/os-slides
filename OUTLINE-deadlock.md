@@ -35,7 +35,7 @@
 | 25 | Safety Algorithm | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus |  |  |  |
 | 26 | 範例：Total A 10、B 5、C 7，Available (3, 3, 2) | animated | 出現、標示 | 分組揭示表格的值，分組見「多步驟分析」 | 2 | 合併為 2 步：Need 都是 Max 減 Allocation，第一列示範後其餘四列一起出現 | reference |  |  |  |
 | 27 | 執行 Safety Algorithm | animated | 移動、數值、標示、出現 | 逐步出現 | 6 | 保留多步：機制的過程，一步一個動作 | textbook | Total A 10、B 5、C 7，Available (3, 3, 2)，第 26 張的 Allocation 與 Need | 課本例題（Silberschatz 的 banker's algorithm），不是實際執行 | Work (3, 3, 2) → P1 的 Need (1, 2, 2) ≤ Work，加回 (2, 0, 0) → Work (5, 3, 2) → P3 加回 (2, 1, 1) → Work (7, 4, 3) → P4 加回 (0, 0, 2) → Work (7, 4, 5) → P2 加回 (3, 0, 2) → Work (10, 4, 7) → P0 加回 (0, 1, 0) → Work (10, 5, 7)，safe sequence P1、P3、P4、P2、P0 |
-| 28 | Resource-Request Algorithm | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus |  |  |  |
+| 28 | Resource-Request Algorithm | animated | 標示、出現 | 左側索引逐項前進，先定義 Request，再一次講一個檢查 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus |  |  |  |
 | 29 | Available (3, 3, 2) 時 P1 要求 (1, 0, 2) | animated | 出現、標示 | 逐列揭示表格的值 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | textbook |  |  |  |
 | 30 | Q3．Available 為 (3, 3, 2) 時，P4 要求 (3, 3, 0)，能立即分配嗎？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
 | 31 | Detection and Recovery | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |

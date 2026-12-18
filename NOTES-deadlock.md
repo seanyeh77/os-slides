@@ -256,6 +256,7 @@ NOTE 欄：
 
 講稿：
 
+- Request：process 這一次要求的各種資源數量。前面的 Max、Allocation、Need 描述的是整體，Request 是這一刻提出的要求，要決定能不能馬上給。
 - Request ≤ Need：超過宣告的最大需求就是錯誤。
 - Request ≤ Available：資源不夠，process 必須等待。
 - 假裝分配再檢查：Available 減去 Request、Allocation 加上、Need 減去，再執行 safety algorithm，safe 才真的分配，否則還原並等待。
