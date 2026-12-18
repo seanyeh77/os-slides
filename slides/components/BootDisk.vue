@@ -14,7 +14,8 @@ import Stepper from './Stepper.vue'
 //   (133504 bytes, 33 blocks of 4096 bytes, extent 0: logical 0 to 32 at 23249728 to 23249760).
 // Step 0 shows the map; each click is one structure: a mark on the map (phase 1), what the step reads
 // (phase 2), what it hands on (phase 3).
-defineProps({ captions: { type: Array, required: true } })
+// from: steps to leave out at the start; with 2 the slide begins with the kernel in memory and the root file system shown.
+const props = defineProps({ captions: { type: Array, required: true }, from: { type: Number, default: 0 } })
 
 const DISK = [ // [name, x, width] on the first row; widths are not to scale
   ['GPT', 0, 200], ['sda1 EFI', 200, 300], ['sda2 /boot', 500, 300], ['sda3 LVM', 800, 960],
@@ -22,19 +23,20 @@ const DISK = [ // [name, x, width] on the first row; widths are not to scale
 const FS = [ // the root file system inside sda3, second row
   ['superblock', 800, 220], ['descriptors', 1020, 230], ['inode tables', 1250, 250], ['data blocks', 1500, 260],
 ]
-const STEPS = [ // [heading, rows, result, marks: [row, index] per phase-1 mark]
+const ALL = [ // [heading, rows, result, marks: [row, index] per phase-1 mark]
   ['GPT, sda sector 1', [['sector 0', 'protective MBR, ends in 55aa'], ['sector 1', 'GPT header and partition list'], ['sda1', 'sectors 2048 to 2000895, EFI System']], 'boot from sda1', [[0, 0]]],
   ['Boot control block, sda1', [['sda1', 'vfat, holds the boot loader'], ['sda2', 'ext4 mounted at /boot, holds the kernel']], 'kernel in memory', [[0, 1], [0, 2]]],
-  ['Superblock, root file system', [['block size', '4096 bytes'], ['blocks', '76827648, 46259688 free'], ['inodes', '19210240, 18293264 free']], 'root file system mounted', [[1, 0]]],
-  ['Directory, inode 2', [['.', 'inode 2'], ['etc', 'inode 2228225'], ['home', 'inode 655361']], 'usr, then lib, then systemd', [[1, 3]]],
-  ['FCB, inode 3023798', [['file', '/usr/lib/systemd/systemd'], ['size', '133504 bytes, 33 blocks'], ['extent 0', 'logical 0 to 32 at 23249728']], 'blocks 23249728 to 23249760', [[1, 2]]],
+  ['Partition control block: superblock', [['block size', '4096 bytes'], ['blocks', '76827648, 46259688 free'], ['inodes', '19210240, 18293264 free']], 'root file system mounted', [[1, 0]]],
+  ['Directory structure: root, inode 2', [['.', 'inode 2'], ['etc', 'inode 2228225'], ['home', 'inode 655361']], 'usr, then lib, then systemd', [[1, 3]]],
+  ['FCB: systemd, inode 3023798', [['file', '/usr/lib/systemd/systemd'], ['size', '133504 bytes, 33 blocks'], ['extent 0', 'logical 0 to 32 at 23249728']], 'blocks 23249728 to 23249760', [[1, 2]]],
   ['Data blocks', [['blocks', '23249728 to 23249760'], ['read', '33 blocks of 4096 bytes']], 'systemd runs as PID 1', [[1, 3]]],
 ]
+const STEPS = ALL.slice(props.from)
 const ROW_Y = [0, 150] // top of the two map rows
 const clk = useClicks('bd:' + STEPS.map((s) => s[0]).join('|'))
 const step = computed(() => Math.min(clk.value, STEPS.length))
 const { phase, busy, at } = usePhases(step, (s) => (s ? [500, 700, 800] : []))
-const fsShown = computed(() => step.value >= 3)
+const fsShown = computed(() => props.from >= 2 || step.value >= 3)
 // The mark of the current step on the map; on step 2 it moves from sda1 to sda2 in phase 2.
 // In phase 0 it stays where the previous step left it. It always has a position, also while hidden:
 // without one it would fly to the corner of the map and back on every click.

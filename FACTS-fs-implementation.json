@@ -113,7 +113,7 @@
     },
     {
       "n": 6,
-      "title": "開機時經過的 On-Disk 結構",
+      "title": "開機：誰從哪個 Partition 載入誰",
       "items": [
         {
           "say": "UEFI firmware reads the GPT header at LBA 1 (protective MBR at LBA 0), checks the signature \"EFI PART\" and its CRC32, then reads the partition entry array to find the partitions.",
@@ -185,7 +185,13 @@
             "kernel image",
             "核心映像"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "title": "Kernel 在 Root File System 找到 systemd",
+      "items": [
         {
           "say": "The kernel mounts the root ext4 file system by reading its superblock (the partition control block): it checks the magic 0xEF53, block size, block and inode counts, and the incompatible feature flags.",
           "kind": "check",
@@ -249,7 +255,7 @@
       ]
     },
     {
-      "n": 9,
+      "n": 10,
       "title": "open() 與 read() 的流程",
       "items": [
         {
@@ -358,7 +364,7 @@
       ]
     },
     {
-      "n": 21,
+      "n": 22,
       "title": "Linked Allocation",
       "items": [
         {
@@ -460,7 +466,7 @@
       ]
     },
     {
-      "n": 23,
+      "n": 24,
       "title": "FAT：把所有指標集中在一張表",
       "items": [
         {
@@ -576,7 +582,7 @@
       ]
     },
     {
-      "n": 28,
+      "n": 29,
       "title": "Combined Scheme：UNIX Inode",
       "items": [
         {
