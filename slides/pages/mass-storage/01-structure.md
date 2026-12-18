@@ -28,16 +28,17 @@ Sector 0 是最外圈 cylinder 第一條 track 的第一個 sector。編號先�
 layout: compare
 chapter: Ch 1 · Disk Structure
 corner: 項目
-left: CLV
-right: CAV
+left: CLV，constant linear velocity
+right: CAV，constant angular velocity
 reveal: true
-clicks: 5
+clicks: 6
 rows:
-  - [全名, Constant linear velocity, Constant angular velocity]
   - [Bit 密度, 每條 track 相同, 內圈較高]
   - [每條 track 的 sector, 外圈較多, 每條 track 相同]
   - [轉速, 讀內圈時轉得較快, 固定]
-  - [應用, CD-ROM、DVD-ROM, 硬碟]
+  - [好處, 外圈放更多 sector，容量較大, 不必改變轉速，隨機存取快]
+  - [代價, 磁頭換位置時要等轉速改變，隨機存取慢, 外圈密度較低，容量較小]
+  - [應用, CD-ROM、DVD-ROM：從頭讀到尾, 硬碟：到處跳著讀]
 ---
 
 # 每條 Track 的 Sector 數

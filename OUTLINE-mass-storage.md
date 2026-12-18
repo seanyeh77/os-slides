@@ -12,7 +12,7 @@
 | 2 | 學習目標 | static: 學習目標要一次看到全部，作為整份簡報的地圖 |  |  | 0 |  | objectives |  |  |  |
 | 3 | Disk Structure | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
 | 4 | Logical Block | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
-| 5 | 每條 Track 的 Sector 數 | animated | 出現 | 逐列揭示兩邊的值 | 5 | 保留多步：步驟有先後或因果，順序本身就是重點 | compare |  |  |  |
+| 5 | 每條 Track 的 Sector 數 | animated | 出現 | 逐列揭示兩邊的值，做法之後才是好處、代價與應用 | 6 | 保留多步：步驟有先後或因果，先看做法才看得出取捨 | compare |  |  |  |
 | 6 | Disk I/O | animated | 出現 | 重點逐點出現 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | textbook |  |  |  |
 | 7 | 小結：Disk Structure | animated | 出現 | 逐列揭示，一列一個比較項目 | 3 | 保留多步：每一列是不同的概念，逐列對照 | reference |  |  |  |
 | 8 | Disk Scheduling | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
