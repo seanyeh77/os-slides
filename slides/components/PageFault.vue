@@ -25,7 +25,7 @@ const at = (n) => TOP + n * ROW + 'px'
 </script>
 
 <template>
-  <ProcessStage v-slot="{ layer, phase, jump }" class="pgf" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
+  <ProcessStage v-slot="{ layer, phase, phaseOf, jump }" class="pgf" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': layer !== 1 && layer !== 5 }">
       <div v-for="(h, n) in ['page', 'frame', 'valid']" :key="h" class="ps-note pgf-mid" :style="{ left: n * 300 + 'px', top: '106px', width: '300px' }">{{ h }}</div>
       <template v-for="(p, n) in PAGES" :key="p">
@@ -34,7 +34,7 @@ const at = (n) => TOP + n * ROW + 'px'
         <div class="ps-cell pgf-row" :style="{ left: '300px', top: at(n), width: '300px' }"><StageText :on="layer === 1 || layer === 5" :jump="jump" :text="n === 2 && layer === 5 && phase >= 2 ? 'f' : ''" /></div>
         <div class="ps-cell pgf-row" :style="{ left: '600px', top: at(n), width: '300px' }"><StageText :on="layer === 1 || layer === 5" :jump="jump" :text="n === 2 && layer === 5 && phase >= 3 ? '1' : '0'" /></div>
       </template>
-      <div class="ps-mark pgf-row" :class="{ 'ps-off': phase < 1 }" :style="{ width: '300px', transform: `translate(${(layer === 5 ? [0, 0, 300, 600, 600] : [0, 0, 600, 600])[phase] ?? 600}px, ${at(2)})` }" />
+      <div class="ps-mark pgf-row" :class="{ 'ps-off': phase < 1 }" :style="{ width: '300px', transform: `translate(${(layer >= 5 ? [0, 0, 300, 600, 600] : [0, 0, 600, 600])[phaseOf(layer >= 5 ? 5 : 1)] ?? 600}px, ${at(2)})` }" />
     </div>
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 2 && layer !== 7 }">

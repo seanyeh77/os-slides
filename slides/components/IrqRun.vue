@@ -22,7 +22,7 @@ const TABLE = [['0', 'divide error'], ['14', 'page fault'], ['n', 'disk handler'
 </script>
 
 <template>
-  <ProcessStage v-slot="{ layer, phase, jump }" class="irq" :captions="captions" :history="HISTORY" :cmd="CMD" :output="OUTPUT" :names="NAMES" :values="VALUES" :phases="PHASES">
+  <ProcessStage v-slot="{ layer, phase, phaseOf, jump }" class="irq" :captions="captions" :history="HISTORY" :cmd="CMD" :output="OUTPUT" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': layer !== 1 }">
       <div class="ps-note" style="top: 134px">data</div>
       <div v-for="n in 8" :key="n" class="ps-cell irq-sector" :class="{ 'irq-read': layer === 1 && phase >= 1 }" :style="{ left: 60 + n * 130 + 'px', top: '110px', width: '130px', '--wait': n * 45 + 'ms' }">512</div>
@@ -33,7 +33,7 @@ const TABLE = [['0', 'divide error'], ['14', 'page fault'], ['n', 'disk handler'
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 2 }">
       <div v-for="(c, n) in CODE" :key="c" class="ps-cell irq-code" :style="{ left: n * 320 + 'px', top: '110px', width: '320px' }">{{ c }}</div>
-      <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '320px', transform: `translate(${phase < 2 ? 0 : 320}px, 110px)` }" />
+      <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '320px', transform: `translate(${phaseOf(2) < 2 ? 0 : 320}px, 110px)` }" />
       <div class="ps-arrow ps-down" :class="{ 'ps-off': phase < 3 }" style="left: 638px; top: 212px; height: 78px" />
       <div class="ps-cell" :class="{ 'ps-off': phase < 3 }" style="left: 190px; top: 300px; width: 450px">IRQ pending</div>
       <div class="ps-cell" :class="{ 'ps-off': phase < 4 }" style="left: 640px; top: 300px; width: 450px">not masked</div>
@@ -46,7 +46,7 @@ const TABLE = [['0', 'divide error'], ['14', 'page fault'], ['n', 'disk handler'
         <div class="ps-cell irq-free" :style="{ left: 260 + n * 340 + 'px', top: '110px', width: '340px' }"><StageText :on="layer === 3 || layer === 6" :jump="jump" :text="layer === 6 && phase < 3 - n ? '' : t" /></div>
         <div class="ps-cell irq-free" :style="{ left: 260 + n * 340 + 'px', top: '300px', width: '340px' }"><StageText :on="layer === 3 || layer === 6" :jump="jump" :text="(layer === 3 ? phase < n + 1 : layer === 6 && phase >= 3 - n) ? '' : t" /></div>
       </template>
-      <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '340px', transform: `translate(${260 + (layer === 6 ? 3 - Math.min(Math.max(phase, 1), 3) : Math.min(Math.max(phase, 1), 3) - 1) * 340}px, ${layer === 6 ? 110 : 300}px)` }" />
+      <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '340px', transform: `translate(${260 + (layer === 6 ? 3 - Math.min(Math.max(phase, 1), 3) : Math.min(Math.max(phaseOf(3), 1), 3) - 1) * 340}px, ${layer === 6 ? 110 : 300}px)` }" />
     </div>
 
     <div class="ps-work" :class="{ 'ps-off': layer !== 4 }">

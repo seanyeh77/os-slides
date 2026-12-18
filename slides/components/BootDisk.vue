@@ -33,7 +33,7 @@ const STEPS = [ // [heading, rows, result, marks: [row, index] per phase-1 mark]
 const ROW_Y = [0, 150] // top of the two map rows
 const clk = useClicks('bd:' + STEPS.map((s) => s[0]).join('|'))
 const step = computed(() => Math.min(clk.value, STEPS.length))
-const { phase, busy } = usePhases(step, (s) => (s ? [500, 700, 800] : []))
+const { phase, busy, at } = usePhases(step, (s) => (s ? [500, 700, 800] : []))
 const fsShown = computed(() => step.value >= 3)
 // The mark of the current step on the map; on step 2 it moves from sda1 to sda2 in phase 2.
 // In phase 0 it stays where the previous step left it. It always has a position, also while hidden:
@@ -45,9 +45,6 @@ const mark = computed(() => {
   const [, x, w] = (row ? FS : DISK)[i]
   return { x, w, y: ROW_Y[row], on: step.value > 1 || (step.value === 1 && phase.value >= 1) }
 })
-// Step k shows its parts from phase n on. Asked per step, not only per phase: at a click the phase is still that of
-// the previous step, and the next step would show its result for a moment while it fades in.
-const shown = (k, n) => step.value === k && phase.value >= n
 </script>
 
 <template>
@@ -64,12 +61,12 @@ const shown = (k, n) => step.value === k && phase.value >= n
       <div class="bd-mark" :class="{ 'bd-off': !mark.on }" :style="{ transform: `translate(${mark.x}px, ${mark.y}px)`, width: mark.w + 'px' }" />
 
       <div v-for="(s, k) in STEPS" :key="s[0]" class="bd-step">
-        <div class="bd-head" :class="{ 'bd-off': !shown(k + 1, 2) }">{{ s[0] }}</div>
+        <div class="bd-head" :class="{ 'bd-off': !at(k + 1, 2) }">{{ s[0] }}</div>
         <template v-for="([a, b], n) in s[1]" :key="a">
-          <div class="bd-label" :class="{ 'bd-off': !shown(k + 1, 2) }" :style="{ top: 360 + n * 66 + 'px' }">{{ a }}</div>
-          <div class="bd-row" :class="{ 'bd-off': !shown(k + 1, 2) }" :style="{ top: 350 + n * 66 + 'px' }">{{ b }}</div>
+          <div class="bd-label" :class="{ 'bd-off': !at(k + 1, 2) }" :style="{ top: 360 + n * 66 + 'px' }">{{ a }}</div>
+          <div class="bd-row" :class="{ 'bd-off': !at(k + 1, 2) }" :style="{ top: 350 + n * 66 + 'px' }">{{ b }}</div>
         </template>
-        <div class="bd-out" :class="{ 'bd-off': !shown(k + 1, 3) }">{{ s[2] }}</div>
+        <div class="bd-out" :class="{ 'bd-off': !at(k + 1, 3) }">{{ s[2] }}</div>
       </div>
     </div>
   </Stepper>

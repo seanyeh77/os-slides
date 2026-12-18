@@ -30,14 +30,14 @@ const BYTES = ['H', 'e', 'l', 'l', 'o', '\\n']
 </script>
 
 <template>
-  <ProcessStage v-slot="{ layer, phase, jump }" class="syc" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
+  <ProcessStage v-slot="{ layer, phase, phaseOf, jump }" class="syc" :captions="captions" :history="HISTORY" :cmd="CMD" :calls="CALLS" :names="NAMES" :values="VALUES" :phases="PHASES">
     <div class="ps-work" :class="{ 'ps-off': layer !== 1 }">
       <div class="ps-note" style="top: 104px">registers</div>
       <template v-for="(r, n) in REGISTERS" :key="n">
         <div class="ps-cell syc-free" :style="{ left: n * 220 + 'px', top: '160px', width: '220px' }"><StageText :on="layer === 1" :jump="jump" :text="phase < n + 1 ? '' : r[1]" /></div>
         <div class="ps-note syc-mid" :style="{ left: n * 220 + 'px', top: '262px', width: '220px' }">{{ r[0] }}</div>
       </template>
-      <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '220px', transform: `translate(${Math.min(Math.max(phase, 1) - 1, 3) * 220}px, 160px)` }" />
+      <div class="ps-mark" :class="{ 'ps-off': phase < 1 }" :style="{ width: '220px', transform: `translate(${Math.min(Math.max(phaseOf(1), 1) - 1, 3) * 220}px, 160px)` }" />
       <div class="ps-note ps-ink" :class="{ 'ps-off': phase < 5 }" style="top: 360px">trap instruction: syscall</div>
     </div>
 
