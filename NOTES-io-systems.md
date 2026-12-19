@@ -178,7 +178,7 @@ int main(void) {
 
 ## 第 25 張　一個 I/O Request 的生命週期
 
-動畫：terminal 輸入指令後停住，畫面換成 OS 內部。每次點擊進入下一個步驟，上方是收到的資料，中間是這一步查看或改變的結構，下方是結果，結果再成為下一步收到的資料。最後回到 terminal 顯示兩次 read() 的輸出。
+動畫：terminal 輸入指令後停住，畫面換成 OS 內部。每次點擊進入下一個步驟（Block layer 佔 6 次點擊），上方是收到的資料，中間是這一步查看或改變的結構，下方是結果，結果再成為下一步收到的資料。最後回到 terminal 顯示兩次 read() 的輸出。
 
 講稿：
 
@@ -187,13 +187,21 @@ int main(void) {
 - 第 2 次點擊：system call 先檢查參數。fd 3 是以讀取的方式開啟，buffer 位址合法，所以繼續，否則直接回傳錯誤，不會產生任何 I/O。
 - 第 3 次點擊：kernel 查 page cache，若有資料就可以直接回傳。這次是空的，由 FCB 得知 block 0 放在 physical block 38568951。
 - 第 4 次點擊：demo 在資料讀完前無法繼續，kernel 把它放進 wait queue，CPU 改為執行其他 process。
-- 第 5 次點擊：device driver 把 block 換成 8 個 sector，加上資料要寫入的記憶體位置，組成 controller 看得懂的命令。
-- 第 6 次點擊：disk controller 讀取 8 個 sector，以 DMA 寫入 page cache，完成後發出 interrupt。
-- 第 7 次點擊：interrupt handler 通知 driver，driver 找出完成的是哪個 request，並檢查是否發生錯誤。
-- 第 8 次點擊：kernel 把 demo 從 wait queue 移到 ready queue，不是立刻執行。排程器選中它之後，4096 bytes 複製到 demo 的 buffer，read() 才回傳。
-- 第 9 次點擊：第一次 read() 花費 0.000215 秒，第二次的資料已在 page cache，在第 3 次點擊那一步就能回傳，只花費 0.000013 秒。
+- 第 5 次點擊：block layer 要把 volume 上的位置換成磁碟上的位置。磁碟 sda 上依序放著 EFI、/boot、root 檔案系統的第 1 段、swap、root 的第 2 段。
+- 第 6 次點擊：ext4 看不到 swap，它看到的是兩段接成一條的 volume，編號從 0 連續排下去。
+- 第 7 次點擊：一個 block 是 4096 bytes，也就是 8 個 512 bytes 的 sector，所以 block 38568951 是 volume 的第 38568951 × 8 = 308551608 個 sector。
+- 第 8 次點擊：308551608 落在第 2 段，第 2 段從 volume 的第 195133440 個 sector 開始，段內距離是 308551608 − 195133440 = 113418168。
+- 第 9 次點擊：兩段放回磁碟。sda3 從磁碟的第 4001792 個 sector 開始，第 2 段在 sda3 的第 205654016 個，所以第 2 段在磁碟上從 4001792 + 205654016 = 209655808 開始。
+- 第 10 次點擊：磁碟上的位置 = 第 2 段的起點 + 段內的距離 = 209655808 + 113418168 = 323073976。和 paging 相同：查出所在的那一段，起點加上 offset。
+- 第 11 次點擊：device driver 把 323073976 開始的 8 個 sector，加上資料要寫入的記憶體位置，組成 controller 看得懂的命令。
+- 第 12 次點擊：disk controller 讀取 8 個 sector，以 DMA 寫入 page cache，完成後發出 interrupt。
+- 第 13 次點擊：interrupt handler 通知 driver，driver 找出完成的是哪個 request，並檢查是否發生錯誤。
+- 第 14 次點擊：kernel 把 demo 從 wait queue 移到 ready queue，不是立刻執行。排程器選中它之後，4096 bytes 複製到 demo 的 buffer，read() 才回傳。
+- 第 15 次點擊：第一次 read() 花費 0.000215 秒，第二次的資料已在 page cache，在第 3 次點擊那一步就能回傳，只花費 0.000013 秒。
 
-數字來源：2026-12-14 在 Debian 13（Linux 6.12.63，虛擬機）、ext4（block 為 4 KB）上以一般使用者實際執行的輸出，strace 版本是 6.13。時間包含 strace 本身的負擔，每次執行都不同：同一天連續執行 4 次，第一次 read() 為 0.000165 到 0.000230 秒，第二次為 0.000013 到 0.000017 秒。Block 編號由 `filefrag -v notes.txt` 取得，sector 編號是 block 編號乘以 8，從這個 volume 的開頭算起。stdin、stdout、stderr 是一般程式啟動時的情況。
+被問到時：root 為什麼分成兩段？安裝時 root 約 93 GiB，swap 約 5 GiB 緊接在後。2026-09-25 磁碟放大到 300 GB，以 `pvresize` 與 `lvextend -l +100%FREE` 把新空間加給 root，新空間只能接在 swap 後面，所以 root 變成兩段（`/etc/lvm/archive/` 的紀錄）。LVM 不需要 volume 在磁碟上連續，用一張對照表記錄每一段放在哪裡。
+
+數字來源：2026-12-14 在 Debian 13（Linux 6.12.63，虛擬機）、ext4（block 為 4 KB）上以一般使用者實際執行的輸出，strace 版本是 6.13。時間包含 strace 本身的負擔，每次執行都不同：同一天連續執行 4 次，第一次 read() 為 0.000165 到 0.000230 秒，第二次為 0.000013 到 0.000017 秒。Block 編號由 `filefrag -v notes.txt` 取得，乘以 8 得到 volume 內的 sector。Root volume 的兩段由 `sudo dmsetup table` 查得（volume 的第 195133440 個 sector 起放在 sda3 的第 205654016 個），sda3 的起點 4001792 由 `lsblk -o NAME,START` 查得；dmsetup 需要 root 權限。stdin、stdout、stderr 是一般程式啟動時的情況。
 
 demo.c 以 `gcc -static -w -o demo demo.c` 編譯，-static 讓 strace 不會列出載入函式庫時的 read()，主要內容如下：
 

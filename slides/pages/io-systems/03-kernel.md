@@ -85,7 +85,7 @@ rows:
 ---
 layout: figure
 chapter: Ch 3 · Kernel I/O Subsystem
-clicks: 9
+clicks: 15
 ---
 
 # 一個 I/O Request 的生命週期
@@ -96,6 +96,12 @@ clicks: 9
   'Kernel 檢查 fd 是否以可讀的方式開啟、buffer 位址是否合法，不符合就回傳錯誤。',
   '資料若已在 page cache 就直接回傳。這次沒有，由 FCB 查出 physical block。',
   'demo 移到 wait queue，CPU 改為執行其他 process，這就是 blocking I/O。',
+  'Block layer 要把 volume 上的位置換成磁碟上的位置。磁碟上依序放著 EFI、/boot、root 檔案系統的第 1 段、swap、root 的第 2 段。',
+  'ext4 看不到 swap，它看到的是兩段接成一條的 volume，編號從 0 連續排下去。',
+  'notes.txt 在 block 38568951，一個 block 是 8 個 sector，所以是 volume 的第 308551608 個 sector。',
+  '它在第 2 段，第 2 段從 volume 的第 195133440 個 sector 開始，兩者相減得到距離。',
+  '兩段放回磁碟：sda3 從磁碟的第 4001792 個 sector 開始，第 2 段又在 sda3 的第 205654016 個。',
+  '磁碟上的位置是第 2 段在磁碟上的起點，加上段內的距離。',
   'Device driver 把 request 換成命令，交給 disk controller 執行。',
   'Disk controller 讀取 8 個 sector，以 DMA 寫入記憶體，完成後發出 interrupt。',
   'Interrupt handler 通知 driver，由 driver 判斷是哪個 request 完成、是否發生錯誤。',
