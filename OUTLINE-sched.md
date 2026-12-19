@@ -24,7 +24,7 @@
 | 14 | 三種時間的計算方式 | animated | 出現、標示 | 逐列揭示表格的值 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | textbook |  |  |  |
 | 15 | Q1．哪一個時機只有 preemptive scheduler 才會換 process？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
 | 16 | Scheduling Algorithms | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
-| 17 | Gantt Chart | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
+| 17 | Gantt Chart | animated | 出現 | 先講定義，點擊後出現例子：一張畫好的 Gantt chart（三格與時間刻度），讓聽眾先試著自己想像圖的樣子 | 1 | 只有一步 | definition | P1、P2、P3 依序使用 CPU 24、3、3 ms | 示意：與第 21 張相同的例題數字（slides/pages/sched/02-algorithms.md），不是實際執行 |  |
 | 18 | FCFS | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
 | 19 | 畫 Gantt Chart 的步驟 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 3 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus | 不是過程：四個步驟是畫 Gantt chart 的通用方法，沒有跟著一組資料執行，第 20 張起才用例題數字 | 無：投影片只列方法，沒有數字 | Step 1 列出已到達的 process、Step 2 依演算法選一個、Step 3 決定這一格的結束時間、Step 4 回到 Step 1 直到全部完成 |
 | 20 | 範例：FCFS，到達時間不同 | animated | 出現、移動 | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure | P1 0 / 5、P2 1 / 3、P3 2 / 2（arrival / burst，ms），FCFS | 示意：投影片上的例題數字（slides/pages/sched/02-algorithms.md），不是實際執行 | t = 0 只有 P1 → P1 0 到 5 ms → t = 5 P2、P3 都已到，選先到的 P2，5 到 8 ms → t = 8 只剩 P3，8 到 10 ms → waiting P1 0、P2 4、P3 6 ms，平均 3.33 ms |

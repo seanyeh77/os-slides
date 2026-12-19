@@ -146,7 +146,7 @@ NOTE 欄：
 講稿：
 
 - Gantt Chart：以橫軸為時間，標出每一段時間由哪個 process 使用 CPU 的圖。計算 scheduling 題目時，先畫 Gantt chart 再算時間。
-- 例子：P1 在 0 到 24 ms 使用 CPU、P2 在 24 到 27 ms 使用 CPU，就畫成兩個相鄰的方塊。
+- 例子：點擊後出現一張 Gantt chart，P1、P2、P3 依序使用 CPU 24、3、3 ms，畫成三個相鄰的方塊 P1 0 到 24、P2 24 到 27、P3 27 到 30。指著圖說明：格寬與使用時間成正比，格內寫 process 名稱，下方刻度是每一格的開始與結束時間。這組數字就是第 21 張 FCFS 的例題，到時候會一格一格畫出來。
 
 ## 第 18 張：FCFS (First-Come, First-Served)
 

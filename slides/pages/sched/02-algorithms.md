@@ -22,7 +22,35 @@ clicks: 1
 
 ::example::
 
-P1 在 0 到 24 ms 使用 CPU、P2 在 24 到 27 ms 使用 CPU，就畫成兩個相鄰的方塊。
+P1、P2、P3 依序使用 CPU 24、3、3 ms：
+
+<svg class="def-gantt" viewBox="0 0 1160 140" width="1160" role="img" aria-label="Gantt chart: P1 0 to 24, P2 24 to 27, P3 27 to 30">
+  <rect x="20" y="6" width="896" height="80" class="seg" />
+  <rect x="916" y="6" width="112" height="80" class="seg" />
+  <rect x="1028" y="6" width="112" height="80" class="seg" />
+  <text x="468" y="55" text-anchor="middle" class="b">P1</text>
+  <text x="972" y="55" text-anchor="middle" class="b">P2</text>
+  <text x="1084" y="55" text-anchor="middle" class="b">P3</text>
+  <line x1="20" y1="86" x2="20" y2="100" class="ln" />
+  <line x1="916" y1="86" x2="916" y2="100" class="ln" />
+  <line x1="1028" y1="86" x2="1028" y2="100" class="ln" />
+  <line x1="1140" y1="86" x2="1140" y2="100" class="ln" />
+  <text x="20" y="128" text-anchor="middle" class="m">0</text>
+  <text x="916" y="128" text-anchor="middle" class="m">24</text>
+  <text x="1028" y="128" text-anchor="middle" class="m">27</text>
+  <text x="1140" y="128" text-anchor="middle" class="m">30</text>
+</svg>
+
+格寬與使用時間成正比，刻度是開始與結束時間 (ms)。
+
+<style>
+.def-gantt { display: block; margin: 10px 0 6px; }
+.def-gantt text { font-family: var(--font-sans); fill: #1a1a1a; font-size: 24px; }
+.def-gantt text.m { font-family: var(--font-mono); }
+.def-gantt text.b { font-weight: 600; }
+.def-gantt .seg { fill: #adf0c7; stroke: #1a1a1a; stroke-width: 2; }
+.def-gantt .ln { stroke: #333333; stroke-width: 2; }
+</style>
 
 ---
 layout: definition
