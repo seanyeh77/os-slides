@@ -314,13 +314,17 @@ NOTE 欄：
 NOTE 欄：
 
 - 第 0 次點擊：新的 job 一律進入 Q0。
-- 第 1 次點擊：短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。
-- 第 2 次點擊：用完 quantum 仍沒做完的 CPU-bound process 逐漸往下沉。
-- 第 3 次點擊：Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。
+- 第 1 次點擊：在 Q0 用完 8 ms 還沒做完，降到 Q1 排隊。
+- 第 2 次點擊：降到 Q1 的 process 要等 Q0 空了才執行；Q0 來了新 job 就讓出 CPU。
+- 第 3 次點擊：CPU-bound process 沉到 Q2，I/O-bound process 留在上層；process 也能往上移，實作 aging。
 
 講稿：
 
-- 逐列說明：Queue，Algorithm，沒做完時；Q0，FCFS，quantum 8 ms，降到 Q1；Q1，FCFS，quantum 16 ms，降到 Q2；Q2，FCFS，留在 Q2；新的 job 一律進入 Q0。，短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。，用完 quantum 仍沒做完的 CPU-bound process 逐漸往下沉。，Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。
+- 逐列說明：Q0 用 RR，quantum 8 ms，有 process 就執行，沒做完降到 Q1；Q1 用 RR，quantum 16 ms，Q0 空時才執行，沒做完降到 Q2；Q2 用 FCFS，Q0、Q1 都空時才執行，沒做完留在 Q2。
+- 「沒做完時」與「何時執行」是兩條不同的規則：前者決定 process 用完 quantum 後排到哪一層，後者決定哪一層先用 CPU。降到下層不是馬上在下層執行，而是排到下層，等上層全部空了才輪到它；一般寫法是 Qi 只在 Q0 到 Qi−1 都空時執行。
+- 例子：一個需要 30 ms 的 process 先在 Q0 跑 8 ms，降到 Q1；Q0 空了以後在 Q1 跑 16 ms，還剩 6 ms，降到 Q2；Q0、Q1 都空了才跑完剩下的 6 ms。
+- 短 burst 的 I/O-bound process 在 Q0 的 8 ms 內就做完，一直留在高 priority。
+- 被問到時：下層執行中，上層來了新 process，上層的 process 會搶走 CPU (preemptive)。
 
 ## 第 36 張：定義 Multilevel Feedback Queue 的參數
 
@@ -363,7 +367,7 @@ NOTE 欄：
 講稿：
 
 - Processor Affinity：Process 最近用過的資料在目前 processor 的 cache 中，換到別的 processor 要重新填 cache。Soft affinity 盡量不搬，hard affinity 一定不搬。
-- NUMA：CPU 與記憶體做在同一塊 board 上時，存取別塊 board 的記憶體較慢，所以把 process 的記憶體配置在它的 CPU 所在的 board。
+- NUMA (Non-Uniform Memory Access，非一致記憶體存取)：CPU 與記憶體做在同一塊 board 上時，存取別塊 board 的記憶體較慢，所以把 process 的記憶體配置在它的 CPU 所在的 board。
 - Load Balancing：Push migration 把 process 從過載的 processor 推出去；pull migration 由空閒的 processor 拉進來。搬動 process 會抵消 affinity 的好處。
 
 ## 第 42 張：Memory Stall (TERM)

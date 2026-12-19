@@ -371,17 +371,17 @@ clicks: 3
 # Multilevel Feedback Queue
 
 <RevealTable
-  :head="['Queue', 'Algorithm', '沒做完時']"
+  :head="['Queue', 'Algorithm', '何時執行', '沒做完時']"
   :rows="[
-    ['Q0', 'FCFS，quantum 8 ms', '降到 Q1'],
-    ['Q1', 'FCFS，quantum 16 ms', '降到 Q2'],
-    ['Q2', 'FCFS', '留在 Q2'],
+    ['$Q_0$', 'RR，quantum 8 ms', '有 process 就執行', '降到 $Q_1$'],
+    ['$Q_1$', 'RR，quantum 16 ms', '$Q_0$ 空時', '降到 $Q_2$'],
+    ['$Q_2$', 'FCFS', '$Q_0$、$Q_1$ 都空時', '留在 $Q_2$'],
   ]"
 />
 
 ::note::
 
-<Note :notes="['新的 job 一律進入 Q0。', '短 burst 的 I/O-bound process 在 Q0 就做完，維持高 priority。', '用完 quantum 仍沒做完的 CPU-bound process 逐漸往下沉。', 'Qi 只有在 Q0 到 Qi−1 都空時才執行；process 可以在 queue 之間移動，因此可以實作 aging。']" />
+<Note :notes="['新的 job 一律進入 $Q_0$。', '在 $Q_0$ 用完 8 ms 還沒做完，降到 $Q_1$ 排隊。', '降到 $Q_1$ 的 process 要等 $Q_0$ 空了才執行；$Q_0$ 來了新 job 就讓出 CPU。', 'CPU-bound process 沉到 $Q_2$，I/O-bound process 留在上層；process 也能往上移，實作 aging。']" />
 
 ---
 layout: reference

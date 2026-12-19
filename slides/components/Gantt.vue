@@ -28,7 +28,7 @@ const s = computed(() => Math.min(clk.value, steps.value.length - 1))
 const n = computed(() => steps.value[s.value])
 const X0 = props.state ? 200 : 20, W = 1580 - X0, Y = 24, H = props.state ? 72 : 120
 // Matrix under the axis: first row centre MY, row pitch RP, cell box CW x CH.
-const MY = Y + H + 130, RP = 54, CW = 84, CH = 44
+const MY = Y + H + 130, RP = 50, CW = 84, CH = 42
 const VH = computed(() => (props.state ? MY + props.state.rows.length * RP : 250))
 // The marker above the newest segment; before the first one it waits there, hidden.
 const mark = computed(() => props.segs[Math.max(n.value, 1) - 1])
