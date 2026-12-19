@@ -174,22 +174,6 @@ clicks: 1
 Non-preemptive SJF 執行到 burst 結束才換人，preemptive SJF 在新 process 的 burst 比目前 process 剩下的時間還短時立刻搶走 CPU，又稱 SRTF (shortest-remaining-time-first)。
 
 ---
-layout: reference
-chapter: Ch 2 · Scheduling Algorithms
----
-
-# 範例資料
-
-| Process | Arrival Time (ms) | Burst Time (ms) |
-| --- | --- | --- |
-| P1 | 0 | 7 |
-| P2 | 2 | 4 |
-| P3 | 4 | 1 |
-| P4 | 5 | 4 |
-
-接下來的 non-preemptive 與 preemptive SJF 都使用這組資料。
-
----
 layout: figure
 chapter: Ch 2 · Scheduling Algorithms
 clicks: 4

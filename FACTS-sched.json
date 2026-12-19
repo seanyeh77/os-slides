@@ -46,7 +46,7 @@
       {"say": "Under FCFS the average waiting time is generally not minimal and varies substantially with arrival order and burst lengths", "kind": "failure", "must": true, "any": ["not minimal", "不是最小", "varies", "依賴到達順序", "substantially"]},
       {"say": "Lesson: running short CPU bursts first lowers the average waiting time, which motivates SJF", "kind": "check", "must": true, "any": ["SJF", "shortest", "短的先做", "motivation", "最短"]}
     ]},
-    {"n": 26, "title": "Non-preemptive SJF", "items": [
+    {"n": 25, "title": "Non-preemptive SJF", "items": [
       {"say": "Each process is associated with the length of its next CPU burst; when the CPU is free the scheduler picks the ready process with the shortest next CPU burst", "kind": "step", "must": true, "any": ["shortest next CPU burst", "最短", "next CPU burst", "下一個 CPU burst", "shortest job"]},
       {"say": "Ties between equal next-burst lengths are broken by FCFS order", "kind": "check", "must": true, "any": ["tie", "相同長度", "FCFS", "break ties", "平手", "先到的 P2 先執行"]},
       {"say": "Non-preemptive: the chosen process keeps the CPU until its burst completes, even if a shorter job arrives meanwhile", "kind": "check", "must": true, "any": ["non-preemptive", "不可搶佔", "不搶佔", "until completion", "執行完", "執行到結束"]},
@@ -57,7 +57,7 @@
       {"say": "The length of the next CPU burst is not known in advance; it must be predicted, e.g. by exponential averaging of past bursts", "kind": "failure", "must": false, "reason": "prediction of the next burst is slide 31 (預測下一個 CPU Burst) and 32 (exponential average)", "any": ["predict", "預測", "exponential averaging", "指數平均", "not known"]},
       {"say": "Long jobs can wait indefinitely if short jobs keep arriving (starvation)", "kind": "failure", "must": false, "reason": "starvation is often covered on a later priority-scheduling slide", "any": ["starvation", "飢餓", "indefinite", "無限期等待", "long job"]}
     ]},
-    {"n": 27, "title": "Preemptive SJF", "items": [
+    {"n": 26, "title": "Preemptive SJF", "items": [
       {"say": "Also called shortest-remaining-time-first (SRTF): the scheduler always runs the process with the shortest remaining CPU time", "kind": "step", "must": true, "any": ["SRTF", "shortest remaining time", "最短剩餘時間", "remaining time", "剩餘"]},
       {"say": "Each time a new process arrives, the scheduler compares the newcomer's burst with the running process's remaining time", "kind": "check", "must": true, "any": ["arrives", "到達時", "compare", "比較", "remaining time"]},
       {"say": "If the new process's burst is shorter than the remaining time, the running process is preempted and returns to the ready queue with its remaining time", "kind": "check", "must": true, "any": ["preempt", "搶佔", "ready queue", "回到", "中斷", "搶走 CPU"]},
@@ -67,7 +67,7 @@
       {"say": "Preemption yields a lower average waiting time than non-preemptive SJF on the same arrivals (7.75 ms in the textbook data)", "kind": "check", "must": false, "reason": "the comparison depends on the data set the deck uses", "any": ["7.75", "lower", "更低", "compared", "比較"]},
       {"say": "Each preemption costs a context switch, and long processes may starve while shorter ones keep arriving", "kind": "failure", "must": true, "any": ["context switch", "上下文切換", "starvation", "飢餓", "overhead"]}
     ]},
-    {"n": 33, "title": "Round-Robin：Time Quantum 20 ms", "items": [
+    {"n": 32, "title": "Round-Robin：Time Quantum 20 ms", "items": [
       {"say": "The ready queue is a circular FIFO queue; the scheduler picks the process at its head and sets a timer to interrupt after 20 ms", "kind": "step", "must": true, "any": ["FIFO", "circular", "環狀", "timer", "計時器", "head"]},
       {"say": "If the process's remaining burst is at most 20 ms, it finishes and releases the CPU voluntarily; the next process starts immediately", "kind": "check", "must": true, "any": ["releases", "釋放", "finishes", "完成", "less than", "小於"]},
       {"say": "If the burst is longer than 20 ms, the timer interrupt fires, the process is preempted, and it goes to the tail of the ready queue", "kind": "failure", "must": true, "any": ["interrupt", "中斷", "tail", "尾端", "preempted", "搶佔"]},
@@ -77,7 +77,7 @@
       {"say": "No process waits more than (n - 1) x 20 ms before its next turn", "kind": "check", "must": false, "reason": "may be stated on the general RR slide instead", "any": ["(n-1)q", "(n - 1)", "n-1", "最長等待", "upper bound"]},
       {"say": "RR usually has higher average turnaround than SJF but better response time; a too-large quantum degenerates to FCFS and a too-small one wastes time on context switches", "kind": "check", "must": false, "reason": "quantum-size trade-off is often on its own slide", "any": ["response time", "回應時間", "context switch", "FCFS", "turnaround"]}
     ]},
-    {"n": 48, "title": "Rate-Monotonic 的排程", "items": [
+    {"n": 47, "title": "Rate-Monotonic 的排程", "items": [
       {"say": "Each periodic task gets a static priority inversely proportional to its period: the shorter the period, the higher the priority", "kind": "step", "must": false, "reason": "the rule (period 越短，priority 越高, fixed-priority) is the definition on slide 49; slide 50 shows its result in the Priority row", "any": ["static priority", "靜態優先權", "shorter period", "週期越短", "inverse", "優先權越高"]},
       {"say": "Scheduling is preemptive: a newly released higher-priority task preempts a running lower-priority one", "kind": "check", "must": true, "any": ["preempt", "搶佔", "higher priority", "高優先權", "released", "搶走 CPU"]},
       {"say": "Example: P1 period 50, CPU time 20; P2 period 100, CPU time 35; P1 gets higher priority", "kind": "step", "must": false, "reason": "the title does not fix the burst or arrival numbers, so the deck may use another data set", "any": ["50", "35", "period 50", "p1 = 50", "t1 = 20"]},
@@ -87,7 +87,7 @@
       {"say": "When utilization exceeds the bound, RM may miss deadlines: with P1 50/25 and P2 80/35 (94%), P2 has done only 30 of 35 ms at its deadline 80", "kind": "failure", "must": false, "reason": "the slide task set T1 (4, 1), T2 (5, 2), T3 (20, 5) meets every deadline (checked by script over 0 to 20 ms), so it has no missed deadline to show", "any": ["miss deadline", "錯過期限", "deadline 80", "94%", "missed"]},
       {"say": "Rate-monotonic is optimal among static-priority algorithms: if it cannot schedule a set, no static-priority algorithm can", "kind": "check", "must": true, "any": ["optimal", "最佳", "static-priority algorithm", "固定優先權", "any other"]}
     ]},
-    {"n": 50, "title": "Earliest-Deadline-First 的排程", "items": [
+    {"n": 49, "title": "Earliest-Deadline-First 的排程", "items": [
       {"say": "Priority is assigned dynamically by deadline: the earlier the deadline, the higher the priority", "kind": "step", "must": true, "any": ["dynamic", "動態", "earlier deadline", "期限越早", "deadline"]},
       {"say": "When a process becomes runnable it must announce its deadline to the system", "kind": "check", "must": true, "any": ["announce", "告知", "宣告", "deadline requirement", "提出期限"]},
       {"say": "At each release the scheduler compares deadlines and preempts the running process if the newcomer's deadline is earlier", "kind": "check", "must": true, "any": ["preempt", "搶佔", "compare", "比較", "earlier", "較早"]},

@@ -12,7 +12,7 @@ const props = defineProps({
   captions: { type: Array, default: () => [] },
   unit: { type: String, default: 'ms' },
   colors: { type: Object, default: () => ({}) },
-  // info: parameters the chart uses, shown above it: { head: ['', 'P1', ...], rows: [['Burst (ms)', 7, ...]] }
+  // info: parameters the chart uses, shown above the chart, its right edge on the chart's right edge (x = 1580; .gantt-info in styles/index.css): { head: ['', 'P1', ...], rows: [['Burst (ms)', 7, ...]] }
   info: { type: Object, default: null },
   // waiting: adds the rows Completion and Waiting to info (its rows must be arrival and burst). Both are computed from
   // segs, and the values of a process appear with the segment that completes it.
@@ -26,9 +26,9 @@ const clk = useClicks('gantt:' + props.captions.join('|'))
 const steps = computed(() => props.show || props.segs.map((_, i) => i + 1))
 const s = computed(() => Math.min(clk.value, steps.value.length - 1))
 const n = computed(() => steps.value[s.value])
-const X0 = props.state ? 200 : 20, W = 1580 - X0, Y = 24, H = 120
+const X0 = props.state ? 200 : 20, W = 1580 - X0, Y = 24, H = props.state ? 72 : 120
 // Matrix under the axis: first row centre MY, row pitch RP, cell box CW x CH.
-const MY = Y + H + 150, RP = 54, CW = 84, CH = 44
+const MY = Y + H + 130, RP = 54, CW = 84, CH = 44
 const VH = computed(() => (props.state ? MY + props.state.rows.length * RP : 250))
 // The marker above the newest segment; before the first one it waits there, hidden.
 const mark = computed(() => props.segs[Math.max(n.value, 1) - 1])
