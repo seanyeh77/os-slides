@@ -77,28 +77,24 @@ takeaway: 一個 core 配兩個 hardware thread，14 個 cycle 中計算的時�
   :show="[1, 3]"
   :captions="[
     '只有一個 thread：每次 stall 的 4 個 cycle 中 core 沒有事做。',
-    'Core 保存兩份 register 等執行狀態，稱為兩個 hardware thread：Thread 0 等記憶體時，core 立刻改執行 Thread 1，例如 Intel Hyper-threading。',
+    'Core 保存兩份 program counter (PC) 與 register，稱為兩個 hardware thread，例如 Intel Hyper-threading。Thread 0 等記憶體時，core 改從 Thread 1 的 PC 抓指令。',
   ]"
 />
 
 ---
 layout: figure
 chapter: Ch 3 · Special Scheduling Issues
-clicks: 1
-takeaway: Coarse-grained 每次切換都要 flush pipeline；fine-grained 每個 cycle 輪流，切換沒有額外成本。
+clicks: 2
+takeaway: Coarse 的 pipeline 只放一個 thread，換人前要清空；fine 同時放兩個 thread，不必清空。
 ---
 
 # Multithread 一個 Core 的兩種方式
 
-<DgLanes
-  :rows="[
-    { label: 'Coarse', segs: [['T0', 0, 4, 'run'], ['flush', 4, 6, 'flush'], ['T1', 6, 10, 'run'], ['flush', 10, 12, 'flush'], ['T0', 12, 14, 'run']] },
-    { label: 'Fine', segs: [['T0', 0, 1, 'run'], ['T1', 1, 2, 'run'], ['T0', 2, 3, 'run'], ['T1', 3, 4, 'run'], ['T0', 4, 5, 'run'], ['T1', 5, 6, 'run'], ['T0', 6, 7, 'run'], ['T1', 7, 8, 'run'], ['T0', 8, 9, 'run'], ['T1', 9, 10, 'run'], ['T0', 10, 11, 'run'], ['T1', 11, 12, 'run'], ['T0', 12, 13, 'run'], ['T1', 13, 14, 'run']] },
-  ]"
-  :show="[1, 2]"
+<PipeSwitch
   :captions="[
-    'Coarse-grained：T0 遇到 memory stall 才換 T1。Pipeline 中還有 T0 執行到一半的指令，要先全部清空 (flush) 再填入 T1 的指令，這 2 個 cycle 沒有產出。',
-    'Fine-grained：硬體每個 cycle 輪流發出 T0 與 T1 的指令，兩個 thread 的狀態同時保存在硬體中，切換不需要 flush。',
+    'Coarse-grained：Fetch 只從 T0 的 PC 抓指令，pipeline 裡全是 T0 的指令。T0 的 load 在 Memory stage 發生 cache miss。',
+    '換成 T1 之前，T0 留在 pipeline 的三道指令要丟掉 (flush)，Fetch 改從 T1 的 PC 抓。後面三個 stage 空著，要再等 3 個 cycle 才有產出。',
+    'Fine-grained：Fetch 每個 cycle 輪流從還能執行的 thread 的 PC 抓指令，每道指令帶著自己的 thread 編號。T0 卡住只丟掉 T0 i2，T1 的指令照常往下走。',
   ]"
 />
 

@@ -51,7 +51,7 @@
 | 41 | Multi-Processor 的考量 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |
 | 42 | Memory Stall | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
 | 43 | 以 Hardware Thread 填補 Memory Stall | animated | 出現 | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |  |  |  |
-| 44 | Multithread 一個 Core 的兩種方式 | animated | 出現 | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |  |  |  |
+| 44 | Multithread 一個 Core 的兩種方式 | animated | 出現、標示 | 分步圖：pipeline 四個 stage 在 T0 cache miss 那一刻與下一個 cycle 的內容，先 coarse 再 fine | 2 | 保留多步：先看 coarse 在 miss 時的內容，再看它 flush 的後果，最後與 fine 對照 | figure |  |  |  |
 | 45 | Real-Time：重點是趕上 Deadline，不是速度 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
 | 46 | Rate-Monotonic | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
 | 47 | Rate-Monotonic 的排程 | animated | 出現、移動 | 逐段畫出 Gantt chart | 4 | 保留多步：機制的過程，一步一個動作 | figure | T1 (4, 1)、T2 (5, 2)、T3 (20, 5)，(period, execution) ms，rate-monotonic | 示意：投影片上的例題數字（slides/pages/sched/03-special.md），不是實際執行 | 一開始：0 ms 三個 task 釋放，T1 0 到 1、T2 1 到 3、T3 3 到 4 → T1 4 到 5、T2 5 到 7、T3 7 到 8（T3 累計 2 ms） → T1 8 到 9、T3 9 到 10（累計 3 ms） → T2 10 到 12、T1 12 到 13、T3 13 到 15（累計 5 ms，趕上 deadline 20 ms） → T2 15 到 16、T1 16 到 17、T2 17 到 18，18 到 20 ms 閒置 |

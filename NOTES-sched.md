@@ -384,16 +384,20 @@ NOTE 欄：
 講稿：
 
 - 步驟 1：只有一個 thread：每次 stall 的 4 個 cycle 中 core 沒有事做。
-- 步驟 2：Core 保存兩份 register 等執行狀態，稱為兩個 hardware thread：Thread 0 等記憶體時，core 立刻改執行 Thread 1，例如 Intel Hyper-threading。
+- 步驟 2：Core 保存兩份 program counter (PC) 與 register，稱為兩個 hardware thread，例如 Intel Hyper-threading。Thread 0 等記憶體時，core 改從 Thread 1 的 PC 抓指令。
+- PC 與 hyper-threading 的關係：一個 hardware thread 就是 core 裡多一套執行狀態，最關鍵的是自己的 PC 和一組 register。Hyper-threading 讓每個 core 有兩個 PC，Fetch 每個 cycle 可以挑一個 PC 抓指令，那道指令帶著它屬於哪個 thread 走完 pipeline。這兩套狀態都在硬體裡，所以換 thread 不必像 context switch 那樣由 OS 把 PC 與 register 存進 PCB 再載回來。
 - 結論：一個 core 配兩個 hardware thread，14 個 cycle 中計算的時間從 6 個增加到 10 個。
 
 ## 第 44 張：Multithread 一個 Core 的兩種方式
 
 講稿：
 
-- 步驟 1：Coarse-grained：T0 遇到 memory stall 才換 T1。Pipeline 中還有 T0 執行到一半的指令，要先全部清空 (flush) 再填入 T1 的指令，這 2 個 cycle 沒有產出。
-- 步驟 2：Fine-grained：硬體每個 cycle 輪流發出 T0 與 T1 的指令，兩個 thread 的狀態同時保存在硬體中，切換不需要 flush。
-- 結論：Coarse-grained 每次切換都要 flush pipeline；fine-grained 每個 cycle 輪流，切換沒有額外成本。
+- 圖：四格是 pipeline 的四個 stage (Fetch、Decode、Execute、Memory)，左邊的 PC 是這個 cycle Fetch 從哪個 thread 的 PC 抓指令。上面是 T0 的 load 發生 cache miss 那一刻，下面是下一個 cycle。
+- 步驟 1：Coarse-grained：Fetch 只從 T0 的 PC 抓指令，pipeline 裡全是 T0 的指令。T0 的 load 在 Memory stage 發生 cache miss。
+- 步驟 2：換成 T1 之前，T0 留在 pipeline 的三道指令要丟掉 (flush)，Fetch 改從 T1 的 PC 抓。後面三個 stage 空著，要再等 3 個 cycle 才有產出。
+- 步驟 3：Fine-grained：Fetch 每個 cycle 輪流從還能執行的 thread 的 PC 抓指令，每道指令帶著自己的 thread 編號。T0 卡住只丟掉 T0 i2，T1 的指令照常往下走。T0 在等記憶體，所以下一個 cycle 也從 T1 的 PC 抓。
+- 為什麼 coarse 要 flush：coarse 的 pipeline 一次只服務一個 thread，T0 卡住時，跟在 load 後面的指令也都是 T0 的，不能和 T1 的指令混在一起，只能丟掉再從頭填 T1。Fine 的 pipeline 本來就混著兩個 thread 的指令，每個 stage 依指令上的 thread 編號用那個 thread 的 register，所以只需丟掉 T0 自己的指令。
+- 結論：Coarse 的 pipeline 只放一個 thread，換人前要清空；fine 同時放兩個 thread，不必清空。
 
 ## 第 45 張：Real-Time：重點是趕上 Deadline，不是速度
 
