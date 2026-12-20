@@ -437,11 +437,12 @@ NOTE 欄：
 
 ## 第 48 張：Rate-Monotonic (RM)
 
-動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+動畫：先講定義；第一下出現 period 與 execution 表格，第二下出現欄位的意思，第三下填入 priority。
 
 講稿：
 
 - Rate-Monotonic：Fixed-priority：period 越短，priority 越高，task 的 priority 固定不變。
+- 第三下之前可先問聽眾：哪個 task 的 priority 最高？
 - 例子：T1 = (4, 1)、T2 = (5, 2)、T3 = (20, 5)，格式為 (period, execution)：period 是每隔多久釋放一個新的 job，execution 是每個 job 需要的 CPU 時間，deadline 是下一個 period 開始的時間。T1 每 4 ms 要 1 ms 的 CPU；period 4 小於 5 小於 20，所以 priority T1 最高、T3 最低。
 
 ## 第 49 張：Rate-Monotonic 的排程

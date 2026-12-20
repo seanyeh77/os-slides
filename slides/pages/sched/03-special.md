@@ -180,14 +180,26 @@ layout: definition
 chapter: Ch 3 · Special Scheduling Issues
 term: Rate-Monotonic
 kind: RM
-clicks: 1
+clicks: 3
 ---
 
 Fixed-priority：period 越短，priority 越高，task 的 priority 固定不變。
 
 ::example::
 
-T1 = (4, 1)、T2 = (5, 2)、T3 = (20, 5)，格式為 (period, execution)：period 是每隔多久釋放一個新的 job，execution 是每個 job 需要的 CPU 時間，deadline 是下一個 period 開始的時間。T1 每 4 ms 要 1 ms 的 CPU；period 4 小於 5 小於 20，所以 priority T1 最高、T3 最低。
+<RevealTable
+  class="given"
+  :head="['Task', 'Period (ms)', 'Execution (ms)', 'Priority']"
+  :rows="[['T1', '4', '1', '最高'], ['T2', '5', '2', '中'], ['T3', '20', '5', '最低']]"
+  :num="[1, 2]"
+  :keep="3"
+  :start="2"
+  :groups="[3]"
+  :hl="false"
+/>
+
+<p v-click="2">Period：每隔多久釋放一個 job，下一個 period 開始即 deadline；execution：每個 job 要的 CPU 時間。</p>
+<p v-click="3">Period 4 &lt; 5 &lt; 20，所以 T1 最高、T3 最低。</p>
 
 ---
 layout: figure
