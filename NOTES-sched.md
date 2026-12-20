@@ -394,7 +394,7 @@ NOTE 欄：
 
 講稿：
 
-- 圖：F 抓指令 (Fetch)、D 解碼 (Decode)、E 執行 (Execute)、M 讀寫記憶體 (Memory)、W 寫回 register (Write Back)。最上面一列 PC 是這個 cycle Fetch 從哪個 thread 的 PC 抓指令。
+- 圖：F 抓指令 (Fetch)、D 解碼 (Decode)、E 執行 (Execute)、M 讀寫記憶體 (Memory)、W 寫回 register (Write Back)。最上面一列 Fetch from 是這個 cycle Fetch 從哪個 thread 的 PC 抓指令。Core 有 T0、T1 兩個 PC，一個 hardware thread 一個；Intel Hyper-threading 每個 core 2 個，IBM POWER 的 SMT8 每個 core 8 個。
 - 步驟 1 到 4：T0 的 load、i2、i3、i4 一個 cycle 進一條，cycle 4 時 F、D、E、M 都是 T0 的指令，W 還沒有指令。
 - 步驟 5：load 在 Memory stage 發生 cache miss，要等記憶體很多個 cycle。
 - 步驟 6：換 thread 之前，T0 留在 pipeline 的 i2、i3、i4 要丟掉 (flush)，PC 改成 T1。
@@ -417,7 +417,21 @@ NOTE 欄：
 - 被問到時：fine-grained 的硬體比較複雜，每個 stage 都要記得指令屬於哪個 thread，兩套 register 要能同時使用。
 - 結論：Fine-grained 輪流抓兩個 thread 的指令，miss 時只丟掉 T0 的，Memory 只空 1 個 cycle。
 
-## 第 46 張：Coarse-grained 與 Fine-grained 的比較
+## 第 46 張：SMT：同一個 Cycle 發出兩個 Thread 的指令
+
+動畫：上下兩組 issue slot，一列是一個 slot、一欄是一個 cycle。先出現 fine-grained 並標示空著的 slot 與算式，再出現 SMT 並標示空著的 slot，最後是它的算式。數字是示意：2-wide core，每個 thread 一個 cycle 只有 1 道指令能發出（後面的指令要等前面的結果），T0 load 的資料在 cycle 5 才到。
+
+講稿：
+
+- 步驟 1：第 44、45 張的 pipeline 一個 cycle 只能抓一道指令，這裡換成 2-wide (superscalar) core：每個 cycle 有 2 個 issue slot，最多發出 2 道指令。T0 load 在 cycle 1 cache miss，T0 要等到 cycle 5 才能繼續。
+- 步驟 2：Fine-grained 一個 cycle 只發出一個 thread 的指令。這個 thread 一個 cycle 只有 1 道指令能發出，所以 Slot 2 一直空著，12 個 slot 空 6 個。Cycle 3 本來輪到 T0，T0 在等記憶體，改由 T1 發出。
+- 步驟 3：SMT (simultaneous multithreading) 不必輪流，同一個 cycle 可以同時發出 T0 和 T1 的指令。Intel 的 Hyper-threading 與 AMD Zen 都是 SMT，每個 core 2 個 hardware thread。
+- 步驟 4：Cycle 2 到 4 T0 在等記憶體，只有 T1 有指令能發出，Slot 2 空著。
+- 步驟 5：SMT 只空 12 − 9 = 3 個 slot，是 fine-grained 的一半。
+- 被問到時：fine-grained 與 coarse-grained 在實際的 CPU 上：fine-grained 的例子是 Sun UltraSPARC T1，coarse-grained 的例子是 Intel Itanium 的 Montecito。現在的桌機與伺服器 CPU 多半是 SMT。SMT 也是一個 hardware thread 一個 PC，每個 core 有幾個 hardware thread 就有幾個 PC。
+- 結論：SMT 在同一個 cycle 發出兩個 thread 的指令，12 個 slot 只空 3 個，fine-grained 空 6 個。
+
+## 第 47 張：Coarse-grained 與 Fine-grained 的比較
 
 動畫：逐列揭示兩邊的值。
 
@@ -428,14 +442,14 @@ NOTE 欄：
 - 換 thread 的代價：Coarse-grained flush 後重新填滿 pipeline；Fine-grained 只丟掉卡住的 thread 的指令。
 - 例子中 Memory 沒有產出：Coarse-grained 3 個 cycle（cycle 5 到 7）；Fine-grained 1 個 cycle（cycle 6）。
 
-## 第 47 張：Real-Time：重點是趕上 Deadline，不是速度
+## 第 48 張：Real-Time：重點是趕上 Deadline，不是速度
 
 講稿：
 
 - 錯過 deadline：Soft real-time 不希望發生，但不會立即造成嚴重後果；Hard real-time 造成根本性的失敗
 - 例子：Soft real-time Multimedia streaming；Hard real-time 核電廠控制器
 
-## 第 48 張：Rate-Monotonic (RM)
+## 第 49 張：Rate-Monotonic (RM)
 
 動畫：先講定義；第一下出現 period 與 execution 表格，第二下出現欄位的意思，第三下填入 priority。
 
@@ -445,7 +459,7 @@ NOTE 欄：
 - 第三下之前可先問聽眾：哪個 task 的 priority 最高？
 - 例子：T1 = (4, 1)、T2 = (5, 2)、T3 = (20, 5)，格式為 (period, execution)：period 是每隔多久釋放一個新的 job，execution 是每個 job 需要的 CPU 時間，deadline 是下一個 period 開始的時間。T1 每 4 ms 要 1 ms 的 CPU；period 4 小於 5 小於 20，所以 priority T1 最高、T3 最低。
 
-## 第 49 張：Rate-Monotonic 的排程
+## 第 50 張：Rate-Monotonic 的排程
 
 講稿：
 
@@ -458,7 +472,7 @@ NOTE 欄：
 - 補充：CPU 使用率 = 1/4 + 2/5 + 5/20 = 0.9 (90 %)。三個 task 的上界 3(2^(1/3) − 1) ≈ 78 %，90 % 超過上界，因此上界無法保證，要像這張一樣畫出 20 ms 內的排程確認；這組剛好每個 job 都趕上 deadline。
 - 補充：RM 在 fixed-priority 演算法中是最佳的：RM 排不出來的 task set，其他 fixed-priority 演算法也排不出來。
 
-## 第 50 張：Earliest-Deadline-First (EDF)
+## 第 51 張：Earliest-Deadline-First (EDF)
 
 動畫：先講定義；第一下出現 period 與 execution 表格，第二下出現欄位的意思，第三下填入第一個 deadline。
 
@@ -467,7 +481,7 @@ NOTE 欄：
 - Earliest-Deadline-First：Dynamic-priority：目前 job 的 deadline 越早，priority 越高，因此同一個 task 的 priority 會隨 deadline 改變。
 - 例子：T1 = (2, 0.9)、T2 = (5, 2.3)，格式為 (period, execution)：period 是每隔多久釋放一個新的 job，execution 是每個 job 需要的 CPU 時間，deadline 是下一個 period 開始的時間。例如 T1 在 0 ms 釋放的 job 必須在 2 ms 前做完 0.9 ms。
 
-## 第 51 張：Earliest-Deadline-First 的排程
+## 第 52 張：Earliest-Deadline-First 的排程
 
 講稿：
 
@@ -479,13 +493,13 @@ NOTE 欄：
 - 補充：Process 變成可執行時要告知系統它的 deadline，scheduler 才能比較；EDF 不需要 process 是週期性的，每次的 CPU burst 也不需固定。
 - 補充：CPU 使用率 = 0.9/2 + 2.3/5 = 0.91 (91 %)。理論上使用率到 100 % 的 task set EDF 都排得出來，實務上 context switch 與 interrupt 的 overhead 讓 100 % 做不到。
 
-## 第 52 張：Q4．EDF 與 Rate-Monotonic 的主要差別是什麼？
+## 第 53 張：Q4．EDF 與 Rate-Monotonic 的主要差別是什麼？
 
 講稿：
 
 - 先讓大家選，再按下一步公布答案：C。RM 依 period 給固定的 priority；EDF 每次依目前 job 的 deadline 重新決定，所以同一個 task 有時高、有時低。
 
-## 第 53 張：Operating System Examples
+## 第 54 張：Operating System Examples
 
 動畫：各作業系統逐一說明。
 
@@ -493,20 +507,20 @@ NOTE 欄：
 
 - | 系統 | 做法 | Priority 與 time quantum |；| --- | --- | --- |；| Solaris | Priority-based multilevel feedback queue，六種 class | Priority 越高，time slice 越小 |；| Windows XP | Multilevel feedback queue，priority 0 到 31，同層 RR | Real-time class 以外 priority 會動態改變 |；| Linux | Preemptive priority，2.6 版起 kernel mode 也可被搶 | 數字越小越高；O(1) scheduler 中 priority 越高則 quantum 越長 |
 
-## 第 54 張：Linux Scheduler 的兩個 Priority 範圍
+## 第 55 張：Linux Scheduler 的兩個 Priority 範圍
 
 講稿：
 
 - Priority 範圍：Real-time task 0 到 99；其他 task 100 到 139
 - Priority 類型：Real-time task Static；其他 task 依 interactivity 動態調整
 
-## 第 55 張：重點整理
+## 第 56 張：重點整理
 
 講稿：
 
 - Non-preemptive 只在 process 進入 waiting 或結束時換；preemptive 在 interrupt 或 I/O 完成時也能換。；Completion − arrival − burst。；同時到達時平均 waiting time 最小，preemptive 版又稱 SRTF。；Priority scheduling 用 aging 避免 starvation。；太大等於 FCFS，太小 overhead 高。
 
-## 第 56 張：Process Scheduling
+## 第 57 張：Process Scheduling
 
 講稿：
 

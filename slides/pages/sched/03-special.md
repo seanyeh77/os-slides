@@ -101,7 +101,7 @@ takeaway: Coarse-grained 只在 stall 時換 thread，換之前要 flush，Memor
   :pc="[['T0', 1], ['T0', 2], ['T0', 3], ['T0', 4], ['T1', 6, 6]]"
   :gap="{ cycles: [5, 6, 7], from: 8, label: 'no output: 3 cycles' }"
   :captions="[
-    'Fetch 從 T0 的 PC 抓 load，每個 cycle 往下一個 stage：F 抓指令、D 解碼、E 執行、M 讀寫記憶體、W 寫回 register。',
+    'Core 有 T0、T1 兩個 PC，Fetch from 是這個 cycle 用哪一個。Fetch 從 T0 的 PC 抓 load，每個 cycle 往下一個 stage：F 抓指令、D 解碼、E 執行、M 讀寫記憶體、W 寫回 register。',
     'T0 i2 晚一個 cycle 進 Fetch，跟在 load 後面。',
     'T0 i3 再晚一個 cycle。',
     'Cycle 4 時 F、D、E、M 都是 T0 的指令。',
@@ -132,7 +132,7 @@ takeaway: Fine-grained 輪流抓兩個 thread 的指令，miss 時只丟掉 T0 �
   :pc="[['T0', 1], ['T1', 2], ['T0', 3], ['T1', 4], ['T1', 7, 7]]"
   :gap="{ cycles: [6], from: 8, label: 'no output: 1 cycle' }"
   :captions="[
-    'Cycle 1：Fetch 從 T0 的 PC 抓 load。',
+    'Core 有 T0、T1 兩個 PC，Fetch from 是這個 cycle 用哪一個。Cycle 1：Fetch 從 T0 的 PC 抓 load。',
     'Cycle 2：Fetch 換成從 T1 的 PC 抓 T1 i1，兩個 thread 的指令同時在 pipeline 裡。',
     'Cycle 3：輪回 T0，抓 T0 i2。每道指令帶著自己的 thread 編號。',
     'Cycle 4：輪到 T1，抓 T1 i2。',
@@ -140,6 +140,31 @@ takeaway: Fine-grained 輪流抓兩個 thread 的指令，miss 時只丟掉 T0 �
     '只丟掉 T0 自己的 i2，T1 的指令不受影響，照常往下走。',
     'T0 在等記憶體，cycle 5 Fetch 只從 T1 的 PC 抓 T1 i3。',
     'Memory stage 只有 cycle 6 沒有產出（原本是 T0 i2 的位置），共 1 個 cycle。',
+  ]"
+/>
+
+---
+layout: figure
+chapter: Ch 3 · Special Scheduling Issues
+clicks: 4
+takeaway: SMT 在同一個 cycle 發出兩個 thread 的指令，12 個 slot 只空 3 個，fine-grained 空 6 個。
+---
+
+# SMT：同一個 Cycle 發出兩個 Thread 的指令
+
+<IssueSlots
+  :groups="[
+    { name: 'Fine-grained', from: 1, mark: 2, count: ['$\\text{empty} = 12 - 6 = 6$', 2],
+      slots: [['T0 load', 'T1 i1', 'T1 i2', 'T1 i3', 'T0 i2', 'T1 i4'], ['', '', '', '', '', '']] },
+    { name: 'SMT', from: 3, mark: 4, count: ['$\\text{empty} = 12 - 9 = 3$', 5],
+      slots: [['T0 load', 'T1 i2', 'T1 i3', 'T1 i4', 'T0 i2', 'T0 i3'], ['T1 i1', '', '', '', 'T1 i5', 'T1 i6']] },
+  ]"
+  :captions="[
+    '2-wide core 每個 cycle 有 2 個 slot。T0 load cache miss，T0 等到 cycle 5 才繼續。',
+    'Fine-grained 一個 cycle 只發出一個 thread 的 1 道指令，Slot 2 全空。',
+    'SMT (simultaneous multithreading)：同一個 cycle 同時發出 T0 和 T1 的指令，例如 Intel Hyper-threading。',
+    'Cycle 2 到 4 T0 在等記憶體，只有 T1 能發出，Slot 2 空著。',
+    'SMT 只空 3 個 slot，是 fine-grained 的一半。',
   ]"
 />
 

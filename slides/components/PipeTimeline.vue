@@ -47,7 +47,7 @@ const gapR = computed(() => x(Math.max(...props.gap.cycles)) + CW)
     <svg :viewBox="`-4 -4 1608 ${VH + 8}`" width="1600" role="img" :data-busy="busy ? '' : null"
       aria-label="Pipeline timing table: instructions by cycle">
       <text v-for="c in CYCLES" :key="'c' + c" :x="x(c) + CW / 2" :y="HEAD - 8" text-anchor="middle" class="pt-mut">Cycle {{ c }}</text>
-      <text :x="LW" :y="PCY + PCH / 2 + 9" text-anchor="end" class="pt-mut">PC</text>
+      <text :x="LW" :y="PCY + PCH / 2 + 9" text-anchor="end" class="pt-mut">Fetch from</text>
       <g v-for="([t, from, mark], i) in pc" :key="'p' + i" class="pt-f" :class="{ 'pt-off': !since(from) }">
         <rect :x="x(i + 1) + CW / 2 - 44" :y="PCY" width="88" :height="PCH" class="pt-pc" :class="{ 'pt-mark': step === mark }" />
         <text :x="x(i + 1) + CW / 2" :y="PCY + PCH / 2 + 9" text-anchor="middle" class="pt-b">{{ t }}</text>
