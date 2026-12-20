@@ -152,43 +152,163 @@ options:
 P1 重新進入時執行 turn = 0，覆蓋 P0 的設定，所以 P0 最多等 P1 一次，滿足 bounded waiting。
 
 ---
-layout: textbook
+layout: figure
+chapter: Ch 2 · Software Solutions
+clicks: 4
+---
+
+# CS 包住整個迴圈：Consumer 在 CS 內等資料
+
+<SyncCode
+  :vars="[{name: 'counter', at: ['0', '0', '0', '0', '0']}]"
+  :areas="['Remainder section', 'Entry section', 'Critical section']"
+  :procs="[
+    {name: 'Producer', place: [0, 0, 0, 1, 1], info: ['', '', '', '', '']},
+    {name: 'Consumer', place: [0, 2, 2, 2, 2], info: ['', '', '', '', '']},
+  ]"
+  :acts="['', 'Consumer', 'Consumer', 'Producer', ['Producer', 'Consumer']]"
+  :captions="['entry 與 exit section 包住整個迴圈。buffer 是空的，counter 為 0，computing() 不碰共用資料。', 'Consumer 先到，CS 沒有人，consumer 通過 entry section 進入 CS。', 'Consumer 執行 while (counter == 0)：counter 為 0，它在 CS 內反覆檢查，不會離開。', 'Producer 要放資料，但 consumer 還在 CS 內，producer 停在 entry section 等待。', 'counter 只有 producer 的 counter++ 能改，producer 卻進不了 CS。兩者互相等待，deadlock。等待條件的迴圈要放在 CS 外。']"
+>
+
+```c {1,6,8,13|8|9|1|1,4,9}
+entry section;            /* producer */
+    while (counter == SIZE) ;
+    buffer[in] = item; in = (in + 1) % SIZE;
+    counter++;
+    computing();
+exit section;
+
+entry section;            /* consumer */
+    while (counter == 0) ;
+    item = buffer[out]; out = (out + 1) % SIZE;
+    counter--;
+    computing();
+exit section;
+```
+
+</SyncCode>
+
+---
+layout: figure
+chapter: Ch 2 · Software Solutions
+clicks: 4
+---
+
+# CS 包住 counter 的更新與 computing()
+
+<SyncCode
+  :vars="[{name: 'counter', at: ['1', '2', '2', '2', '1']}]"
+  :areas="['Remainder section', 'Entry section', 'Critical section']"
+  :procs="[
+    {name: 'Producer', place: [0, 2, 2, 2, 0], info: ['', '', '', '', '']},
+    {name: 'Consumer', place: [0, 0, 0, 1, 2], info: ['', '', '', '', ''], late: [4]},
+  ]"
+  :acts="['', 'Producer', 'Producer', 'Consumer', ['Producer', 'Consumer']]"
+  :captions="['CS 只包 counter 的更新與 computing()，等待的迴圈在 CS 外。buffer 有 1 筆資料，counter 為 1。', 'Producer 放好資料，進入 CS 執行 counter++，counter 變成 2。', 'Producer 接著在 CS 內執行 computing()。它不碰共用資料，卻仍佔著 CS。', 'Consumer 取出資料，要執行 counter--，但 producer 還在 CS 內，consumer 只能等待。', 'Producer 做完 computing() 才離開，consumer 進入 CS，counter 回到 1。結果正確，但 consumer 必須等 producer 做完 computing()，效能差。']"
+>
+
+```c {3,6,10,13|4|5|10|6,11}
+while (counter == SIZE) ;     /* producer */
+buffer[in] = item; in = (in + 1) % SIZE;
+entry section;
+    counter++;
+    computing();
+exit section;
+
+while (counter == 0) ;        /* consumer */
+item = buffer[out]; out = (out + 1) % SIZE;
+entry section;
+    counter--;
+    computing();
+exit section;
+```
+
+</SyncCode>
+
+---
+layout: figure
 chapter: Ch 2 · Software Solutions
 clicks: 3
 ---
 
-# Producer 與 Consumer 的 CS 範圍
+# CS 只包 counter++ 與 counter--
 
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
+<SyncCode
+  :vars="[{name: 'counter', at: ['1', '2', '1', '1']}]"
+  :areas="['Remainder section', 'Entry section', 'Critical section']"
+  :procs="[
+    {name: 'Producer', place: [0, 2, 0, 0], info: ['', '', '', '']},
+    {name: 'Consumer', place: [0, 0, 2, 0], info: ['', '', '', ''], late: [2]},
+  ]"
+  :acts="['', 'Producer', ['Producer', 'Consumer'], ['Producer', 'Consumer']]"
+  :captions="['CS 只包 counter++ 與 counter--。buffer 有 1 筆資料，counter 為 1。', 'Producer 放好資料，進入 CS 執行 counter++，counter 變成 2，隨即離開。', 'Producer 在 CS 外執行 computing()，同時 consumer 進入 CS 執行 counter--，counter 回到 1，不必等待。', 'Consumer 也離開 CS。兩者的 computing() 同時執行，CS 最短，concurrency 最高。']"
+>
 
-```c {2-6|2-6|5-6|5}{at:1}
-while (true) {      // producer
-  while (counter == SIZE) ;
-  buffer[in] = item;
-  in = (in + 1) % SIZE;
-  counter++;
-  computing();
-}
+```c {3,5,10,12|4|6,11|6,13}
+while (counter == SIZE) ;     /* producer */
+buffer[in] = item; in = (in + 1) % SIZE;
+entry section;
+    counter++;
+exit section;
+computing();
+
+while (counter == 0) ;        /* consumer */
+item = buffer[out]; out = (out + 1) % SIZE;
+entry section;
+    counter--;
+exit section;
+computing();
 ```
 
-```c {2-6|2-6|5-6|5}{at:1}
-while (true) {      // consumer
-  while (counter == 0) ;
-  item = buffer[out];
-  out = (out + 1) % SIZE;
-  counter--;
-  computing();
-}
+</SyncCode>
+
+---
+layout: figure
+chapter: Ch 2 · Software Solutions
+clicks: 4
+---
+
+# 兩個 Producer 寫入同一格 buffer[in]
+
+<SyncCode
+  :vars="[{name: 'buffer', at: [['-', '-', '-'], ['A', '-', '-'], ['B', '-', '-'], ['B', '-', '-'], ['B', '-', '-']]}, {name: 'in', at: ['0', '0', '0', '1', '2']}, {name: 'counter', at: ['0', '0', '0', '1', '2']}]"
+  :areas="['Remainder section', 'Entry section', 'Critical section']"
+  :procs="[
+    {name: 'Producer 1', place: [0, 0, 0, 0, 2], info: ['A', 'A', 'A', 'A', 'A'], late: [4]},
+    {name: 'Producer 2', place: [0, 0, 0, 2, 0], info: ['B', 'B', 'B', 'B', 'B']},
+  ]"
+  :acts="['', 'Producer 1', 'Producer 2', 'Producer 2', 'Producer 1']"
+  :captions="['兩個 producer 執行同一段程式，要放入的資料分別是 A 與 B。CS 只包 counter++。buffer 是空的，- 表示空格，in 與 counter 為 0。', 'Producer 1 執行 buffer[in] = item：in 為 0，A 寫入第 0 格。', 'Producer 1 還沒更新 in 就切換到 Producer 2。in 仍為 0，B 也寫入第 0 格，蓋掉 A。', 'Producer 2 更新 in 為 1，進入 CS，counter 變成 1。', 'Producer 1 繼續執行：in 變成 2，counter 變成 2，但 buffer 只有第 0 格的 B，A 不見了。有多個 producer 時，buffer[in] 與 in 也要放進 CS。']"
+>
+
+```c {4-6|2|2|3-5|2-5}
+while (counter == SIZE) ;
+buffer[in] = item;
+in = (in + 1) % SIZE;
+entry section;
+    counter++;
+exit section;
+computing();
 ```
 
-</div>
+</SyncCode>
+
+---
+layout: reference
+chapter: Ch 2 · Software Solutions
+clicks: 0
+---
+
+# 小結：Producer 與 Consumer 的 CS 範圍
 
 <RevealTable
-  :head="['包在 CS 內的程式', '結果']"
+  :start="-3"
+  :hl="false"
+  :head="['CS 包住的程式', '結果']"
   :rows="[
-    ['整個迴圈，包含 <code>while (counter == 0) ;</code>', '錯誤：consumer 在 CS 內等資料，producer 進不了 CS，deadlock'],
-    ['<code>counter++</code> 與 <code>computing()</code>', '正確，但 computing 也被鎖住，效能差'],
-    ['只有 <code>counter++</code> 與 <code>counter--</code>', '只有一個 producer 與一個 consumer 時正確，concurrency 最高'],
+    ['整個迴圈，包含 <code>while (counter == 0) ;</code>', '錯誤：consumer 在 CS 內等 counter 變大，producer 進不了 CS 執行 counter++，兩者互相等待，deadlock'],
+    ['<code>counter++</code> 與 <code>computing()</code>', '正確，但 computing() 不碰共用資料也佔著 CS，另一方只能等待，效能差'],
+    ['只有 <code>counter++</code> 與 <code>counter--</code>', '一個 producer 與一個 consumer 時正確，concurrency 最高；多個 producer 時 buffer[in] 與 in 也要放進 CS'],
   ]"
 />
 
