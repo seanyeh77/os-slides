@@ -22,7 +22,7 @@
 | 12 | Q1．CS 沒有人在用，兩個想進入的 process 卻都在等，違反哪一項？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
 | 13 | 小結：Race Condition 與 Critical Section | animated | 出現 | 逐列揭示，一列一個比較項目 | 3 | 保留多步：每一列是不同的概念，逐列對照 | reference |  |  |  |
 | 14 | Software Solutions | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
-| 15 | P0 與 P1 依 turn 輪流進入 CS | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | P0 與 P1，turn 初始 0，P1 先到 | 示意：SyncCode 的例子，不是實際執行 | turn 0 → P1 等待 → P0 進入 CS → P0 離開：turn 1，P1 進入 → P1 離開：turn 0 |
+| 15 | Strict Alternation：P0 與 P1 依 turn 輪流進入 CS | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | P0 與 P1，turn 初始 0，P1 先到 | 示意：SyncCode 的例子，不是實際執行 | turn 0 → P1 等待 → P0 進入 CS → P0 離開：turn 1，P1 進入 → P1 離開：turn 0 |
 | 16 | 以 turn 輪流的分析 | animated | 出現 | 逐列揭示兩邊的值 | 3 | 保留多步：每一步都是先讓聽眾判斷的問題 | compare |  |  |  |
 | 17 | Peterson：P0 與 P1 同時想進入 | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 6 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | P0 與 P1 同時想進入，turn 初始 0 | 示意：SyncCode 的例子，不是實際執行 | flag [F, F] → P0：flag[0] TRUE → P1：flag[1] TRUE → P0：turn 1 → P1：turn 0 → P0 進入 CS，P1 等待 → P0 離開：flag[0] FALSE，P1 進入 |
 | 18 | Peterson's Solution 的證明 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |

@@ -10,7 +10,7 @@
   {"say": "Nothing detects the error: no fault or exception is raised, one update is silently lost; the outcome depends on the order of access, which is a race condition", "kind": "failure", "must": true, "any": ["race condition", "競爭條件", "競態", "lost update", "更新遺失", "沒有任何錯誤", "沒有任何錯誤訊息"]},
   {"say": "Fix: make the three-instruction sequence a critical section so only one process manipulates the variable at a time (mutual exclusion)", "kind": "failure", "must": false, "reason": "The remedy is usually introduced on the following slides; this slide can stop at showing the wrong result.", "any": ["critical section", "臨界區", "mutual exclusion", "互斥", "同步", "synchronize"]}
 ]},
-{"n": 15, "title": "P0 與 P1 依 turn 輪流進入 CS", "items": [
+{"n": 15, "title": "Strict Alternation：P0 與 P1 依 turn 輪流進入 CS", "items": [
   {"say": "turn starts at 0, so it is P0's turn first", "kind": "step", "must": true, "any": ["turn = 0", "turn=0", "turn 為 0", "turn 是 0", "初始為 0", "輪到 P0"]},
   {"say": "Before entering, each process checks whether turn equals its own number", "kind": "check", "must": true, "any": ["turn == 0", "turn == 1", "turn != 0", "turn != 1", "檢查 turn", "turn 是不是", "turn 是否", "turn 等於"]},
   {"say": "P1 finds turn is not 1 and busy-waits in its while loop", "kind": "failure", "must": true, "any": ["P1 等待", "P1 等", "P1 只能等", "P1 在 while", "busy wait", "一直檢查", "P1 waits", "P1 不能進"]},

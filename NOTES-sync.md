@@ -124,7 +124,7 @@ NOTE 欄：
 
 - 2.1 以 turn 輪流；2.2 Peterson's Solution；2.3 Bakery Algorithm
 
-## 第 15 張：P0 與 P1 依 turn 輪流進入 CS
+## 第 15 張：Strict Alternation：P0 與 P1 依 turn 輪流進入 CS
 
 圖說：
 

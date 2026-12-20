@@ -16,7 +16,7 @@ chapter: Ch 2 · Software Solutions
 clicks: 4
 ---
 
-# P0 與 P1 依 turn 輪流進入 CS
+# Strict Alternation：P0 與 P1 依 turn 輪流進入 CS
 
 <SyncCode
   :vars="[{name: 'turn', at: ['0', '0', '0', '1', '0']}]"
