@@ -394,10 +394,10 @@ NOTE 欄：
 
 講稿：
 
-- 圖：F 抓指令 (Fetch)、D 解碼 (Decode)、E 執行 (Execute)、M 讀寫記憶體 (Memory)、W 寫回 register (Write Back)。最上面一列 Fetch from 是這個 cycle Fetch 從哪個 thread 的 PC 抓指令。Core 有 T0、T1 兩個 PC，一個 hardware thread 一個；Intel Hyper-threading 每個 core 2 個，IBM POWER 的 SMT8 每個 core 8 個。
-- 步驟 1 到 4：T0 的 load、i2、i3、i4 一個 cycle 進一條，cycle 4 時 F、D、E、M 都是 T0 的指令，W 還沒有指令。
+- 圖：F 抓指令 (Fetch)、D 解碼 (Decode)、E 執行 (Execute)、M 讀寫記憶體 (Memory)、W 寫回 register (Write Back)。最上面兩列是 T0 PC 與 T1 PC，格子裡是這個 cycle 開始時 PC 的值（示意位址，一道指令 4 byte），有顏色的是這個 cycle Fetch 用的 PC。一個 hardware thread 一個 PC：Intel Hyper-threading 每個 core 2 個，IBM POWER 的 SMT8 每個 core 8 個。
+- 步驟 1 到 4：T0 PC 從 0x100 每個 cycle 加 4，T0 的 load、i2、i3、i4 一個 cycle 進一條，T1 PC 一直停在 0x200。Cycle 4 時 F、D、E、M 都是 T0 的指令，W 還沒有指令。
 - 步驟 5：load 在 Memory stage 發生 cache miss，要等記憶體很多個 cycle。
-- 步驟 6：換 thread 之前，T0 留在 pipeline 的 i2、i3、i4 要丟掉 (flush)，PC 改成 T1。
+- 步驟 6：換 thread 之前，T0 留在 pipeline 的 i2、i3、i4 要丟掉 (flush)，T0 PC 退回 i2 的 0x104，之後從 i2 重新抓。Fetch 改用 T1 PC。
 - 步驟 7：T1 i1 在 cycle 5 才進 Fetch，cycle 8 才到 Memory，cycle 9 寫回。
 - 步驟 8：Memory stage 在 cycle 5 到 7 沒有產出，共 3 個 cycle，這就是 coarse-grained 換 thread 的代價。
 - 為什麼要 flush：coarse 的 pipeline 一次只服務一個 thread，跟在 load 後面的指令都是 T0 的，不能和 T1 的指令混在一起，只能丟掉再從頭填 T1。
@@ -409,23 +409,23 @@ NOTE 欄：
 
 講稿：
 
-- 步驟 1 到 4：Fetch 每個 cycle 輪流從 T0、T1 的 PC 抓指令：T0 load、T1 i1、T0 i2、T1 i2。Pipeline 裡同時有兩個 thread 的指令，每道指令帶著自己的 thread 編號，每個 stage 依編號使用那個 thread 的 register。
+- 步驟 1 到 4：Fetch 每個 cycle 輪流用 T0 PC 與 T1 PC 抓指令：T0 load、T1 i1、T0 i2、T1 i2。沒用到的 PC 保持原值，例如 cycle 2 T0 PC 停在 0x104。Pipeline 裡同時有兩個 thread 的指令，每道指令帶著自己的 thread 編號，每個 stage 依編號使用那個 thread 的 register。
 - 步驟 5：和第 44 張一樣，load 在 cycle 4 的 Memory stage 發生 cache miss。
 - 步驟 6：只丟掉 T0 自己的 i2，T1 的指令照常往下走。
-- 步驟 7：T0 在等記憶體，cycle 5 的 Fetch 只從 T1 的 PC 抓 T1 i3。
+- 步驟 7：T0 PC 退回被丟掉的 i2 的 0x104，T0 在等記憶體，cycle 5 的 Fetch 只用 T1 PC 抓 T1 i3。
 - 步驟 8：Memory stage 只有 cycle 6 沒有產出，那原本是 T0 i2 的位置，共 1 個 cycle；第 44 張是 3 個。
 - 被問到時：fine-grained 的硬體比較複雜，每個 stage 都要記得指令屬於哪個 thread，兩套 register 要能同時使用。
 - 結論：Fine-grained 輪流抓兩個 thread 的指令，miss 時只丟掉 T0 的，Memory 只空 1 個 cycle。
 
 ## 第 46 張：SMT：同一個 Cycle 發出兩個 Thread 的指令
 
-動畫：上下兩組 issue slot，一列是一個 slot、一欄是一個 cycle。先出現 fine-grained 並標示空著的 slot 與算式，再出現 SMT 並標示空著的 slot，最後是它的算式。數字是示意：2-wide core，每個 thread 一個 cycle 只有 1 道指令能發出（後面的指令要等前面的結果），T0 load 的資料在 cycle 5 才到。
+動畫：上下兩組 issue slot，一列是一個 slot、一欄是一個 cycle。每組上面兩列是 T0 PC 與 T1 PC，格子裡是那個 thread 下一道指令的位址，有顏色的是這個 cycle 有指令發出的 thread。先出現 fine-grained 並標示空著的 slot 與算式，再出現 SMT 並標示空著的 slot，最後是它的算式。數字是示意：2-wide core，每個 thread 一個 cycle 只有 1 道指令能發出（後面的指令要等前面的結果），T0 load 的資料在 cycle 5 才到。
 
 講稿：
 
-- 步驟 1：第 44、45 張的 pipeline 一個 cycle 只能抓一道指令，這裡換成 2-wide (superscalar) core：每個 cycle 有 2 個 issue slot，最多發出 2 道指令。T0 load 在 cycle 1 cache miss，T0 要等到 cycle 5 才能繼續。
-- 步驟 2：Fine-grained 一個 cycle 只發出一個 thread 的指令。這個 thread 一個 cycle 只有 1 道指令能發出，所以 Slot 2 一直空著，12 個 slot 空 6 個。Cycle 3 本來輪到 T0，T0 在等記憶體，改由 T1 發出。
-- 步驟 3：SMT (simultaneous multithreading) 不必輪流，同一個 cycle 可以同時發出 T0 和 T1 的指令。Intel 的 Hyper-threading 與 AMD Zen 都是 SMT，每個 core 2 個 hardware thread。
+- 步驟 1：第 44、45 張的 pipeline 一個 cycle 只能抓一道指令，這裡換成 2-wide (superscalar) core：每個 cycle 有 2 個 issue slot，最多發出 2 道指令。T0 load 在 cycle 1 cache miss，T0 PC 停在 0x104，等到 cycle 5 才能繼續。
+- 步驟 2：Fine-grained 一個 cycle 只用一個 PC，只發出一個 thread 的指令。這個 thread 一個 cycle 只有 1 道指令能發出，所以 Slot 2 一直空著，12 個 slot 空 6 個。Cycle 3 本來輪到 T0，T0 在等記憶體，改由 T1 發出。
+- 步驟 3：SMT (simultaneous multithreading) 不必輪流，同一個 cycle 可以同時用 T0 PC 與 T1 PC，發出兩個 thread 的指令，例如 cycle 1、5、6 兩個 PC 都有顏色。Intel 的 Hyper-threading 與 AMD Zen 都是 SMT，每個 core 2 個 hardware thread。
 - 步驟 4：Cycle 2 到 4 T0 在等記憶體，只有 T1 有指令能發出，Slot 2 空著。
 - 步驟 5：SMT 只空 12 − 9 = 3 個 slot，是 fine-grained 的一半。
 - 被問到時：fine-grained 與 coarse-grained 在實際的 CPU 上：fine-grained 的例子是 Sun UltraSPARC T1，coarse-grained 的例子是 Intel Itanium 的 Montecito。現在的桌機與伺服器 CPU 多半是 SMT。SMT 也是一個 hardware thread 一個 PC，每個 core 有幾個 hardware thread 就有幾個 PC。

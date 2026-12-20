@@ -98,16 +98,16 @@ takeaway: Coarse-grained 只在 stall 時換 thread，換之前要 flush，Memor
     { t: 'T0 i4', start: 4, stages: 1, from: 4, flush: 6 },
     { t: 'T1 i1', start: 5, stages: 5, from: 7 },
   ]"
-  :pc="[['T0', 1], ['T0', 2], ['T0', 3], ['T0', 4], ['T1', 6, 6]]"
+  :pc="[['0x100', '0x200', 'T0', 1], ['0x104', '0x200', 'T0', 2], ['0x108', '0x200', 'T0', 3], ['0x10C', '0x200', 'T0', 4], ['0x104', '0x200', 'T1', 6, 6]]"
   :gap="{ cycles: [5, 6, 7], from: 8, label: 'no output: 3 cycles' }"
   :captions="[
-    'Core 有 T0、T1 兩個 PC，Fetch from 是這個 cycle 用哪一個。Fetch 從 T0 的 PC 抓 load，每個 cycle 往下一個 stage：F 抓指令、D 解碼、E 執行、M 讀寫記憶體、W 寫回 register。',
-    'T0 i2 晚一個 cycle 進 Fetch，跟在 load 後面。',
-    'T0 i3 再晚一個 cycle。',
+    'Core 有 T0 PC 與 T1 PC，有顏色的是這個 cycle Fetch 用的 PC。Fetch 從 T0 PC 的 0x100 抓 load。',
+    'Load 每個 cycle 往下一個 stage：F 抓指令、D 解碼、E 執行、M 讀寫記憶體、W 寫回 register。T0 PC 加 4，抓 T0 i2。',
+    'T0 i3 再晚一個 cycle，T1 PC 一直停在 0x200。',
     'Cycle 4 時 F、D、E、M 都是 T0 的指令。',
     'Cycle 4：load 在 Memory stage 發生 cache miss，要等記憶體很多個 cycle，還不能進 W。',
-    '換 thread：T0 的 i2、i3、i4 還沒做完就丟掉 (flush)，PC 改成 T1。',
-    'T1 i1 在 cycle 5 才從 T1 的 PC 抓進 Fetch，cycle 8 到 Memory，cycle 9 寫回。',
+    '換 thread：T0 的 i2、i3、i4 丟掉 (flush)，T0 PC 退回 i2 的 0x104，Fetch 改用 T1 PC。',
+    'T1 i1 在 cycle 5 才從 T1 PC 抓進 Fetch，cycle 8 到 Memory，cycle 9 寫回。',
     'Memory stage 在 cycle 5 到 7 沒有產出，共 3 個 cycle。',
   ]"
 />
@@ -129,16 +129,16 @@ takeaway: Fine-grained 輪流抓兩個 thread 的指令，miss 時只丟掉 T0 �
     { t: 'T1 i2', start: 4, stages: 5, from: 4 },
     { t: 'T1 i3', start: 5, stages: 5, from: 7 },
   ]"
-  :pc="[['T0', 1], ['T1', 2], ['T0', 3], ['T1', 4], ['T1', 7, 7]]"
+  :pc="[['0x100', '0x200', 'T0', 1], ['0x104', '0x200', 'T1', 2], ['0x104', '0x204', 'T0', 3], ['0x108', '0x204', 'T1', 4], ['0x104', '0x208', 'T1', 7, 7]]"
   :gap="{ cycles: [6], from: 8, label: 'no output: 1 cycle' }"
   :captions="[
-    'Core 有 T0、T1 兩個 PC，Fetch from 是這個 cycle 用哪一個。Cycle 1：Fetch 從 T0 的 PC 抓 load。',
-    'Cycle 2：Fetch 換成從 T1 的 PC 抓 T1 i1，兩個 thread 的指令同時在 pipeline 裡。',
-    'Cycle 3：輪回 T0，抓 T0 i2。每道指令帶著自己的 thread 編號。',
-    'Cycle 4：輪到 T1，抓 T1 i2。',
+    'Core 有 T0 PC 與 T1 PC，有顏色的是這個 cycle Fetch 用的 PC。Cycle 1：Fetch 用 T0 PC 抓 load。',
+    'Cycle 2：Fetch 換用 T1 PC 抓 T1 i1，T0 PC 留在 0x104。兩個 thread 的指令同時在 pipeline 裡。',
+    'Cycle 3：輪回 T0 PC，抓 T0 i2。每道指令帶著自己的 thread 編號。',
+    'Cycle 4：輪到 T1 PC，抓 T1 i2。',
     'Cycle 4：load 在 Memory stage 發生 cache miss，要等記憶體，還不能進 W。',
     '只丟掉 T0 自己的 i2，T1 的指令不受影響，照常往下走。',
-    'T0 在等記憶體，cycle 5 Fetch 只從 T1 的 PC 抓 T1 i3。',
+    'T0 PC 退回 i2 的 0x104 等記憶體，cycle 5 Fetch 只用 T1 PC 抓 T1 i3。',
     'Memory stage 只有 cycle 6 沒有產出（原本是 T0 i2 的位置），共 1 個 cycle。',
   ]"
 />
@@ -160,9 +160,9 @@ takeaway: SMT 在同一個 cycle 發出兩個 thread 的指令，12 個 slot 只
       slots: [['T0 load', 'T1 i2', 'T1 i3', 'T1 i4', 'T0 i2', 'T0 i3'], ['T1 i1', '', '', '', 'T1 i5', 'T1 i6']] },
   ]"
   :captions="[
-    '2-wide core 每個 cycle 有 2 個 slot。T0 load cache miss，T0 等到 cycle 5 才繼續。',
-    'Fine-grained 一個 cycle 只發出一個 thread 的 1 道指令，Slot 2 全空。',
-    'SMT (simultaneous multithreading)：同一個 cycle 同時發出 T0 和 T1 的指令，例如 Intel Hyper-threading。',
+    '2-wide core 每個 cycle 有 2 個 slot。有顏色的 PC 是這個 cycle 有指令發出的 thread。',
+    'T0 load cache miss，T0 PC 停在 0x104 到 cycle 5。Fine-grained 一個 cycle 只用一個 PC，Slot 2 全空。',
+    'SMT (simultaneous multithreading)：同一個 cycle 同時用 T0 PC 與 T1 PC，例如 Intel Hyper-threading。',
     'Cycle 2 到 4 T0 在等記憶體，只有 T1 能發出，Slot 2 空著。',
     'SMT 只空 3 個 slot，是 fine-grained 的一半。',
   ]"
