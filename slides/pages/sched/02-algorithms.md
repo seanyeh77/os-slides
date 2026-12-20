@@ -371,7 +371,7 @@ clicks: 3
 # Multilevel Feedback Queue
 
 <RevealTable
-  :head="['Queue', 'Algorithm', '何時執行', '沒做完時']"
+  :head="['Queue', 'Algorithm', '何時執行', 'Process 沒做完時']"
   :rows="[
     ['$Q_0$', 'RR，quantum 8 ms', '有 process 就執行', '降到 $Q_1$'],
     ['$Q_1$', 'RR，quantum 16 ms', '$Q_0$ 空時', '降到 $Q_2$'],
@@ -398,8 +398,8 @@ clicks: 1
   :rows="[
     ['Queue 的數量', '3 個'],
     ['每個 queue 的 algorithm', 'Q0、Q1 為 RR，Q2 為 FCFS'],
-    ['何時升級', '等太久時提高一層 (aging)'],
-    ['何時降級', '用完 quantum 仍沒做完'],
+    ['Process 何時升級', '等太久時提高一層 (aging)'],
+    ['Process 何時降級', '用完 quantum 仍沒做完'],
   ]"
 />
 

@@ -321,7 +321,7 @@ NOTE 欄：
 講稿：
 
 - 逐列說明：Q0 用 RR，quantum 8 ms，有 process 就執行，沒做完降到 Q1；Q1 用 RR，quantum 16 ms，Q0 空時才執行，沒做完降到 Q2；Q2 用 FCFS，Q0、Q1 都空時才執行，沒做完留在 Q2。
-- 「沒做完時」與「何時執行」是兩條不同的規則：前者決定 process 用完 quantum 後排到哪一層，後者決定哪一層先用 CPU。降到下層不是馬上在下層執行，而是排到下層，等上層全部空了才輪到它；一般寫法是 Qi 只在 Q0 到 Qi−1 都空時執行。
+- 「Process 沒做完時」與「何時執行」是兩條不同的規則：前者決定 process 用完 quantum 後排到哪一層，後者決定哪一層先用 CPU。降到下層不是馬上在下層執行，而是排到下層，等上層全部空了才輪到它；一般寫法是 Qi 只在 Q0 到 Qi−1 都空時執行。
 - 例子：一個需要 30 ms 的 process 先在 Q0 跑 8 ms，降到 Q1；Q0 空了以後在 Q1 跑 16 ms，還剩 6 ms，降到 Q2；Q0、Q1 都空了才跑完剩下的 6 ms。
 - 短 burst 的 I/O-bound process 在 Q0 的 8 ms 內就做完，一直留在高 priority。
 - 被問到時：下層執行中，上層來了新 process，上層的 process 會搶走 CPU (preemptive)。
@@ -332,7 +332,7 @@ NOTE 欄：
 
 講稿：
 
-- | 參數 | 範例 |；| --- | --- |；| Queue 的數量 | 3 個 |；| 每個 queue 的 algorithm | Q0、Q1 為 RR，Q2 為 FCFS |；| 何時升級 | 等太久時提高一層 (aging) |；| 何時降級 | 用完 quantum 仍沒做完 |
+- | 參數 | 範例 |；| --- | --- |；| Queue 的數量 | 3 個 |；| 每個 queue 的 algorithm | Q0、Q1 為 RR，Q2 為 FCFS |；| Process 何時升級 | 等太久時提高一層 (aging) |；| Process 何時降級 | 用完 quantum 仍沒做完 |
 
 ## 第 37 張：Evaluation Methods
 
