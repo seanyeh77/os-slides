@@ -20,6 +20,7 @@
 | 13 | I/O Systems | 第 13 章 | https://seanyeh77.github.io/os-slides/io-systems/ | [NOTES-io-systems.md](NOTES-io-systems.md) |
 
 - 入口頁：https://seanyeh77.github.io/os-slides/
+- 每份簡報都能按 `/`（或點下方導覽列的放大鏡）搜尋全部簡報的標題、章節與內文，選一筆就跳到那一頁；別份簡報的結果會開啟那份簡報。索引由 `scripts/slide-index.mjs` 在 build 與 `slidev` 預覽時從原始檔產生（`vite.config.ts`），不必手動維護。定義頁與小測驗以名詞或題目為頁標題，按 `g` 跳頁時也找得到。
 - 講稿（NOTES 檔）逐張列出 NOTE 欄的筆記與講者要說的內容，投影片本身不含講者備註。
 - 事實清單（FACTS 檔）列出過程頁必須有的步驟、檢查與失敗，由沒看過投影片的人只依標題寫。`check-all.sh` 先用它比對投影片與講稿。`must: false` 且 reason 為 `open, see audit` 的項目還沒有決定。
 - 大綱（OUTLINE 檔）逐張寫出這一頁要不要動畫：要動畫的寫做法，不動畫的寫依內容判斷的理由。新增或修改投影片時先改這份表，checker 會拿它和建置出來的簡報逐張對照。
@@ -43,6 +44,7 @@ scripts/check-all.sh --all          # 檢查每份簡報，CI 執行的就是這
 | `slides/site/` | 入口頁 `index.html` 與首頁索引用的 `slides.json`，build 時複製到 `dist/` 根目錄 |
 | `slides/layouts/` | Textbook 版型：cover、textbook、section、quiz、compare、focus、figure、reference、bento、end |
 | `slides/components/` | `Note`、`Tile`、`RevealTable`、分步圖 `Dg` 與外框 `Stepper`、Lecture 5 到 7 用的 `Gantt`、`DgStates`、`DgLanes`、`DgPrec`、`DgRag`、演算法狀態與程式並排的 `SyncCode`（Dining Philosophers 的圓桌是 `DiningTable`）、`TerminalTyping`，以及播放動畫的 `MotionCanvas` |
+| `slides/components/SlideSearch.vue`、`slides/utils/search.js` | 跨簡報搜尋的對話框與比對、排序 |
 | `slides/styles/` | 版型樣式與 ui-design-system 的 teaching preset |
 | `motion/` | Motion Canvas 動畫，見 [motion/README.md](motion/README.md) |
 
