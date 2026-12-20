@@ -84,19 +84,81 @@ takeaway: 一個 core 配兩個 hardware thread，14 個 cycle 中計算的時�
 ---
 layout: figure
 chapter: Ch 3 · Special Scheduling Issues
-clicks: 2
-takeaway: Coarse 的 pipeline 只放一個 thread，換人前要清空；fine 同時放兩個 thread，不必清空。
+clicks: 7
+takeaway: Coarse-grained 只在 stall 時換 thread，換之前要 flush，Memory stage 空了 3 個 cycle。
 ---
 
-# Multithread 一個 Core 的兩種方式
+# Coarse-grained Multithreading：Stall 時才換 Thread
 
-<PipeSwitch
+<PipeTimeline
+  :rows="[
+    { t: 'T0 load', start: 1, stages: 4, from: 1, miss: 5 },
+    { t: 'T0 i2', start: 2, stages: 3, from: 2, flush: 6 },
+    { t: 'T0 i3', start: 3, stages: 2, from: 3, flush: 6 },
+    { t: 'T0 i4', start: 4, stages: 1, from: 4, flush: 6 },
+    { t: 'T1 i1', start: 5, stages: 4, from: 7 },
+  ]"
+  :pc="[['T0', 1], ['T0', 2], ['T0', 3], ['T0', 4], ['T1', 6, 6]]"
+  :gap="{ cycles: [5, 6, 7], from: 8, label: 'no output: 3 cycles' }"
   :captions="[
-    'Coarse-grained：Fetch 只從 T0 的 PC 抓指令，pipeline 裡全是 T0 的指令。T0 的 load 在 Memory stage 發生 cache miss。',
-    '換成 T1 之前，T0 留在 pipeline 的三道指令要丟掉 (flush)，Fetch 改從 T1 的 PC 抓。後面三個 stage 空著，要再等 3 個 cycle 才有產出。',
-    'Fine-grained：Fetch 每個 cycle 輪流從還能執行的 thread 的 PC 抓指令，每道指令帶著自己的 thread 編號。T0 卡住只丟掉 T0 i2，T1 的指令照常往下走。',
+    'Fetch 從 T0 的 PC 抓 load，每個 cycle 往下一個 stage：F 抓指令、D 解碼、E 執行、M 讀寫記憶體。',
+    'T0 i2 晚一個 cycle 進 Fetch，跟在 load 後面。',
+    'T0 i3 再晚一個 cycle。',
+    'Cycle 4 時四個 stage 都是 T0 的指令。',
+    'Cycle 4：load 在 Memory stage 發生 cache miss，要等記憶體很多個 cycle。',
+    '換 thread：T0 的 i2、i3、i4 還沒做完就丟掉 (flush)，PC 改成 T1。',
+    'T1 i1 在 cycle 5 才從 T1 的 PC 抓進 Fetch，cycle 8 到 Memory。',
+    'Memory stage 在 cycle 5 到 7 沒有產出，共 3 個 cycle。',
   ]"
 />
+
+---
+layout: figure
+chapter: Ch 3 · Special Scheduling Issues
+clicks: 7
+takeaway: Fine-grained 輪流抓兩個 thread 的指令，miss 時只丟掉 T0 的，Memory 只空 1 個 cycle。
+---
+
+# Fine-grained Multithreading：每個 Cycle 換 Thread
+
+<PipeTimeline
+  :rows="[
+    { t: 'T0 load', start: 1, stages: 4, from: 1, miss: 5 },
+    { t: 'T1 i1', start: 2, stages: 4, from: 2 },
+    { t: 'T0 i2', start: 3, stages: 2, from: 3, flush: 6 },
+    { t: 'T1 i2', start: 4, stages: 4, from: 4 },
+    { t: 'T1 i3', start: 5, stages: 4, from: 7 },
+  ]"
+  :pc="[['T0', 1], ['T1', 2], ['T0', 3], ['T1', 4], ['T1', 7, 7]]"
+  :gap="{ cycles: [6], from: 8, label: 'no output: 1 cycle' }"
+  :captions="[
+    'Cycle 1：Fetch 從 T0 的 PC 抓 load。',
+    'Cycle 2：Fetch 換成從 T1 的 PC 抓 T1 i1，兩個 thread 的指令同時在 pipeline 裡。',
+    'Cycle 3：輪回 T0，抓 T0 i2。每道指令帶著自己的 thread 編號。',
+    'Cycle 4：輪到 T1，抓 T1 i2。',
+    'Cycle 4：load 在 Memory stage 發生 cache miss。',
+    '只丟掉 T0 自己的 i2，T1 的指令不受影響，照常往下走。',
+    'T0 在等記憶體，cycle 5 Fetch 只從 T1 的 PC 抓 T1 i3。',
+    'Memory stage 只有 cycle 6 沒有產出（原本是 T0 i2 的位置），共 1 個 cycle。',
+  ]"
+/>
+
+---
+layout: compare
+chapter: Ch 3 · Special Scheduling Issues
+corner: 項目
+left: Coarse-grained
+right: Fine-grained
+reveal: true
+clicks: 4
+rows:
+  - [換 thread 的時機, 發生 stall（例如 cache miss）時, 每個 cycle 輪流]
+  - [Pipeline 裡的 thread, 一次只有一個, 同時有多個，指令帶 thread 編號]
+  - [換 thread 的代價, Flush 後重新填滿 pipeline, 只丟掉卡住的 thread 的指令]
+  - [例子中 Memory 沒有產出, 3 個 cycle（cycle 5 到 7）, 1 個 cycle（cycle 6）]
+---
+
+# Coarse-grained 與 Fine-grained 的比較
 
 ---
 layout: compare

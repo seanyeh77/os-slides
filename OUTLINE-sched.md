@@ -51,17 +51,19 @@
 | 41 | Multi-Processor 的考量 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |
 | 42 | Memory Stall | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
 | 43 | 以 Hardware Thread 填補 Memory Stall | animated | 出現 | 分步圖，每一步加入或標示一個元素 | 1 | 只有一步 | figure |  |  |  |
-| 44 | Multithread 一個 Core 的兩種方式 | animated | 出現、標示 | 分步圖：pipeline 四個 stage 在 T0 cache miss 那一刻與下一個 cycle 的內容，先 coarse 再 fine | 2 | 保留多步：先看 coarse 在 miss 時的內容，再看它 flush 的後果，最後與 fine 對照 | figure |  |  |  |
-| 45 | Real-Time：重點是趕上 Deadline，不是速度 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
-| 46 | Rate-Monotonic | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
-| 47 | Rate-Monotonic 的排程 | animated | 出現、移動 | 逐段畫出 Gantt chart | 4 | 保留多步：機制的過程，一步一個動作 | figure | T1 (4, 1)、T2 (5, 2)、T3 (20, 5)，(period, execution) ms，rate-monotonic | 示意：投影片上的例題數字（slides/pages/sched/03-special.md），不是實際執行 | 一開始：0 ms 三個 task 釋放，T1 0 到 1、T2 1 到 3、T3 3 到 4 → T1 4 到 5、T2 5 到 7、T3 7 到 8（T3 累計 2 ms） → T1 8 到 9、T3 9 到 10（累計 3 ms） → T2 10 到 12、T1 12 到 13、T3 13 到 15（累計 5 ms，趕上 deadline 20 ms） → T2 15 到 16、T1 16 到 17、T2 17 到 18，18 到 20 ms 閒置 |
-| 48 | Earliest-Deadline-First | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
-| 49 | Earliest-Deadline-First 的排程 | animated | 出現、移動 | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure | T1 (2, 0.9)、T2 (5, 2.3)，(period, execution) ms，EDF | 示意：投影片上的例題數字（slides/pages/sched/03-special.md），不是實際執行 | 一開始：T1 0 到 0.9、T2 0.9 到 2、T1 2 到 2.9 → 4 ms 時 T2 的 deadline 5 早於 T1 的 6，T2 2.9 到 4.1 做完第一個 job，T1 4.1 到 5 → 5 ms T2 第二個 job（deadline 10）5 到 6，T1 6 到 6.9，T2 6.9 到 8 → T1 8 到 8.9，T2 8.9 到 9.1 做完 2.3 ms，9.1 到 10 ms 閒置 |
-| 50 | Q4．EDF 與 Rate-Monotonic 的主要差別是什麼？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
-| 51 | Operating System Examples | animated | 出現、標示 | 各作業系統逐一說明 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
-| 52 | Linux Scheduler 的兩個 Priority 範圍 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
-| 53 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  |  | 0 |  | bento |  |  |  |
-| 54 | Process Scheduling | static: 結尾頁，只有本份重點與下一份簡報 |  |  | 0 |  | end |  |  |  |
+| 44 | Coarse-grained Multithreading：Stall 時才換 Thread | animated | 出現、標示 | 時序表（指令 × cycle，PipeTimeline）：每按一下加入一條指令，它的 F、D、E、M 依序出現；接著標示 cache miss、T0 的指令變灰 (flush) 與 PC 改成 T1、T1 i1 補進來，最後標示 Memory 空著的 3 個 cycle | 7 | 保留多步：每一步是 pipeline 的一個動作（抓一條指令、miss、flush、換 PC），順序就是重點 | figure | T0 的 load、i2、i3、i4 依序進入 Fetch，load 在 Memory stage cache miss，之後換 T1 i1 | 示意：四個 stage 的 pipeline，每個 stage 1 cycle，不是實際執行 | cycle 1 到 4：T0 load、i2、i3、i4 依序進 Fetch，pipeline 填滿 → cycle 4：load 在 Memory cache miss → cycle 5：T0 i2、i3、i4 被 flush，PC 改成 T1，T1 i1 進 Fetch → cycle 6 到 8：T1 i1 走到 Memory，Memory stage 在 cycle 5 到 7 沒有產出（3 個 cycle） |
+| 45 | Fine-grained Multithreading：每個 Cycle 換 Thread | animated | 出現、標示 | 與第 44 張同一個時序表：Fetch 輪流從 T0、T1 的 PC 抓指令，標示 cache miss，只有 T0 i2 變灰，T1 i3 補進來，最後標示 Memory 空著的 1 個 cycle | 7 | 保留多步：每一步是 pipeline 的一個動作，與第 44 張逐步對照 | figure | Fetch 依序抓 T0 load、T1 i1、T0 i2、T1 i2，load 在 Memory stage cache miss，之後只從 T1 抓 | 示意：四個 stage 的 pipeline，每個 stage 1 cycle，不是實際執行 | cycle 1 到 4：T0 load、T1 i1、T0 i2、T1 i2 輪流進 Fetch → cycle 4：load 在 Memory cache miss → cycle 5：只丟掉 T0 i2，Fetch 抓 T1 i3，Memory 由 T1 i1 產出 → cycle 6：Memory 只空 1 個 cycle |
+| 46 | Coarse-grained 與 Fine-grained 的比較 | animated | 出現 | 逐列揭示兩邊的值，最後一列是同一個例子裡 Memory stage 空著的 cycle 數（3 與 1） | 4 | 保留多步：每一列是不同的比較面向（何時換 thread、pipeline 裡有幾個 thread、換的代價、硬體需求） | compare |  |  |  |
+| 47 | Real-Time：重點是趕上 Deadline，不是速度 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
+| 48 | Rate-Monotonic | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
+| 49 | Rate-Monotonic 的排程 | animated | 出現、移動 | 逐段畫出 Gantt chart | 4 | 保留多步：機制的過程，一步一個動作 | figure | T1 (4, 1)、T2 (5, 2)、T3 (20, 5)，(period, execution) ms，rate-monotonic | 示意：投影片上的例題數字（slides/pages/sched/03-special.md），不是實際執行 | 一開始：0 ms 三個 task 釋放，T1 0 到 1、T2 1 到 3、T3 3 到 4 → T1 4 到 5、T2 5 到 7、T3 7 到 8（T3 累計 2 ms） → T1 8 到 9、T3 9 到 10（累計 3 ms） → T2 10 到 12、T1 12 到 13、T3 13 到 15（累計 5 ms，趕上 deadline 20 ms） → T2 15 到 16、T1 16 到 17、T2 17 到 18，18 到 20 ms 閒置 |
+| 50 | Earliest-Deadline-First | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
+| 51 | Earliest-Deadline-First 的排程 | animated | 出現、移動 | 逐段畫出 Gantt chart | 3 | 保留多步：機制的過程，一步一個動作 | figure | T1 (2, 0.9)、T2 (5, 2.3)，(period, execution) ms，EDF | 示意：投影片上的例題數字（slides/pages/sched/03-special.md），不是實際執行 | 一開始：T1 0 到 0.9、T2 0.9 到 2、T1 2 到 2.9 → 4 ms 時 T2 的 deadline 5 早於 T1 的 6，T2 2.9 到 4.1 做完第一個 job，T1 4.1 到 5 → 5 ms T2 第二個 job（deadline 10）5 到 6，T1 6 到 6.9，T2 6.9 到 8 → T1 8 到 8.9，T2 8.9 到 9.1 做完 2.3 ms，9.1 到 10 ms 閒置 |
+| 52 | Q4．EDF 與 Rate-Monotonic 的主要差別是什麼？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
+| 53 | Operating System Examples | animated | 出現、標示 | 各作業系統逐一說明 | 3 | 保留多步：每一步是不同的概念，各自需要解說 | reference |  |  |  |
+| 54 | Linux Scheduler 的兩個 Priority 範圍 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
+| 55 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  |  | 0 |  | bento |  |  |  |
+| 56 | Process Scheduling | static: 結尾頁，只有本份重點與下一份簡報 |  |  | 0 |  | end |  |  |  |
 
 ## 過程頁
 
