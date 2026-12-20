@@ -60,3 +60,8 @@ html[data-nav-dir="back"]::view-transition-new(vt-main) { animation-name: vt-in-
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* A step that highlights every line ({all}) dims none: keep the code on the plain page, in its syntax colors, without the blue band. */
+.slidev-layout .slidev-code:not(:has(.dishonored, .slidev-code-dishonored)) :is(.line.highlighted, .slidev-code-highlighted) {
+  background: none !important; box-shadow: none !important;
+}
