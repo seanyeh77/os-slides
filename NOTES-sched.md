@@ -460,7 +460,7 @@ NOTE 欄：
 
 ## 第 50 張：Earliest-Deadline-First (EDF)
 
-動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+動畫：先講定義；第一下出現 period 與 execution 表格，第二下出現欄位的意思，第三下填入第一個 deadline。
 
 講稿：
 

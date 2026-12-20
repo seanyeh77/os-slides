@@ -230,14 +230,24 @@ layout: definition
 chapter: Ch 3 · Special Scheduling Issues
 term: Earliest-Deadline-First
 kind: EDF
-clicks: 1
+clicks: 3
 ---
 
 Dynamic-priority：目前 job 的 deadline 越早，priority 越高，因此同一個 task 的 priority 會隨 deadline 改變。
 
 ::example::
 
-T1 = (2, 0.9)、T2 = (5, 2.3)，格式為 (period, execution)：period 是每隔多久釋放一個新的 job，execution 是每個 job 需要的 CPU 時間，deadline 是下一個 period 開始的時間。例如 T1 在 0 ms 釋放的 job 必須在 2 ms 前做完 0.9 ms。
+<RevealTable
+  class="given"
+  :head="['項目', 'T1', 'T2']"
+  :rows="[['Period (ms)', '2', '5'], ['Execution (ms)', '0.9', '2.3'], ['第一個 deadline (ms)', '2', '5']]"
+  :num="[1, 2]"
+  :groups="[2, 0, 1]"
+  :hl="false"
+/>
+
+<p v-click="2">Period：每隔多久釋放一個 job，下一個 period 開始即 deadline；execution：每個 job 要的 CPU 時間。</p>
+<p v-click="3">T1 的第一個 deadline 2 ms 較早，所以 priority 較高。</p>
 
 ---
 layout: figure
