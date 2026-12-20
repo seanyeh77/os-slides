@@ -6,7 +6,7 @@ import Stepper from './Stepper.vue'
 
 // Pipeline timing table of a multithreaded core, one instruction per row and one cycle per column
 // (slides 44 and 45 of sched): coarse-grained and fine-grained use the same frame.
-//   rows  { t: 'T0 load', start: cycle of its Fetch, stages: how many of F D E M it reaches,
+//   rows  { t: 'T0 load', start: cycle of its Fetch, stages: how many of F D E M W it reaches,
 //           from: step it appears, miss: step its Memory cell gets the cache-miss frame,
 //           flush: step its cells turn gray }
 //         The cells of a new row appear one stage after the other, as the instruction moves on.
@@ -27,9 +27,9 @@ const { busy, since } = usePhases(step, (k) => {
   return r ? [120, ...Array(r.stages - 1).fill(CELL_MS)] : []
 })
 
-const STAGES = ['F', 'D', 'E', 'M']
-const CYCLES = 8
-const LW = 170, X0 = 190, CW = 140, G = 8, CH = 50, RG = 8, HEAD = 30, PCY = 40, PCH = 40, R0 = 96
+const STAGES = ['F', 'D', 'E', 'M', 'W']
+const CYCLES = Math.max(...props.rows.map(r => r.start + r.stages - 1))
+const LW = 170, X0 = 190, CW = 124, G = 8, CH = 50, RG = 8, HEAD = 30, PCY = 40, PCH = 40, R0 = 96
 const x = c => X0 + (c - 1) * (CW + G)
 const ry = r => R0 + r * (CH + RG)
 const MY = ry(props.rows.length) + 12

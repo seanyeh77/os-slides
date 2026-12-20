@@ -96,18 +96,18 @@ takeaway: Coarse-grained 只在 stall 時換 thread，換之前要 flush，Memor
     { t: 'T0 i2', start: 2, stages: 3, from: 2, flush: 6 },
     { t: 'T0 i3', start: 3, stages: 2, from: 3, flush: 6 },
     { t: 'T0 i4', start: 4, stages: 1, from: 4, flush: 6 },
-    { t: 'T1 i1', start: 5, stages: 4, from: 7 },
+    { t: 'T1 i1', start: 5, stages: 5, from: 7 },
   ]"
   :pc="[['T0', 1], ['T0', 2], ['T0', 3], ['T0', 4], ['T1', 6, 6]]"
   :gap="{ cycles: [5, 6, 7], from: 8, label: 'no output: 3 cycles' }"
   :captions="[
-    'Fetch 從 T0 的 PC 抓 load，每個 cycle 往下一個 stage：F 抓指令、D 解碼、E 執行、M 讀寫記憶體。',
+    'Fetch 從 T0 的 PC 抓 load，每個 cycle 往下一個 stage：F 抓指令、D 解碼、E 執行、M 讀寫記憶體、W 寫回 register。',
     'T0 i2 晚一個 cycle 進 Fetch，跟在 load 後面。',
     'T0 i3 再晚一個 cycle。',
-    'Cycle 4 時四個 stage 都是 T0 的指令。',
-    'Cycle 4：load 在 Memory stage 發生 cache miss，要等記憶體很多個 cycle。',
+    'Cycle 4 時 F、D、E、M 都是 T0 的指令。',
+    'Cycle 4：load 在 Memory stage 發生 cache miss，要等記憶體很多個 cycle，還不能進 W。',
     '換 thread：T0 的 i2、i3、i4 還沒做完就丟掉 (flush)，PC 改成 T1。',
-    'T1 i1 在 cycle 5 才從 T1 的 PC 抓進 Fetch，cycle 8 到 Memory。',
+    'T1 i1 在 cycle 5 才從 T1 的 PC 抓進 Fetch，cycle 8 到 Memory，cycle 9 寫回。',
     'Memory stage 在 cycle 5 到 7 沒有產出，共 3 個 cycle。',
   ]"
 />
@@ -124,10 +124,10 @@ takeaway: Fine-grained 輪流抓兩個 thread 的指令，miss 時只丟掉 T0 �
 <PipeTimeline
   :rows="[
     { t: 'T0 load', start: 1, stages: 4, from: 1, miss: 5 },
-    { t: 'T1 i1', start: 2, stages: 4, from: 2 },
+    { t: 'T1 i1', start: 2, stages: 5, from: 2 },
     { t: 'T0 i2', start: 3, stages: 2, from: 3, flush: 6 },
-    { t: 'T1 i2', start: 4, stages: 4, from: 4 },
-    { t: 'T1 i3', start: 5, stages: 4, from: 7 },
+    { t: 'T1 i2', start: 4, stages: 5, from: 4 },
+    { t: 'T1 i3', start: 5, stages: 5, from: 7 },
   ]"
   :pc="[['T0', 1], ['T1', 2], ['T0', 3], ['T1', 4], ['T1', 7, 7]]"
   :gap="{ cycles: [6], from: 8, label: 'no output: 1 cycle' }"
@@ -136,7 +136,7 @@ takeaway: Fine-grained 輪流抓兩個 thread 的指令，miss 時只丟掉 T0 �
     'Cycle 2：Fetch 換成從 T1 的 PC 抓 T1 i1，兩個 thread 的指令同時在 pipeline 裡。',
     'Cycle 3：輪回 T0，抓 T0 i2。每道指令帶著自己的 thread 編號。',
     'Cycle 4：輪到 T1，抓 T1 i2。',
-    'Cycle 4：load 在 Memory stage 發生 cache miss。',
+    'Cycle 4：load 在 Memory stage 發生 cache miss，要等記憶體，還不能進 W。',
     '只丟掉 T0 自己的 i2，T1 的指令不受影響，照常往下走。',
     'T0 在等記憶體，cycle 5 Fetch 只從 T1 的 PC 抓 T1 i3。',
     'Memory stage 只有 cycle 6 沒有產出（原本是 T0 i2 的位置），共 1 個 cycle。',

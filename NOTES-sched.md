@@ -390,22 +390,22 @@ NOTE 欄：
 
 ## 第 44 張：Coarse-grained Multithreading：Stall 時才換 Thread
 
-動畫：時序表一列是一條指令、一欄是一個 cycle，每按一下加入一條指令，它的 F、D、E、M 依序出現；接著標示 cache miss、flush 與換 PC，最後標示 Memory 空著的 cycle。數字是示意：四個 stage 的 pipeline，每個 stage 1 個 cycle。
+動畫：時序表一列是一條指令、一欄是一個 cycle，每按一下加入一條指令，它的 F、D、E、M、W 依序出現；接著標示 cache miss、flush 與換 PC，最後標示 Memory 空著的 cycle。數字是示意：五個 stage 的 pipeline，每個 stage 1 個 cycle。
 
 講稿：
 
-- 圖：F 抓指令 (Fetch)、D 解碼 (Decode)、E 執行 (Execute)、M 讀寫記憶體 (Memory)。最上面一列 PC 是這個 cycle Fetch 從哪個 thread 的 PC 抓指令。
-- 步驟 1 到 4：T0 的 load、i2、i3、i4 一個 cycle 進一條，cycle 4 時四個 stage 都是 T0 的指令。
+- 圖：F 抓指令 (Fetch)、D 解碼 (Decode)、E 執行 (Execute)、M 讀寫記憶體 (Memory)、W 寫回 register (Write Back)。最上面一列 PC 是這個 cycle Fetch 從哪個 thread 的 PC 抓指令。
+- 步驟 1 到 4：T0 的 load、i2、i3、i4 一個 cycle 進一條，cycle 4 時 F、D、E、M 都是 T0 的指令，W 還沒有指令。
 - 步驟 5：load 在 Memory stage 發生 cache miss，要等記憶體很多個 cycle。
 - 步驟 6：換 thread 之前，T0 留在 pipeline 的 i2、i3、i4 要丟掉 (flush)，PC 改成 T1。
-- 步驟 7：T1 i1 在 cycle 5 才進 Fetch，cycle 8 才到 Memory。
+- 步驟 7：T1 i1 在 cycle 5 才進 Fetch，cycle 8 才到 Memory，cycle 9 寫回。
 - 步驟 8：Memory stage 在 cycle 5 到 7 沒有產出，共 3 個 cycle，這就是 coarse-grained 換 thread 的代價。
 - 為什麼要 flush：coarse 的 pipeline 一次只服務一個 thread，跟在 load 後面的指令都是 T0 的，不能和 T1 的指令混在一起，只能丟掉再從頭填 T1。
 - 結論：Coarse-grained 只在 stall 時換 thread，換之前要 flush，Memory stage 空了 3 個 cycle。
 
 ## 第 45 張：Fine-grained Multithreading：每個 Cycle 換 Thread
 
-動畫：與第 44 張同一個時序表，同樣的四個 stage 與示意數字。
+動畫：與第 44 張同一個時序表，同樣的五個 stage 與示意數字。
 
 講稿：
 
