@@ -56,24 +56,30 @@
 | 46 | 以 Semaphore 控制執行順序 | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | S2 要在 S1 之後執行，P2 先執行 | 示意：SyncCode 的例子，不是實際執行 | sync 0 → P2 等待 → P1 執行 S1 → P1 signal：sync 1 → P2 通過：sync 0，執行 S2 |
 | 47 | Precedence Graph 與對應的程式 | animated | 標示 | 圖與程式並排，整張圖先以 muted 畫出；每次點擊標示圖的一列與它的入邊，程式標示同時移到對應的行 | 4 | 保留多步：步驟有先後或因果，順序本身就是重點 | figure |  |  |  |
 | 48 | Deadlock 與 Starvation | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
-| 49 | Q4．Non-busy waiting semaphore 的 S.value 為 −3，代表什麼？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
-| 50 | 小結：Synchronization Tools 的異同 | animated | 出現 | 逐列揭示，一列一個比較項目 | 4 | 保留多步：每一列是不同的概念，逐列對照 | reference |  |  |  |
-| 51 | Classical Problems and Monitors | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
-| 52 | 測試同步機制的三個問題 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |
-| 53 | First Readers-Writers：R1 先讀，W 與 R2 後到 | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | R1 先讀，W 要寫，R2 最後到 | 示意：SyncCode 的例子，不是實際執行 | readcount 0、wrt 1 → R1：readcount 1，wrt 0 → W 等待 → R2：readcount 2 → R1 離開：readcount 1 → R2 離開：readcount 0，wrt 1，W 取得：wrt 0 |
-| 54 | Semaphore 的正確性依賴程式設計者 | static: 只有一句結論與它的原因，沒有可以拆開的步驟 |  |  | 0 |  | statement |  |  |  |
-| 55 | Monitor：P0 在裡面時，P1 進不來 | animated | 移動、數值、標示 | 左邊畫出 monitor 與它的 shared data，process 在各區之間移動，右邊是程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 MonitorRoom | balance 初始 100，P0 存 50，P1 提 30 | 示意：SyncCode 的例子，不是實際執行 | balance 100 → P0 進入 → P1 在 entry queue 等 → P0 離開：balance 150，P1 進入 → P1 離開：balance 120 |
-| 56 | Condition：餘額不足時，P0 在 Monitor 內等待 | animated | 移動、數值、標示 | 左邊畫出 monitor 與它的 shared data，process 在各區之間移動，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 MonitorRoom | balance 初始 0，P0 先提 30，P1 後存 50 | 示意：SyncCode 的例子，不是實際執行 | balance 0 → P0 進入，0 < 30 → P0 wait，讓出 monitor → P1 進入：balance 50 → P1 signal 並離開，P0 恢復 → P0 離開：balance 20 |
-| 57 | 兩種 signal 的差異 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
-| 58 | Dining Philosophers 的 Monitor | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 DiningTable | P1 與 P2 相鄰，先後呼叫 pickup | 示意：SyncCode 的例子，不是實際執行 | 全部 thinking → P1 eating，拿起兩支筷子 → P2 hungry 並 wait → P1 thinking，放回筷子 → P2 eating → P2 thinking |
-| 59 | Java 的同步工具 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
-| 60 | Q5．沒有 process 在等待時呼叫 monitor 的 x.signal()，會怎樣？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
-| 61 | Atomic Transaction | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
-| 62 | Log-Based Recovery | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 1 | 只有一步 | focus |  |  |  |
-| 63 | 故障後依 Log 決定 Undo 或 Redo | animated | 出現、標示 | 上方是 log，下方逐列揭曉每個 transaction 的動作，log 同時標示它的記錄 | 2 | 保留多步：每一步都是先讓聽眾判斷的問題 | textbook |  |  |  |
-| 64 | 小結：Semaphore 與 Monitor 的異同 | animated | 出現 | 逐列揭示，一列一個比較項目 | 4 | 保留多步：每一列是不同的概念，逐列對照 | compare |  |  |  |
-| 65 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  |  | 0 |  | bento |  |  |  |
-| 66 | Process Synchronization | static: 結尾頁，只有本份重點與下一份簡報 |  |  | 0 |  | end |  |  |  |
+| 49 | 以相反順序取得 S 與 Q | animated | 移動、數值、標示 | 左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | P0 先 wait(S)，P1 先 wait(Q) | 示意：SyncCode 的例子，不是實際執行 | S 1、Q 1 → P0 wait(S)：S 0 → P1 wait(Q)：Q 0 → P0 wait(Q)：Q -1，P0 sleep → P1 wait(S)：S -1，P1 sleep，deadlock |
+| 50 | 以相同順序取得 S 與 Q | animated | 移動、數值、標示 | 左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | P0 與 P1 都先 wait(S) 再 wait(Q)，P0 先執行 | 示意：SyncCode 的例子，不是實際執行 | S 1、Q 1 → P0 wait(S)：S 0 → P1 wait(S)：S -1，P1 sleep → P0 wait(Q)：Q 0 → P0 signal(Q)、signal(S)：Q 1、S 0，叫醒 P1 → P1 wait(Q)：Q 0 |
+| 51 | Q4．Non-busy waiting semaphore 的 S.value 為 −3，代表什麼？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
+| 52 | 小結：Synchronization Tools 的異同 | animated | 出現 | 逐列揭示，一列一個比較項目 | 4 | 保留多步：每一列是不同的概念，逐列對照 | reference |  |  |  |
+| 53 | Classical Problems and Monitors | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
+| 54 | 測試同步機制的三個問題 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |
+| 55 | Bounded-Buffer：Buffer 滿時 Producer 先等 empty | animated | 移動、數值、標示 | 左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | n 為 2，buffer 已滿，producer 先執行 | 示意：SyncCode 的例子，不是實際執行 | mutex 1、empty 0、full 2 → producer wait(empty)：empty -1，sleep → consumer 進入 CS：full 1、mutex 0 → consumer signal：mutex 1、empty 0，叫醒 producer → producer wait(mutex)：mutex 0 → producer signal：mutex 1、full 2 |
+| 56 | 對調兩個 wait：Producer 拿著 mutex 等 empty | animated | 移動、數值、標示 | 左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | n 為 2，buffer 已滿，producer 先執行 | 示意：SyncCode 的例子，不是實際執行 | mutex 1、empty 0、full 2 → producer wait(mutex)：mutex 0 → producer wait(empty)：empty -1，拿著 mutex sleep → consumer wait(full)：full 1 → consumer wait(mutex)：mutex -1，sleep，deadlock |
+| 57 | 對調兩個 signal：Consumer 只是多等一下 | animated | 移動、數值、標示 | 左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | n 為 2，buffer 是空的，consumer 在兩個 signal 之間執行 | 示意：SyncCode 的例子，不是實際執行 | mutex 1、empty 2、full 0 → producer 進入 CS：empty 1、mutex 0 → signal(full)：full 1 → consumer wait(full)：full 0，wait(mutex)：mutex -1，sleep → producer signal(mutex)：mutex 0，叫醒 consumer → consumer signal：mutex 1、empty 2 |
+| 58 | 小結：等待時手上拿著什麼 | animated | 出現 | 逐列揭示表格的值，先兩種正確的寫法，再三種 deadlock | 5 | 保留多步：每一列先讓聽眾判斷對方能不能往下執行 | reference |  |  |  |
+| 59 | First Readers-Writers：R1 先讀，W 與 R2 後到 | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | R1 先讀，W 要寫，R2 最後到 | 示意：SyncCode 的例子，不是實際執行 | readcount 0、wrt 1 → R1：readcount 1，wrt 0 → W 等待 → R2：readcount 2 → R1 離開：readcount 1 → R2 離開：readcount 0，wrt 1，W 取得：wrt 0 |
+| 60 | Semaphore 的正確性依賴程式設計者 | static: 只有一句結論與它的原因，沒有可以拆開的步驟 |  |  | 0 |  | statement |  |  |  |
+| 61 | Monitor：P0 在裡面時，P1 進不來 | animated | 移動、數值、標示 | 左邊畫出 monitor 與它的 shared data，process 在各區之間移動，右邊是程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 MonitorRoom | balance 初始 100，P0 存 50，P1 提 30 | 示意：SyncCode 的例子，不是實際執行 | balance 100 → P0 進入 → P1 在 entry queue 等 → P0 離開：balance 150，P1 進入 → P1 離開：balance 120 |
+| 62 | Condition：餘額不足時，P0 在 Monitor 內等待 | animated | 移動、數值、標示 | 左邊畫出 monitor 與它的 shared data，process 在各區之間移動，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 MonitorRoom | balance 初始 0，P0 先提 30，P1 後存 50 | 示意：SyncCode 的例子，不是實際執行 | balance 0 → P0 進入，0 < 30 → P0 wait，讓出 monitor → P1 進入：balance 50 → P1 signal 並離開，P0 恢復 → P0 離開：balance 20 |
+| 63 | 兩種 signal 的差異 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
+| 64 | Dining Philosophers 的 Monitor | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 DiningTable | P1 與 P2 相鄰，先後呼叫 pickup | 示意：SyncCode 的例子，不是實際執行 | 全部 thinking → P1 eating，拿起兩支筷子 → P2 hungry 並 wait → P1 thinking，放回筷子 → P2 eating → P2 thinking |
+| 65 | Java 的同步工具 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
+| 66 | Q5．沒有 process 在等待時呼叫 monitor 的 x.signal()，會怎樣？ | animated | 標示、出現 | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |  |  |  |
+| 67 | Atomic Transaction | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
+| 68 | Log-Based Recovery | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 1 | 只有一步 | focus |  |  |  |
+| 69 | 故障後依 Log 決定 Undo 或 Redo | animated | 出現、標示 | 上方是 log，下方逐列揭曉每個 transaction 的動作，log 同時標示它的記錄 | 2 | 保留多步：每一步都是先讓聽眾判斷的問題 | textbook |  |  |  |
+| 70 | 小結：Semaphore 與 Monitor 的異同 | animated | 出現 | 逐列揭示，一列一個比較項目 | 4 | 保留多步：每一列是不同的概念，逐列對照 | compare |  |  |  |
+| 71 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  |  | 0 |  | bento |  |  |  |
+| 72 | Process Synchronization | static: 結尾頁，只有本份重點與下一份簡報 |  |  | 0 |  | end |  |  |  |
 
 ## 主題與任務
 
@@ -91,10 +97,11 @@
 | TestAndSet 與 Swap | 35–38 | 用這兩個指令各寫出一個 lock，並說明為什麼不滿足 Bounded Waiting | 指令的作用與使用它的迴圈 |
 | Semaphore | 39–45 | 寫出 busy waiting 與 non-busy waiting 兩種 wait 和 signal，並由 value 算出等待的 process 數 | value、waiting list 與程式的判斷式 |
 | 以 Semaphore 控制順序 | 46–47 | 給一張新的 precedence graph，寫出每個 process 的 wait 與 signal | 圖、邊的名稱與對應的程式 |
-| Deadlock 與 Starvation | 48–49 | 判斷一個情況是 deadlock 還是 starvation | 兩者的定義與例子 |
-| First Readers-Writers | 52–53 | 寫出 reader 與 writer 的程式，並說明 writer 為什麼可能 starvation | readcount、wrt 與程式 |
-| Monitor | 54–60 | 說明 dining philosophers 的 monitor 為什麼不會 deadlock，並比較 monitor 與 semaphore 的 signal | state、self 與三個 procedure |
-| Atomic transaction | 61–63 | 故障後看一段 log，判斷每個 transaction 要 undo 還是 redo | log 記錄的內容、checkpoint 的位置 |
+| Deadlock 與 Starvation | 48–51 | 判斷一個情況是 deadlock 還是 starvation，並以一致的 wait 順序避免 deadlock | 兩者的定義與例子；S、Q 的值與兩段程式 |
+| Bounded-Buffer | 54–58 | 寫出 producer 與 consumer 的 wait 與 signal，並說明哪一種對調會 deadlock、哪一種不會 | mutex、empty、full 的值、兩個 process 的位置與兩段程式 |
+| First Readers-Writers | 54、59 | 寫出 reader 與 writer 的程式，並說明 writer 為什麼可能 starvation | readcount、wrt 與程式 |
+| Monitor | 60–66 | 說明 dining philosophers 的 monitor 為什麼不會 deadlock，並比較 monitor 與 semaphore 的 signal | state、self 與三個 procedure |
+| Atomic transaction | 67–69 | 故障後看一段 log，判斷每個 transaction 要 undo 還是 redo | log 記錄的內容、checkpoint 的位置 |
 
 ## 過程頁
 

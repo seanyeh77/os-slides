@@ -146,7 +146,57 @@
   {"say": "P2 passes wait and then runs S2", "kind": "step", "must": true, "any": ["P2 執行 S2", "P2 做 S2", "P2 才執行", "P2 才做", "執行 S2", "P2 通過", "P2 繼續", "P2 runs S2"]},
   {"say": "If P1 runs first instead, signal makes sync 1 and P2 passes wait at once, so the order still holds", "kind": "check", "must": false, "any": ["P1 先執行", "P1 先跑", "如果 P1 先", "若 P1 先", "不用等", "直接通過", "signal 不會遺失"], "reason": "The example starts with P2; the other order is an extra case."}
 ]},
-{"n": 53, "title": "First Readers-Writers：R1 先讀，W 與 R2 後到", "items": [
+{"n": 49, "title": "以相反順序取得 S 與 Q", "items": [
+  {"say": "P0 runs wait(S), S goes from 1 to 0, and P0 holds S.", "kind": "step", "must": true, "any": ["P0 拿到 S", "P0 拿著 S", "P0 持有 S", "P0 holds S", "S = 0", "S：1 → 0"]},
+  {"say": "Before P0 asks for its second semaphore, P1 runs wait(Q), Q goes from 1 to 0, and P1 holds Q.", "kind": "step", "must": true, "any": ["P1 拿到 Q", "P1 拿著 Q", "P1 持有 Q", "P1 holds Q", "Q = 0", "Q：1 → 0"]},
+  {"say": "P0 runs wait(Q), which decrements Q to -1 and finds it below 0.", "kind": "check", "must": true, "any": ["Q = -1", "Q = −1", "Q：0 → -1", "Q：0 → −1", "0 − 1 = −1", "Q < 0", "Q 為 0 - 1 = -1"]},
+  {"say": "P0 sleeps in the queue of Q while it still holds S.", "kind": "failure", "must": true, "any": ["P0 睡著", "P0 睡在 Q", "P0 等 Q", "P0 sleeps", "P0 waits for Q", "P0 block", "P0 拿著 S sleep"]},
+  {"say": "P1 runs wait(S), which decrements S to -1 and finds it below 0, so P1 sleeps while it still holds Q.", "kind": "failure", "must": true, "any": ["P1 睡著", "P1 睡在 S", "P1 等 S", "P1 sleeps", "P1 waits for S", "S = -1", "S = −1", "P1 拿著 Q sleep"]},
+  {"say": "Each process waits for a signal that only the other, sleeping process can run, so neither signal(S) nor signal(Q) ever runs.", "kind": "failure", "must": true, "any": ["互相等", "等對方", "signal(S)", "signal(Q)", "circular wait", "wait for each other", "沒有人能 signal"]},
+  {"say": "The result is a deadlock: both processes sleep forever.", "kind": "failure", "must": true, "any": ["deadlock", "Deadlock", "死結", "永遠睡", "永遠等", "forever"]},
+  {"say": "The deadlock depends on timing: if one process gets both semaphores before the other starts, both finish.", "kind": "check", "must": false, "any": ["interleaving", "剛好", "不一定每次", "執行順序", "timing", "連續執行"], "reason": "The scenario shows only the interleaving that deadlocks; that other interleavings succeed is an extra remark."}
+]},
+{"n": 50, "title": "以相同順序取得 S 與 Q", "items": [
+  {"say": "P0 runs wait(S) first, S goes from 1 to 0, and P0 holds S.", "kind": "step", "must": true, "any": ["P0 拿到 S", "P0 拿著 S", "P0 持有 S", "P0 holds S", "S = 0", "S：1 → 0"]},
+  {"say": "P1 also starts with wait(S), which decrements S to -1 and finds it below 0.", "kind": "check", "must": true, "any": ["S = -1", "S = −1", "S：0 → -1", "S：0 → −1", "0 − 1 = −1", "S < 0", "S 為 0 - 1 = -1"]},
+  {"say": "P1 sleeps at its first wait, so it holds nothing that P0 needs.", "kind": "failure", "must": true, "any": ["P1 睡著", "P1 睡在 S", "P1 等 S", "P1 沒有拿", "P1 還沒拿", "P1 sleeps", "holds nothing", "還沒取得任何 semaphore"]},
+  {"say": "P0 runs wait(Q), finds Q free, takes it from 1 to 0, and goes on without sleeping.", "kind": "step", "must": true, "any": ["P0 拿到 Q", "P0 拿著 Q", "P0 持有 Q", "P0 holds Q", "Q = 0", "Q：1 → 0", "兩個都拿到", "Q 沒有人拿"]},
+  {"say": "P0 finishes its work and runs signal(S) and signal(Q).", "kind": "step", "must": true, "any": ["signal(S)", "signal(Q)", "P0 做完", "P0 釋放", "P0 releases"]},
+  {"say": "signal(S) raises S from -1 to 0, which is 0 or less, so it wakes P1.", "kind": "check", "must": true, "any": ["叫醒 P1", "喚醒 P1", "P1 醒來", "P1 被叫醒", "wakes P1", "wakeup(P1)", "S：-1 → 0", "S：−1 → 0"]},
+  {"say": "P1 continues, takes Q in its turn, and also finishes.", "kind": "step", "must": true, "any": ["P1 拿到 Q", "P1 拿著 Q", "P1 holds Q", "P1 做完", "P1 繼續", "兩個都做完", "P1 finishes", "P1 開始使用兩者"]},
+  {"say": "There is no deadlock, because no process can hold Q while it waits for S, so no circular wait can form.", "kind": "check", "must": true, "any": ["不會 deadlock", "沒有 deadlock", "不會死結", "no deadlock", "circular wait", "不會互相等", "循環等待"]}
+]},
+{"n": 55, "title": "Bounded-Buffer：Buffer 滿時 Producer 先等 empty", "items": [
+  {"say": "With both slots full, the semaphores start at mutex = 1, empty = 0 and full = 2.", "kind": "step", "must": true, "any": ["empty = 0", "full = 2", "mutex = 1", "empty 0", "full 2"]},
+  {"say": "The producer runs wait(empty) before wait(mutex); it decrements empty to -1 and finds it below 0.", "kind": "check", "must": true, "any": ["wait(empty)", "empty = -1", "empty = −1", "0 − 1 = −1", "empty < 0", "0 → −1", "0 → -1"]},
+  {"say": "The producer sleeps in the queue of empty until a slot is free.", "kind": "failure", "must": true, "any": ["Producer 睡著", "Producer 睡在", "producer sleeps", "Producer block", "睡著", "sleep"]},
+  {"say": "The sleeping producer does not hold mutex, so mutex is still 1.", "kind": "check", "must": true, "any": ["沒有拿 mutex", "沒拿 mutex", "還沒拿 mutex", "沒有拿著 mutex", "mutex 還是 1", "mutex 仍是 1", "does not hold mutex", "mutex = 1"]},
+  {"say": "The consumer runs wait(full), which takes full from 2 to 1, and passes because an item is there.", "kind": "check", "must": true, "any": ["wait(full)", "full = 1", "full：2 → 1", "2 − 1 = 1", "2 → 1"]},
+  {"say": "The consumer runs wait(mutex), gets in, and removes one item from the buffer.", "kind": "step", "must": true, "any": ["wait(mutex)", "Consumer 拿到 mutex", "取出", "拿走一個", "remove", "buffer[out]", "mutex = 0"]},
+  {"say": "The consumer leaves with signal(mutex) and signal(empty); empty goes from -1 to 0, which is 0 or less, so the producer is woken.", "kind": "check", "must": true, "any": ["signal(empty)", "叫醒 Producer", "喚醒 Producer", "Producer 醒來", "wakes the producer", "−1 → 0", "-1 → 0"]},
+  {"say": "The producer then takes mutex, puts its item in the free slot, and runs signal(mutex) and signal(full).", "kind": "step", "must": true, "any": ["signal(full)", "放入", "放進", "buffer[in]", "Producer 拿到 mutex", "insert"]}
+]},
+{"n": 56, "title": "對調兩個 wait：Producer 拿著 mutex 等 empty", "items": [
+  {"say": "With both slots full, the semaphores start at mutex = 1, empty = 0 and full = 2.", "kind": "step", "must": true, "any": ["empty = 0", "full = 2", "mutex = 1", "empty 0", "full 2"]},
+  {"say": "The producer runs wait(mutex) first, mutex goes from 1 to 0, and the producer holds the lock.", "kind": "step", "must": true, "any": ["wait(mutex)", "mutex = 0", "mutex：1 → 0", "先拿 mutex", "拿到 mutex", "1 − 1 = 0"]},
+  {"say": "The producer then runs wait(empty), which decrements empty to -1 and finds it below 0.", "kind": "check", "must": true, "any": ["wait(empty)", "empty = -1", "empty = −1", "empty：0 → -1", "empty：0 → −1", "empty < 0"]},
+  {"say": "The producer sleeps without releasing mutex, because sleeping on one semaphore does not signal another.", "kind": "failure", "must": true, "any": ["Producer 睡著", "沒有放開 mutex", "沒有釋放 mutex", "不會放開 mutex", "沒放開", "抱著 mutex", "still holds mutex", "producer sleeps"]},
+  {"say": "The consumer runs wait(full), which takes full from 2 to 1, and passes.", "kind": "check", "must": true, "any": ["wait(full)", "full = 1", "full：2 → 1", "2 − 1 = 1", "2 → 1"]},
+  {"say": "The consumer runs wait(mutex), which decrements mutex to -1, so the consumer sleeps too.", "kind": "failure", "must": true, "any": ["mutex = -1", "mutex = −1", "mutex：0 → -1", "mutex：0 → −1", "Consumer 睡著", "Consumer 也睡", "consumer sleeps"]},
+  {"say": "The consumer never reaches signal(empty), the only call that could wake the producer.", "kind": "failure", "must": true, "any": ["signal(empty)", "沒有人叫醒", "叫不醒", "到不了 signal", "never wakes", "無法叫醒"]},
+  {"say": "The result is a deadlock: each sleeps waiting for what only the other can signal.", "kind": "failure", "must": true, "any": ["deadlock", "Deadlock", "死結", "互相等", "等對方", "永遠睡", "circular wait"]}
+]},
+{"n": 57, "title": "對調兩個 signal：Consumer 只是多等一下", "items": [
+  {"say": "With the buffer empty, the producer passes wait(empty) and wait(mutex), so it holds mutex.", "kind": "step", "must": true, "any": ["wait(empty)", "mutex = 0", "mutex：1 → 0", "拿著 mutex", "拿到 mutex", "holds mutex", "empty = 1"]},
+  {"say": "The producer puts one item in the buffer and runs signal(full) first, which raises full from 0 to 1 while it still holds mutex.", "kind": "step", "must": true, "any": ["signal(full)", "full = 1", "full：0 → 1", "先 signal(full)", "0 + 1 = 1"]},
+  {"say": "The consumer runs between the two signals; its wait(full) takes full from 1 to 0 and passes.", "kind": "check", "must": true, "any": ["wait(full)", "full = 0", "full：1 → 0", "1 − 1 = 0", "通過 wait(full)"]},
+  {"say": "The consumer runs wait(mutex), which decrements mutex to -1 because the producer has not released it, so the consumer sleeps.", "kind": "failure", "must": true, "any": ["wait(mutex)", "mutex = -1", "mutex = −1", "mutex：0 → −1", "mutex：0 → -1", "Consumer 睡著", "consumer sleeps"]},
+  {"say": "The producer is not blocked, because signal never sleeps, so it always reaches its next line.", "kind": "check", "must": true, "any": ["signal 不會睡", "signal 不會 block", "signal 不會等", "signal 不會卡", "signal never blocks", "Producer 繼續", "Producer 沒有睡", "signal 不會讓呼叫者等待"]},
+  {"say": "The producer runs signal(mutex), mutex goes from -1 to 0, which is 0 or less, so the consumer is woken.", "kind": "check", "must": true, "any": ["signal(mutex)", "叫醒 Consumer", "喚醒 Consumer", "Consumer 醒來", "mutex：−1 → 0", "mutex：-1 → 0", "wakes the consumer"]},
+  {"say": "The consumer takes the item and finishes with its own signals, so there is no deadlock and the result is correct.", "kind": "step", "must": true, "any": ["不會 deadlock", "沒有 deadlock", "不會死結", "no deadlock", "結果正確", "結果還是對", "取出", "signal(empty)"]},
+  {"say": "The only cost is one extra sleep and wakeup, which means extra context switches.", "kind": "failure", "must": false, "any": ["context switch", "Context Switch", "多睡一次", "白醒", "效能", "efficiency", "extra wakeup"], "reason": "It is a performance remark; the slide is complete once it shows that the wait is short and ends."}
+]},
+{"n": 59, "title": "First Readers-Writers：R1 先讀，W 與 R2 後到", "items": [
   {"say": "R1 arrives and the reader count becomes 1", "kind": "step", "must": true, "any": ["readcount = 1", "readcount=1", "read_count = 1", "readcount 變成 1", "readcount 為 1", "0 → 1", "readcount 變 1", "readcount：1", "readcount 加為 1"]},
   {"say": "The count is 1, so R1 is the first reader and takes the writer lock for all readers", "kind": "check", "must": true, "any": ["第一個 Reader", "第一個 reader", "第一個讀", "first reader", "wait(wrt)", "wait(rw_mutex)", "鎖住 wrt", "拿 wrt"]},
   {"say": "W wants to write but the lock is held by the readers, so it waits", "kind": "failure", "must": true, "any": ["W 等", "W 只能等", "W 要等", "W 必須等", "W 被擋", "W 不能寫", "W 卡", "W waits"]},
@@ -157,7 +207,7 @@
   {"say": "Only then does W write", "kind": "step", "must": true, "any": ["W 才能寫", "W 開始寫", "W 寫入", "W 可以寫", "W 才寫", "輪到 W", "W 才可以", "W 進", "W 取得 wrt 開始寫"]},
   {"say": "If readers keep arriving the writer may starve", "kind": "failure", "must": false, "any": ["starvation", "Starvation", "餓死", "一直等不到"], "reason": "Consequence analysis may be on the code or discussion slide."}
 ]},
-{"n": 55, "title": "Monitor：P0 在裡面時，P1 進不來", "items": [
+{"n": 61, "title": "Monitor：P0 在裡面時，P1 進不來", "items": [
   {"say": "The shared balance is declared inside the monitor and can be reached only through the monitor's procedures, never directly from outside.", "kind": "step", "must": true, "any": ["只能透過", "只能經由", "只能呼叫", "不能直接", "無法直接", "封裝", "shared data", "共享資料", "共用變數", "only through"]},
   {"say": "P0 calls a procedure (for example withdraw) while nobody is active in the monitor, so it enters at once and becomes the active process.", "kind": "step", "must": true, "any": ["沒有人", "沒人", "空的", "直接進入", "進入執行", "P0 進入", "P0 呼叫", "P0 enters", "active"]},
   {"say": "On every procedure call the monitor checks whether another process is already active inside; at most one may be active at a time.", "kind": "check", "must": true, "any": ["一次只", "同時只", "最多一個", "只允許一個", "只能有一個", "只有一個", "至多一個", "only one", "at most one", "one process at a time"]},
@@ -166,7 +216,7 @@
   {"say": "When P0 returns from its procedure it leaves the monitor, the lock is released, and P1 is taken from the entry queue, enters and works on the updated balance.", "kind": "step", "must": true, "any": ["離開", "return", "釋放", "執行完", "P1 進入", "輪到 P1", "P1 才", "leaves", "exits", "release"]},
   {"say": "Mutual exclusion is provided by the monitor (compiler or language) itself; the programmer writes no wait/signal or lock/unlock around the procedures.", "kind": "check", "must": true, "any": ["自動", "編譯器", "compiler", "不用自己", "不必自己", "不需要自己", "不用寫", "程式語言", "automatically", "implicit"]}
 ]},
-{"n": 56, "title": "Condition：餘額不足時，P0 在 Monitor 內等待", "items": [
+{"n": 62, "title": "Condition：餘額不足時，P0 在 Monitor 內等待", "items": [
   {"say": "P0 enters the monitor through withdraw and checks whether the balance covers the amount.", "kind": "check", "must": true, "any": ["balance <", "balance < amount", "while (balance", "if (balance", "balance >=", "balance ≥", "夠不夠", "檢查 balance", "amount"]},
   {"say": "The balance is too low, so P0 calls wait() on a condition variable, and is suspended in that condition's own queue; the withdrawal is not carried out yet.", "kind": "failure", "must": true, "any": [".wait()", "x.wait", "wait()", ".wait", "wait(", "condition queue", "suspend", "暫停", "睡"]},
   {"say": "wait() gives up the monitor while P0 is suspended, so P0 is no longer active and another process can enter; if it kept the monitor, P1 could never deposit and both would be stuck.", "kind": "step", "must": true, "any": ["釋放", "讓出", "放開", "交出", "release", "releases", "可以進入", "可以進來", "能進來", "deadlock"]},
@@ -175,7 +225,7 @@
   {"say": "After signal() P0 and P1 may not both be active: either P1 steps aside at once (signal and wait) or P0 resumes only after P1 leaves or itself waits (signal and continue).", "kind": "check", "must": true, "any": ["signal and wait", "signal and continue", "Signal and wait", "Signal and continue", "Signal-and", "P1 離開", "離開後", "一次只", "同時只", "只能有一個"]},
   {"say": "P0 continues after its wait(), rechecks the balance where a while loop is used, then subtracts the amount and leaves.", "kind": "step", "must": true, "any": ["balance -=", "balance = balance -", "balance −", "重新檢查", "再檢查", "再次檢查", "繼續執行", "扣款", "提款成功", "while (balance"]}
 ]},
-{"n": 58, "title": "Dining Philosophers 的 Monitor", "items": [
+{"n": 64, "title": "Dining Philosophers 的 Monitor", "items": [
   {"say": "P1 sets its state to hungry", "kind": "step", "must": true, "any": ["HUNGRY", "hungry", "Hungry", "想吃", "餓了"]},
   {"say": "test checks that both neighbours are not eating (and that the philosopher is hungry)", "kind": "check", "must": true, "any": ["左右鄰居", "兩邊鄰居", "左右都沒", "兩邊都沒", "鄰居都沒", "鄰居沒有在吃", "鄰居是否", "鄰居有沒有"]},
   {"say": "Neither neighbour eats, so P1 becomes eating", "kind": "step", "must": true, "any": ["P1 EATING", "state[1] = EATING", "P1 eating", "P1 開始吃", "P1 可以吃", "P1 吃", "P1 變成 EATING", "P1 → EATING", "變 eating"]},

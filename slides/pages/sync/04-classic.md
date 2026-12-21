@@ -34,6 +34,136 @@ chapter: Ch 4 · Classical Problems and Monitors
 clicks: 5
 ---
 
+# Bounded-Buffer：Buffer 滿時 Producer 先等 empty
+
+<SyncCode
+  :vars="[{name: 'mutex', at: ['1', '1', '0', '1', '0', '1']}, {name: 'empty', at: ['0', '-1', '-1', '0', '0', '0']}, {name: 'full', at: ['2', '2', '1', '1', '1', '2']}]"
+  :areas="['Running', 'Asleep, no mutex', 'Critical section']"
+  :procs="[
+    {name: 'Producer', place: [0, 1, 1, 0, 2, 0], info: ['', '', '', '', '', ''], late: [3]},
+    {name: 'Consumer', place: [0, 0, 2, 0, 0, 0], info: ['', '', '', '', '', '']},
+  ]"
+  :acts="['', 'Producer', 'Consumer', ['Producer', 'Consumer'], 'Producer', 'Producer']"
+  :captions="['mutex 保護 buffer，empty 是空格數，full 是資料筆數。n 為 2 且 buffer 已滿：empty 0、full 2。', 'Producer 執行 wait(empty)：0 - 1 = -1，沒有空格，producer sleep。mutex 仍是 1，沒有被它拿走。', 'Consumer 執行 wait(full) 與 wait(mutex)：full 為 1，mutex 為 0，進入 CS 取出一筆。', 'Consumer 執行 signal(mutex) 與 signal(empty)：mutex 為 1，empty 為 0，叫醒 producer。', 'Producer 執行 wait(mutex)：減為 0，進入 CS 放入一筆。', 'Producer 執行 signal(mutex) 與 signal(full)：mutex 為 1，full 為 2。先等空格，再拿 mutex，等待時就不會擋住 consumer。']"
+>
+
+```c {1|3|9-11|12-13|4-5|6-7}
+/* mutex = 1, empty = n, full = 0 */
+/* producer */
+wait(empty);
+wait(mutex);
+/* add item */
+signal(mutex);
+signal(full);
+/* consumer */
+wait(full);
+wait(mutex);
+/* remove item */
+signal(mutex);
+signal(empty);
+```
+
+</SyncCode>
+
+---
+layout: figure
+chapter: Ch 4 · Classical Problems and Monitors
+clicks: 4
+---
+
+# 對調兩個 wait：Producer 拿著 mutex 等 empty
+
+<SyncCode
+  :vars="[{name: 'mutex', at: ['1', '0', '0', '0', '-1']}, {name: 'empty', at: ['0', '0', '-1', '-1', '-1']}, {name: 'full', at: ['2', '2', '2', '1', '1']}]"
+  :areas="['Running', 'Asleep, no mutex', 'Asleep with mutex']"
+  :procs="[
+    {name: 'Producer', place: [0, 0, 2, 2, 2], info: ['', '', '', '', '']},
+    {name: 'Consumer', place: [0, 0, 0, 0, 1], info: ['', '', '', '', '']},
+  ]"
+  :acts="['', 'Producer', 'Producer', 'Consumer', ['Producer', 'Consumer']]"
+  :captions="['Producer 改成先 wait(mutex) 再 wait(empty)。n 為 2 且 buffer 已滿：empty 0、full 2。', 'Producer 執行 wait(mutex)：減為 0，取得 mutex。', 'Producer 執行 wait(empty)：0 - 1 = -1，沒有空格，producer sleep。Sleep 不會釋放 mutex。', 'Consumer 執行 wait(full)：減為 1，buffer 有資料，通過。', 'Consumer 執行 wait(mutex)：0 - 1 = -1，sleep。它等 producer 執行 signal(mutex)，producer 等它執行 signal(empty)：deadlock。']"
+>
+
+```c {1|3|4|9|6,10,13}
+/* mutex = 1, empty = n, full = 0 */
+/* producer */
+wait(mutex);
+wait(empty);
+/* add item */
+signal(mutex);
+signal(full);
+/* consumer */
+wait(full);
+wait(mutex);
+/* remove item */
+signal(mutex);
+signal(empty);
+```
+
+</SyncCode>
+
+---
+layout: figure
+chapter: Ch 4 · Classical Problems and Monitors
+clicks: 5
+---
+
+# 對調兩個 signal：Consumer 只是多等一下
+
+<SyncCode
+  :vars="[{name: 'mutex', at: ['1', '0', '0', '-1', '0', '1']}, {name: 'empty', at: ['2', '1', '1', '1', '1', '2']}, {name: 'full', at: ['0', '0', '1', '0', '0', '0']}]"
+  :areas="['Running', 'Asleep, no mutex', 'Critical section']"
+  :procs="[
+    {name: 'Producer', place: [0, 2, 2, 2, 0, 0], info: ['', '', '', '', '', '']},
+    {name: 'Consumer', place: [0, 0, 0, 1, 2, 0], info: ['', '', '', '', '', ''], late: [4]},
+  ]"
+  :acts="['', 'Producer', 'Producer', 'Consumer', ['Producer', 'Consumer'], 'Consumer']"
+  :captions="['Producer 的 wait 順序正確，改成先 signal(full) 再 signal(mutex)。n 為 2 且 buffer 是空的。', 'Producer 執行 wait(empty) 與 wait(mutex)：empty 為 1，mutex 為 0，進入 CS 放入一筆。', 'Producer 執行 signal(full)：full 為 1，但還沒執行 signal(mutex)。', '切換到 consumer：wait(full) 通過，full 為 0；wait(mutex) 為 0 - 1 = -1，consumer sleep。', 'Producer 執行 signal(mutex)：signal 不會讓呼叫者等待，所以一定執行得到。mutex 為 0，叫醒 consumer，進入 CS。', 'Consumer 執行 signal(mutex) 與 signal(empty)：mutex 為 1，empty 為 2。結果正確，不會 deadlock。']"
+>
+
+```c {1|3-5|6|9-10|7,11|12-13}
+/* mutex = 1, empty = n, full = 0 */
+/* producer */
+wait(empty);
+wait(mutex);
+/* add item */
+signal(full);
+signal(mutex);
+/* consumer */
+wait(full);
+wait(mutex);
+/* remove item */
+signal(mutex);
+signal(empty);
+```
+
+</SyncCode>
+
+---
+layout: reference
+chapter: Ch 4 · Classical Problems and Monitors
+clicks: 5
+---
+
+# 小結：等待時手上拿著什麼
+
+<RevealTable
+  :head="['等待的寫法', '等待時手上有什麼', '對方能不能往下執行', '結果']"
+  :rows="[
+    ['先 <code>wait(empty)</code>，再 <code>wait(mutex)</code>', '沒有拿 mutex', '能', '正確'],
+    ['<code>pthread_cond_wait</code>', 'Sleep 前先釋放 mutex', '能', '正確'],
+    ['先 <code>wait(mutex)</code>，再 <code>wait(empty)</code>', '拿著 mutex', '不能，也需要 mutex', 'Deadlock'],
+    ['CS 內的 <code>while (counter == 0) ;</code>', '佔著 CS', '不能，也要進同一個 CS', 'Deadlock'],
+    ['P0 先 S 後 Q，P1 先 Q 後 S', '各拿著一個 semaphore', '不能，缺的在對方手上', 'Deadlock'],
+  ]"
+/>
+
+---
+layout: figure
+chapter: Ch 4 · Classical Problems and Monitors
+clicks: 5
+---
+
 # First Readers-Writers：R1 先讀，W 與 R2 後到
 
 <SyncCode

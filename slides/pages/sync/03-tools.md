@@ -446,6 +446,80 @@ rows:
 # Deadlock 與 Starvation
 
 ---
+layout: figure
+chapter: Ch 3 · Synchronization Tools
+clicks: 4
+---
+
+# 以相反順序取得 S 與 Q
+
+<SyncCode
+  :vars="[{name: 'S', at: ['1', '0', '0', '0', '-1']}, {name: 'Q', at: ['1', '1', '0', '-1', '-1']}]"
+  :areas="['Running', 'Asleep in wait', 'Using both']"
+  :procs="[
+    {name: 'P0', place: [0, 0, 0, 1, 1], info: ['', 'holds S', 'holds S', 'holds S', 'holds S']},
+    {name: 'P1', place: [0, 0, 0, 0, 1], info: ['', '', 'holds Q', 'holds Q', 'holds Q']},
+  ]"
+  :acts="['', 'P0', 'P1', 'P0', ['P0', 'P1']]"
+  :captions="['兩個 process 都要同時使用 S 與 Q，但 wait 的順序相反。wait 先減 1，小於 0 就 sleep。', 'P0 執行 wait(S)：S 減為 0，P0 取得 S。', '切換到 P1，執行 wait(Q)：Q 減為 0，P1 取得 Q。', 'P0 執行 wait(Q)：Q 為 0 - 1 = -1，P0 拿著 S sleep，等 P1 執行 signal(Q)。', 'P1 執行 wait(S)：S 為 0 - 1 = -1，P1 拿著 Q sleep，等 P0 執行 signal(S)。兩者互相等待：deadlock。']"
+>
+
+```c {1|3|9|4|4,10}
+/* shared: semaphore S = 1, Q = 1 */
+/* P0 */
+wait(S);
+wait(Q);
+/* use both */
+signal(Q);
+signal(S);
+/* P1 */
+wait(Q);
+wait(S);
+/* use both */
+signal(S);
+signal(Q);
+```
+
+</SyncCode>
+
+---
+layout: figure
+chapter: Ch 3 · Synchronization Tools
+clicks: 5
+---
+
+# 以相同順序取得 S 與 Q
+
+<SyncCode
+  :vars="[{name: 'S', at: ['1', '0', '-1', '-1', '0', '0']}, {name: 'Q', at: ['1', '1', '1', '0', '1', '0']}]"
+  :areas="['Running', 'Asleep in wait', 'Using both']"
+  :procs="[
+    {name: 'P0', place: [0, 0, 0, 2, 0, 0], info: ['', 'holds S', 'holds S', 'S and Q', '', '']},
+    {name: 'P1', place: [0, 0, 1, 1, 0, 2], info: ['', '', 'none', 'none', 'holds S', 'S and Q'], late: [4]},
+  ]"
+  :acts="['', 'P0', 'P1', 'P0', ['P0', 'P1'], 'P1']"
+  :captions="['把 P1 改成和 P0 一樣，先 wait(S) 再 wait(Q)。', 'P0 執行 wait(S)：S 減為 0，P0 取得 S。', 'P1 執行 wait(S)：S 為 0 - 1 = -1，P1 sleep。它還沒取得任何 semaphore，不會擋住 P0。', 'P0 執行 wait(Q)：Q 沒有人拿，減為 0，P0 開始使用兩者。', 'P0 執行 signal(Q) 與 signal(S)：Q 為 1，S 為 0，叫醒 P1，P1 取得 S。', 'P1 執行 wait(Q)：Q 減為 0，P1 開始使用兩者。拿到 S 的 process 一定能往下執行，沒有 deadlock。']"
+>
+
+```c {1|3|9|4-5|6-7|10-11}
+/* shared: semaphore S = 1, Q = 1 */
+/* P0 */
+wait(S);
+wait(Q);
+/* use both */
+signal(Q);
+signal(S);
+/* P1 */
+wait(S);
+wait(Q);
+/* use both */
+signal(Q);
+signal(S);
+```
+
+</SyncCode>
+
+---
 layout: quiz
 chapter: Ch 3 · Synchronization Tools
 question: Q4．Non-busy waiting semaphore 的 S.value 為 −3，代表什麼？

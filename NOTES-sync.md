@@ -504,26 +504,51 @@ NOTE 欄：
 - 意義：Deadlock 兩個以上 process 無限期等待對方釋放資源；Starvation 某個 process 無限期等不到資源，其他 process 仍在前進
 - 例子：Deadlock S 與 Q 初始為 1，P0 wait(S) 後等 Q，P1 wait(Q) 後等 S；Starvation Semaphore 的 queue 使用 LIFO，後到的先被叫醒，先到的可能一直等
 
-## 第 49 張：Q4．Non-busy waiting semaphore 的 S.value 為 −3，代表什麼？
+## 第 49 張：以相反順序取得 S 與 Q
+
+動畫：左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作。
+
+講稿：
+
+- 開始：S 與 Q 初始都是 1，兩個 process 都要兩個 semaphore 才能工作。卡片上的 holds 表示它已經取得哪一個。
+- 第 1 次點擊：P0 取得 S。
+- 第 2 次點擊：在 P0 還沒執行 wait(Q) 時切換到 P1，P1 取得 Q。
+- 第 3 次點擊：P0 要 Q，Q 在 P1 手上，P0 sleep。Sleep 不會放掉已經取得的 S。
+- 第 4 次點擊：P1 要 S，S 在 P0 手上，P1 也 sleep。寫 deadlock 的說明時，要寫出誰等誰做什麼：P0 等 P1 執行 signal(Q)，P1 等 P0 執行 signal(S)。
+
+## 第 50 張：以相同順序取得 S 與 Q
+
+動畫：左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作。
+
+講稿：
+
+- 開始：和前一張只差在 P1 的 wait 順序，現在兩者都先 S 後 Q。改 P0 或改 P1 都可以，重點是順序一致。
+- 第 1 次點擊：P0 取得 S。
+- 第 2 次點擊：P1 睡在第一個 wait，卡片上的 none 表示它手上什麼都沒有。這是不會 deadlock 的原因。
+- 第 3 次點擊：P0 只拿到 S、還沒拿 Q 時，也一定拿得到 Q，因為沒有人拿著 Q 睡著。
+- 第 4 次點擊：P0 歸還兩者，signal(S) 叫醒 P1。
+- 第 5 次點擊：P1 接著取得 Q。被問到時：這就是下一份簡報 Deadlocks 中，資源編號、依遞增順序要求的做法。
+
+## 第 51 張：Q4．Non-busy waiting semaphore 的 S.value 為 −3，代表什麼？
 
 講稿：
 
 - 先讓大家選，再按下一步公布答案：B。wait 先減 1 再判斷，所以每多一個等待的 process，value 就再減 1，因此負值的絕對值就是 queue 中的 process 數。
 
-## 第 50 張：小結：Synchronization Tools 的異同
+## 第 52 張：小結：Synchronization Tools 的異同
 
 講稿：
 
 - 差別在等待時佔不佔用 CPU：前兩種一直檢查，後兩種讓 process sleep。
 - 這些工具都要靠 atomic 的操作，semaphore 的 wait 與 signal 本身也要 atomic。
 
-## 第 51 張：Classical Problems and Monitors
+## 第 53 張：Classical Problems and Monitors
 
 講稿：
 
 - 4.1 Classical Synchronization Problems；4.2 Monitors；4.3 Atomic Transactions
 
-## 第 52 張：測試同步機制的三個問題
+## 第 54 張：測試同步機制的三個問題
 
 講稿：
 
@@ -531,7 +556,54 @@ NOTE 欄：
 - Readers-Writers：多個 reader 可以同時讀，writer 必須獨佔。First 版本 reader 優先；second 版本 writer 準備好後不再讓新的 reader 開始。
 - Dining-Philosophers：每人在思考與吃飯之間切換，吃飯需要左右兩支筷子，一次拿一支。五人同時拿起左邊的筷子就會 deadlock。
 
-## 第 53 張：First Readers-Writers：R1 先讀，W 與 R2 後到
+## 第 55 張：Bounded-Buffer：Buffer 滿時 Producer 先等 empty
+
+動畫：左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作。
+
+講稿：
+
+- 開始：先說明三個 semaphore 各代表什麼。empty 由 consumer 加 1，full 由 producer 加 1，mutex 由剛用完 buffer 的一方加 1。程式第一行的初始值是空的 buffer，這裡從已經放滿 2 筆的狀態開始。
+- 第 1 次點擊：wait 先減 1 再判斷，所以 empty 是 0 - 1 = -1，-1 的絕對值 1 就是等待的 process 數。Producer 睡著時沒有拿 mutex。
+- 第 2 次點擊：Consumer 不受影響：full 是 2 - 1 = 1，mutex 是 1 - 1 = 0。
+- 第 3 次點擊：empty 是 -1 + 1 = 0，小於等於 0，表示有人在等，叫醒 producer。
+- 第 4 次點擊：Producer 從 wait(empty) 之後繼續，這時才拿 mutex。
+- 第 5 次點擊：結論：先等資源，最後才拿 mutex。下一張看順序對調的結果。
+
+## 第 56 張：對調兩個 wait：Producer 拿著 mutex 等 empty
+
+動畫：左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作。
+
+講稿：
+
+- 開始：和前一張只差在 producer 的兩個 wait 對調，狀態同樣是 buffer 已滿。從空的 buffer 開始時，producer 要先放滿 2 筆才會走到這個狀態。
+- 第 1 次點擊：Producer 拿到 mutex，還在執行。
+- 第 2 次點擊：empty 是 0 - 1 = -1，producer 睡著，mutex 還在它手上。先問聽眾：現在誰能讓 empty 加 1？
+- 第 3 次點擊：full 是 2 - 1 = 1，consumer 通過第一個 wait。
+- 第 4 次點擊：mutex 是 0 - 1 = -1，consumer 也睡著。右邊標出兩個 signal 與 consumer 停住的 wait：producer 等 consumer 執行 signal(empty)，consumer 等 producer 執行 signal(mutex)。只有 buffer 滿的時候會發生，測試時不一定遇得到。
+
+## 第 57 張：對調兩個 signal：Consumer 只是多等一下
+
+動畫：左邊是兩個 process 的位置與 semaphore 的值，右邊是兩段程式，每按一下兩邊標出同一個動作。
+
+講稿：
+
+- 開始：wait 的順序是對的，只對調 producer 的兩個 signal。先讓聽眾猜會不會 deadlock。
+- 第 1 次點擊：empty 是 2 - 1 = 1，mutex 是 1 - 1 = 0。
+- 第 2 次點擊：full 是 0 + 1 = 1。Producer 還拿著 mutex。
+- 第 3 次點擊：full 是 1 - 1 = 0，mutex 是 0 - 1 = -1。Consumer 睡著，等 producer 執行 signal(mutex)。
+- 第 4 次點擊：Producer 沒有在等任何人，只剩 signal(mutex)，一定執行得到。這是和對調 wait 的差別。
+- 第 5 次點擊：代價只是 consumer 多睡一次、多一次切換。回答這類題目時先寫結論「不會 deadlock」，再寫理由。
+
+## 第 58 張：小結：等待時手上拿著什麼
+
+講稿：
+
+- 每一列先問聽眾：等待的一方手上有什麼？對方要往下執行時需要它嗎？再按下一步公布。
+- 前兩種寫法等待時沒有拿 mutex，對方能繼續，等待就會結束。
+- 後三種寫法拿著對方需要的東西等對方，兩者互相等待。CS 內的 while 是 consumer 佔著 CS 等 producer 執行 counter++。
+- 檢查程式時，找出每一個可能停住的 wait 或 while，看停住時手上拿著什麼。
+
+## 第 59 張：First Readers-Writers：R1 先讀，W 與 R2 後到
 
 圖說：
 
@@ -546,13 +618,13 @@ NOTE 欄：
 
 - 左邊的狀態與右邊的程式標出同一個動作。每按一下說明一個動作，先請聽眾預測下一步由誰前進、執行哪一行，再按下一步。
 
-## 第 54 張：Semaphore 的正確性依賴程式設計者
+## 第 60 張：Semaphore 的正確性依賴程式設計者
 
 講稿：
 
 - 每個 process 都必須在正確的位置、以正確的順序呼叫 wait 與 signal，一處錯誤就會破壞同步。
 
-## 第 55 張：Monitor：P0 在裡面時，P1 進不來
+## 第 61 張：Monitor：P0 在裡面時，P1 進不來
 
 圖說：
 
@@ -568,7 +640,7 @@ NOTE 欄：
 - 先請聽眾預測 P1 呼叫 withdraw 時會發生什麼，再按下一步。
 - Concurrent Pascal、C#、Java 都有類似的設計。
 
-## 第 56 張：Condition：餘額不足時，P0 在 Monitor 內等待
+## 第 62 張：Condition：餘額不足時，P0 在 Monitor 內等待
 
 圖說：
 
@@ -586,14 +658,14 @@ NOTE 欄：
 - 這裡 signal() 是 deposit 的最後一行，P1 隨即離開，不會有兩個 process 同時 active。
 - 沒有人等待時 signal() 沒有效果，下一張比較它與 semaphore 的 signal。
 
-## 第 57 張：兩種 signal 的差異
+## 第 63 張：兩種 signal 的差異
 
 講稿：
 
 - 有 process 在等：Monitor x.signal() 恢復其中一個；Semaphore signal() value 加 1，並叫醒一個
 - 沒有 process 在等：Monitor x.signal() 沒有效果，不會被記住；Semaphore signal() value 仍加 1，之後的 wait 可直接通過
 
-## 第 58 張：Dining Philosophers 的 Monitor
+## 第 64 張：Dining Philosophers 的 Monitor
 
 圖說：
 
@@ -608,20 +680,20 @@ NOTE 欄：
 
 - 左邊的狀態與右邊的程式標出同一個動作。每按一下說明一個動作，先請聽眾預測下一步由誰前進、執行哪一行，再按下一步。
 
-## 第 59 張：Java 的同步工具
+## 第 65 張：Java 的同步工具
 
 講稿：
 
 - 對應：Synchronized method Monitor；Synchronized statement Mutex lock
 - Lock：Synchronized method 被呼叫的 method 所屬的物件；Synchronized statement 指定的物件，只鎖住一個區塊
 
-## 第 60 張：Q5．沒有 process 在等待時呼叫 monitor 的 x.signal()，會怎樣？
+## 第 66 張：Q5．沒有 process 在等待時呼叫 monitor 的 x.signal()，會怎樣？
 
 講稿：
 
 - 先讓大家選，再按下一步公布答案：C。Monitor 的 signal 不會被記住；semaphore 的 signal 則一定把 value 加 1。
 
-## 第 61 張：Atomic Transaction (TERM)
+## 第 67 張：Atomic Transaction (TERM)
 
 動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
 
@@ -630,14 +702,14 @@ NOTE 欄：
 - Atomic Transaction：執行單一邏輯功能的一組操作，要嗎全部完成 (commit)，要嗎完全不發生 (abort 後 roll back，復原所有修改)。
 - 例子：轉帳：從 A 扣款與存入 B 必須一起成功，中途失敗時，A 的扣款也要復原。
 
-## 第 62 張：Log-Based Recovery
+## 第 68 張：Log-Based Recovery
 
 講稿：
 
 - Write-ahead Logging：每次 write 先在 stable storage 記下 transaction、資料名稱、舊值與新值，以及 Ti starts、Ti commits。故障後，有 commits 的 transaction 做 redo 套用新值，沒有的做 undo 回到舊值。Stable storage 的內容在故障後仍然保留。
 - Checkpoint：定期把 log 與修改過的資料寫入 stable storage，再寫一筆 checkpoint 記錄。Recovery 只需處理最後一個 checkpoint 時尚未完成，以及之後才開始的 transaction。
 
-## 第 63 張：故障後依 Log 決定 Undo 或 Redo
+## 第 69 張：故障後依 Log 決定 Undo 或 Redo
 
 NOTE 欄：
 
@@ -650,7 +722,7 @@ NOTE 欄：
 - 先請聽眾看 log 判斷 T1 與 T2 各要做什麼，再逐列公布。判斷規則只有一條：log 中有沒有 commits 記錄。
 - A 與 B 的數值是說明用的例子，不是實際執行。
 
-## 第 64 張：小結：Semaphore 與 Monitor 的異同
+## 第 70 張：小結：Semaphore 與 Monitor 的異同
 
 講稿：
 
@@ -658,13 +730,13 @@ NOTE 欄：
 - 兩者的 signal 不同：semaphore 會記住，monitor 的 x.signal() 沒人等就消失。
 - Atomic transaction 處理的是故障後的一致性，和這兩種工具是不同層次的問題。
 
-## 第 65 張：重點整理
+## 第 71 張：重點整理
 
 講稿：
 
 - 判斷解法時逐項找反例。；flag 表示想進入，turn 讓給對方。；號碼小的先，相同比編號。；負值的絕對值是等待數。；沒人等待時不會被記住。
 
-## 第 66 張：Process Synchronization
+## 第 72 張：Process Synchronization
 
 講稿：
 
