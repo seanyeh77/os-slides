@@ -62,8 +62,8 @@
 | 52 | 測試同步機制的三個問題 | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | focus |  |  |  |
 | 53 | First Readers-Writers：R1 先讀，W 與 R2 後到 | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | R1 先讀，W 要寫，R2 最後到 | 示意：SyncCode 的例子，不是實際執行 | readcount 0、wrt 1 → R1：readcount 1，wrt 0 → W 等待 → R2：readcount 2 → R1 離開：readcount 1 → R2 離開：readcount 0，wrt 1，W 取得：wrt 0 |
 | 54 | Semaphore 的正確性依賴程式設計者 | static: 只有一句結論與它的原因，沒有可以拆開的步驟 |  |  | 0 |  | statement |  |  |  |
-| 55 | Monitor | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
-| 56 | Condition | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
+| 55 | Monitor：P0 在裡面時，P1 進不來 | animated | 移動、數值、標示 | 左邊畫出 monitor 與它的 shared data，process 在各區之間移動，右邊是程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 MonitorRoom | balance 初始 100，P0 存 50，P1 提 30 | 示意：SyncCode 的例子，不是實際執行 | balance 100 → P0 進入 → P1 在 entry queue 等 → P0 離開：balance 150，P1 進入 → P1 離開：balance 120 |
+| 56 | Condition：餘額不足時，P0 在 Monitor 內等待 | animated | 移動、數值、標示 | 左邊畫出 monitor 與它的 shared data，process 在各區之間移動，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 MonitorRoom | balance 初始 0，P0 先提 30，P1 後存 50 | 示意：SyncCode 的例子，不是實際執行 | balance 0 → P0 進入，0 < 30 → P0 wait，讓出 monitor → P1 進入：balance 50 → P1 signal 並離開，P0 恢復 → P0 離開：balance 20 |
 | 57 | 兩種 signal 的差異 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |
 | 58 | Dining Philosophers 的 Monitor | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 5 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode 與 DiningTable | P1 與 P2 相鄰，先後呼叫 pickup | 示意：SyncCode 的例子，不是實際執行 | 全部 thinking → P1 eating，拿起兩支筷子 → P2 hungry 並 wait → P1 thinking，放回筷子 → P2 eating → P2 thinking |
 | 59 | Java 的同步工具 | animated | 出現 | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |  |  |  |

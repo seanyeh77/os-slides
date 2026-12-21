@@ -75,32 +75,78 @@ chapter: Ch 4 · Classical Problems and Monitors
 每個 process 都必須在正確的位置、以正確的順序呼叫 wait 與 signal，一處錯誤就會破壞同步。
 
 ---
-layout: definition
+layout: figure
 chapter: Ch 4 · Classical Problems and Monitors
-term: Monitor
-kind: TERM
-clicks: 1
+clicks: 4
 ---
 
-高階語言的結構，把 shared data 與操作它的 procedure 包在一起，類似 class。Monitor 保證同一時間只有一個 process 在 monitor 內 active。
+# Monitor：P0 在裡面時，P1 進不來
 
-::example::
+<SyncCode :captions="['Monitor 是高階語言的結構，把 shared data 與 procedure 包在一起，同時只有一個 process active。', 'P0 呼叫 deposit(50)：裡面沒有人，直接進入。', 'P1 呼叫 withdraw(30)：P0 還在裡面，P1 在 entry queue 等。程式裡沒有寫任何 lock。', 'P0 把 balance 改為 100 + 50 = 150 後離開，monitor 自動讓 P1 進入。', 'P1 把 balance 改為 150 − 30 = 120 後離開。兩次修改沒有交錯，結果正確。']">
 
-Procedure 只能存取 monitor 內的變數與自己的參數。Concurrent Pascal、C#、Java 都有類似的設計。
+<template #stage="{ s }">
+  <MonitorRoom :s="s" name="Account" :data="{ name: 'balance', at: ['100', '100', '100', '150', '120'] }"
+    :procs="[
+      { name: 'P0', place: [0, 2, 2, 0, 0], info: ['', 'deposit(50)', 'deposit(50)', '100 + 50', ''] },
+      { name: 'P1', place: [0, 0, 1, 2, 0], info: ['', '', 'withdraw(30)', 'withdraw(30)', '150 − 30'], late: [3] },
+    ]"
+    :acts="['', 'P0', 'P1', ['P0', 'P1'], 'P1']" />
+</template>
+
+```c {all|3,11|6,12|4,6|7}
+monitor Account {
+    int balance = 100;     /* shared data */
+    void deposit(int n) {
+        balance = balance + n;
+    }
+    void withdraw(int n) {
+        balance = balance - n;
+    }
+}
+
+/* P0 */  Account.deposit(50);
+/* P1 */  Account.withdraw(30);
+```
+
+</SyncCode>
 
 ---
-layout: definition
+layout: figure
 chapter: Ch 4 · Classical Problems and Monitors
-term: Condition
-kind: monitor 內的等待
-clicks: 1
+clicks: 5
 ---
 
-宣告 `condition x;` 讓 process 在 monitor 內等待。`x.wait()` 暫停呼叫者；`x.signal()` 恰好恢復一個被暫停的 process，沒有人等待時沒有效果。
+# Condition：餘額不足時，P0 在 Monitor 內等待
 
-::example::
+<SyncCode :captions="['Condition 讓 process 在 monitor 內等待：wait() 暫停自己，signal() 恢復一個等待的 process。', 'P0 呼叫 withdraw(30)，進入 monitor：balance 是 0，小於 30，不能扣款。', 'P0 執行 enough.wait()：暫停並讓出 monitor，否則 P1 無法進入存款。', 'P1 呼叫 deposit(50)：沒有人 active，進入並把 balance 加為 0 + 50 = 50。', 'P1 執行 enough.signal() 後離開，P0 才恢復，因為同時只能有一個 process active。', 'P0 從 wait() 的下一行繼續，扣款 50 − 30 = 20，離開 monitor。']">
 
-哲學家拿不到筷子時執行 `self[i].wait()`，鄰居放下筷子後以 `self[i].signal()` 叫醒他。
+<template #stage="{ s }">
+  <MonitorRoom :s="s" name="Account" cond="enough" :data="{ name: 'balance', at: ['0', '0', '0', '50', '50', '20'] }"
+    :procs="[
+      { name: 'P0', place: [0, 2, 3, 3, 2, 0], info: ['', '0 < 30', 'wait()', 'wait()', 'resumed', '50 − 30'], late: [4] },
+      { name: 'P1', place: [0, 0, 0, 2, 0, 0], info: ['', '', '', '0 + 50', 'signal()', ''] },
+    ]"
+    :acts="['', 'P0', 'P0', 'P1', ['P1', 'P0'], 'P0']" />
+</template>
+
+```c {all|4-5,13|5|8-9,14|6,10|6-7}
+monitor Account {
+    int balance = 0;
+    condition enough;
+    void withdraw(int n) {
+        if (balance < n) enough.wait();
+        balance = balance - n;
+    }
+    void deposit(int n) {
+        balance = balance + n;
+        enough.signal();
+    }
+}
+/* P0 */  Account.withdraw(30);
+/* P1 */  Account.deposit(50);
+```
+
+</SyncCode>
 
 ---
 layout: compare

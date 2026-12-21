@@ -552,23 +552,39 @@ NOTE 欄：
 
 - 每個 process 都必須在正確的位置、以正確的順序呼叫 wait 與 signal，一處錯誤就會破壞同步。
 
-## 第 55 張：Monitor (TERM)
+## 第 55 張：Monitor：P0 在裡面時，P1 進不來
 
-動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+圖說：
 
-講稿：
-
-- Monitor：高階語言的結構，把 shared data 與操作它的 procedure 包在一起，類似 class。Monitor 保證同一時間只有一個 process 在 monitor 內 active。
-- 例子：Procedure 只能存取 monitor 內的變數與自己的參數。Concurrent Pascal、C#、Java 都有類似的設計。
-
-## 第 56 張：Condition (monitor 內的等待)
-
-動畫：先講定義，點擊後出現例子，讓聽眾先試著自己想例子。
+- 第 0 次點擊：Monitor 是高階語言的結構，把 shared data 與 procedure 包在一起，同時只有一個 process active。
+- 第 1 次點擊：P0 呼叫 deposit(50)：裡面沒有人，直接進入。
+- 第 2 次點擊：P1 呼叫 withdraw(30)：P0 還在裡面，P1 在 entry queue 等。程式裡沒有寫任何 lock。
+- 第 3 次點擊：P0 把 balance 改為 100 + 50 = 150 後離開，monitor 自動讓 P1 進入。
+- 第 4 次點擊：P1 把 balance 改為 150 − 30 = 120 後離開。兩次修改沒有交錯，結果正確。
 
 講稿：
 
-- Condition：宣告 condition x; 讓 process 在 monitor 內等待。x.wait() 暫停呼叫者；x.signal() 恰好恢復一個被暫停的 process，沒有人等待時沒有效果。
-- 例子：哲學家拿不到筷子時執行 self[i].wait()，鄰居放下筷子後以 self[i].signal() 叫醒他。
+- 灰色大框是 monitor，balance 在框裡，只有 monitor 的 procedure 能存取它。Procedure 也只能存取 monitor 內的變數與自己的參數。
+- 先請聽眾預測 P1 呼叫 withdraw 時會發生什麼，再按下一步。
+- Concurrent Pascal、C#、Java 都有類似的設計。
+
+## 第 56 張：Condition：餘額不足時，P0 在 Monitor 內等待
+
+圖說：
+
+- 第 0 次點擊：Condition 讓 process 在 monitor 內等待：wait() 暫停自己，signal() 恢復一個等待的 process。
+- 第 1 次點擊：P0 呼叫 withdraw(30)，進入 monitor：balance 是 0，小於 30，不能扣款。
+- 第 2 次點擊：P0 執行 enough.wait()：暫停並讓出 monitor，否則 P1 無法進入存款。
+- 第 3 次點擊：P1 呼叫 deposit(50)：沒有人 active，進入並把 balance 加為 0 + 50 = 50。
+- 第 4 次點擊：P1 執行 enough.signal() 後離開，P0 才恢復，因為同時只能有一個 process active。
+- 第 5 次點擊：P0 從 wait() 的下一行繼續，扣款 50 − 30 = 20，離開 monitor。
+
+講稿：
+
+- 互斥不足以處理「條件還沒成立」的情況，所以需要 condition。`enough` 是這個例子自己取的 condition 名稱。
+- 重點是 wait() 會讓出 monitor：P0 還在 monitor 內，但不是 active，所以 P1 進得去。
+- 這裡 signal() 是 deposit 的最後一行，P1 隨即離開，不會有兩個 process 同時 active。
+- 沒有人等待時 signal() 沒有效果，下一張比較它與 semaphore 的 signal。
 
 ## 第 57 張：兩種 signal 的差異
 

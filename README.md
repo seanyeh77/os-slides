@@ -43,7 +43,7 @@ scripts/check-all.sh --all          # 檢查每份簡報，CI 執行的就是這
 | `slides/<deck>.md` | 每份簡報的設定與封面，依序引入 `slides/pages/<deck>/` |
 | `slides/site/` | 入口頁 `index.html` 與首頁索引用的 `slides.json`，build 時複製到 `dist/` 根目錄 |
 | `slides/layouts/` | Textbook 版型：cover、textbook、section、quiz、compare、focus、figure、reference、bento、end |
-| `slides/components/` | `Note`、`Tile`、`RevealTable`、分步圖 `Dg` 與外框 `Stepper`、Lecture 5 到 7 用的 `Gantt`、`DgStates`、`DgLanes`、`DgPrec`、`DgRag`、演算法狀態與程式並排的 `SyncCode`（Dining Philosophers 的圓桌是 `DiningTable`）、`TerminalTyping`，以及播放動畫的 `MotionCanvas` |
+| `slides/components/` | `Note`、`Tile`、`RevealTable`、分步圖 `Dg` 與外框 `Stepper`、Lecture 5 到 7 用的 `Gantt`、`DgStates`、`DgLanes`、`DgPrec`、`DgRag`、演算法狀態與程式並排的 `SyncCode`（Dining Philosophers 的圓桌是 `DiningTable`，monitor 的內外是 `MonitorRoom`）、`TerminalTyping`，以及播放動畫的 `MotionCanvas` |
 | `slides/components/SlideSearch.vue`、`slides/utils/search.js` | 跨簡報搜尋的對話框與比對、排序 |
 | `slides/styles/` | 版型樣式與 ui-design-system 的 teaching preset |
 | `motion/` | Motion Canvas 動畫，見 [motion/README.md](motion/README.md) |
