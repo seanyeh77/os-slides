@@ -442,7 +442,7 @@ NOTE 欄：
 - 第 1 次點擊：P0 wait：value 為 0，進入 CS。
 - 第 2 次點擊：P1 wait：value 為 -1，P1 進入 S.L 並 block。
 - 第 3 次點擊：P2 wait：value 為 -2，P2 排在 P1 後面，絕對值 2 是等待中的 process 數。
-- 第 4 次點擊：P0 signal：value 為 -1，仍小於等於 0，叫醒 S.L 的第一個 P1。
+- 第 4 次點擊：P0 signal：value 為 -1，仍小於等於 0，S.L.pop() 取出最前面的 P1 並叫醒。
 - 第 5 次點擊：P1 signal：value 為 0，叫醒 P2，S.L 已空。
 
 講稿：
@@ -455,7 +455,7 @@ NOTE 欄：
 
 - 第 0 次點擊：Non-busy 版的 semaphore 是 value 加上一個 process queue S.L。
 - 第 1 次點擊：Busy 版先檢查再減，value 不會小於 0；non-busy 版先減再檢查，小於 0 就加入 queue 並 sleep，不佔用 CPU。
-- 第 2 次點擊：先加 1；加完仍小於等於 0 表示有人在等，叫醒一個。value 為負時，絕對值就是等待的 process 數。
+- 第 2 次點擊：先加 1；加完仍小於等於 0 表示有人在等，S.L.pop() 取出最前面的 process 並叫醒。value 為負時，絕對值就是等待的 process 數。
 
 講稿：
 

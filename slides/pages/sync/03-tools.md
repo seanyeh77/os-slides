@@ -296,7 +296,7 @@ clicks: 5
     {name: 'P2', place: [0, 0, 0, 1, 1, 2], info: ['', '', '', '', '', ''], late: [5]},
   ]"
   :acts="['', 'P0', 'P1', 'P2', ['P0', 'P1'], ['P1', 'P2']]"
-  :captions="['S.value 加上一個 process queue S.L：等待的 process 進入 S.L，不佔用 CPU。', 'P0 wait：value 為 0，進入 CS。', 'P1 wait：value 為 -1，P1 進入 S.L 並 block。', 'P2 wait：value 為 -2，P2 排在 P1 後面，絕對值 2 是等待中的 process 數。', 'P0 signal：value 為 -1，仍小於等於 0，叫醒 S.L 的第一個 P1。', 'P1 signal：value 為 0，叫醒 P2，S.L 已空。']"
+  :captions="['S.value 加上一個 process queue S.L：等待的 process 進入 S.L，不佔用 CPU。', 'P0 wait：value 為 0，進入 CS。', 'P1 wait：value 為 -1，P1 進入 S.L 並 block。', 'P2 wait：value 為 -2，P2 排在 P1 後面，絕對值 2 是等待中的 process 數。', 'P0 signal：value 為 -1，仍小於等於 0，S.L.pop() 取出最前面的 P1 並叫醒。', 'P1 signal：value 為 0，叫醒 P2，S.L 已空。']"
 >
 
 ```c {all|1-3|1-5|1-5|7-11|7-11}
@@ -309,7 +309,7 @@ wait(S) {
 signal(S) {
     S.value++;
     if (S.value <= 0)
-        { remove P;  wakeup(P); }
+        wakeup(S.L.pop());
 }
 ```
 
@@ -347,7 +347,7 @@ wait(S) {
 signal(S) {
   S.value++;
   if (S.value <= 0)
-    { remove P; wakeup(P); }
+    wakeup(S.L.pop());
 }
 ```
 
@@ -355,7 +355,7 @@ signal(S) {
 
 ::note::
 
-<Note :notes="['Non-busy 版的 semaphore 是 value 加上一個 process queue S.L。', 'Busy 版先檢查再減，value 不會小於 0；non-busy 版先減再檢查，小於 0 就加入 queue 並 sleep，不佔用 CPU。', '先加 1；加完仍小於等於 0 表示有人在等，叫醒一個。value 為負時，絕對值就是等待的 process 數。']" />
+<Note :notes="['Non-busy 版的 semaphore 是 value 加上一個 process queue S.L。', 'Busy 版先檢查再減，value 不會小於 0；non-busy 版先減再檢查，小於 0 就加入 queue 並 sleep，不佔用 CPU。', '先加 1；加完仍小於等於 0 表示有人在等，S.L.pop() 取出最前面的 process 並叫醒。value 為負時，絕對值就是等待的 process 數。']" />
 
 ---
 layout: focus
