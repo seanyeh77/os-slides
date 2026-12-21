@@ -97,7 +97,7 @@ takeaway: 只在 running 轉 waiting 與 process 結束時排程為 non-preempti
   :captions="[
     'P1 正在 running，其他 process 在 ready 等待。Scheduler 負責 ready 到 running 的選擇，有四個時機會執行。',
     '時機 1：Running 轉為 waiting，例如 P1 要等 I/O。CPU 空出來，必須選下一個。',
-    '時機 2：Running 轉為 ready。接手的 P2 用完系統每次分給它的 CPU 時間，timer interrupt 把它換下來。',
+    '時機 2：Running 轉為 ready。接手的 P2 用完系統每次分給它的 CPU 時間，timer interrupt 把它換下來，P2 沒有呼叫 system call。',
     '時機 3：Waiting 轉為 ready，例如 P1 的 I/O 完成。CPU 可能還有人在用，要不要換成 P1 由 scheduler 決定。',
     '時機 4：Process 結束，例如 P2 再次拿到 CPU 並做完。CPU 空出來，必須選下一個。',
   ]"
@@ -154,6 +154,71 @@ clicks: 1
 ::example::
 
 Dispatch latency 是停掉一個 process、啟動另一個 process 所花的時間，不含 scheduler 選擇 process 的時間。
+
+---
+layout: figure
+chapter: Ch 1 · Basic Concepts
+clicks: 5
+---
+
+# Timer Interrupt：Process 沒有呼叫 System Call 也會被換下
+
+<Dg draw label="Timer interrupt" :w="1760" :h="588" :steps="6"
+  :captions="['外框 CPU 標出 CPU 正在執行的程式碼。P2 執行只做計算的迴圈，停在 user mode，不呼叫任何 system call。', 'Kernel 在 dispatch P2 之前就設好 timer 的倒數，user mode 無法更改。倒數到 0 時 timer 發出 interrupt，這不是 P2 執行的指令。', 'CPU 做完目前的指令就檢查到 interrupt：切到 kernel mode，存下 P2 的 PC 與 register，經 interrupt vector 跳到 timer handler。', 'Timer handler 檢查到 P2 的 time slice 用完，P2 由 running 回到 ready，再呼叫 scheduler；這是 kernel 內的函式呼叫，不是 system call。還沒用完時直接返回 P2。', 'Scheduler 選出 P1，dispatcher 做 context switch，切回 user mode，P1 開始執行。', '對照：P1 自己執行 read()，以 trap 指令進入 kernel，這才是 system call。兩條路都會進入 scheduler，差別在由誰觸發。']"
+  :boxes="[
+    { x: 0, y: 0, w: 1760, h: 176, c: 'outer', t: 'User mode', at: 'top' },
+    { x: 0, y: 196, w: 1760, h: 176, c: 'outer', t: 'Hardware', at: 'top' },
+    { x: 0, y: 392, w: 1760, h: 196, c: 'outer', t: 'Kernel mode', at: 'top' },
+    { id: 'p2', x: 40, y: 64, w: 300, h: 88, c: 'svc', t: { 1: 'P2: n++ loop', 4: 'P2: ready' } },
+    { id: 'p1', x: 1420, y: 64, w: 300, h: 88, c: 'svc', t: 'P1 runs', from: 5, until: 5 },
+    { id: 'p1r', x: 1420, y: 64, w: 300, h: 88, c: 'svc', t: 'P1: read()', from: 6 },
+    { id: 'timer', x: 40, y: 236, w: 300, h: 72, c: 'node', t: 'Timer' },
+    { id: 'th', x: 40, y: 456, w: 300, h: 88, c: 'svc', t: 'Timer handler' },
+    { id: 'sch', x: 500, y: 456, w: 300, h: 88, c: 'svc', t: 'Scheduler' },
+    { id: 'dis', x: 960, y: 456, w: 300, h: 88, c: 'svc', t: 'Dispatcher' },
+    { id: 'sh', x: 1420, y: 456, w: 300, h: 88, c: 'svc', t: 'Syscall handler', from: 6, seq: 2 },
+  ]"
+  :lines="[
+    { p: [[190, 308], [190, 452]], from: 2 },
+    { p: [[340, 500], [496, 500]], from: 4 },
+    { p: [[800, 500], [956, 500]], from: 5 },
+    { p: [[1260, 500], [1340, 500], [1340, 108], [1416, 108]], from: 5, seq: 2 },
+    { p: [[1570, 152], [1570, 452]], from: 6, seq: 2 },
+    { p: [[1570, 544], [1570, 568], [650, 568], [650, 548]], from: 6, seq: 4 },
+  ]"
+  :labels="[
+    { x: 206, y: 348, t: 'interrupt', a: 'start', from: 2 },
+    { x: 418, y: 486, t: 'call', a: 'middle', from: 4 },
+    { x: 1356, y: 300, t: 'return to user mode', a: 'start', from: 5, seq: 2, until: 5 },
+    { x: 1586, y: 300, t: 'trap', a: 'start', from: 6, seq: 2 },
+  ]"
+  :marks="[{ t: 'CPU', at: { 1: 'p2', 3: 'th', 4: { 1: 'sch' }, 5: { 1: 'dis', 3: 'p1' }, 6: { 1: 'p1r', 3: 'sh', 5: 'sch' } } }]"
+/>
+
+---
+layout: textbook
+chapter: Ch 1 · Basic Concepts
+clicks: 6
+---
+
+# 實際執行：只做計算的 Process 也被換下
+
+<div style="width: 100%; height: 100%">
+
+<TerminalTyping :keep="6" :cmds="[
+    { c: 'objdump -d --no-show-raw-insn loop | grep -A5 \'&lt;main&gt;:\' | tail -2', o: '    1135:  addq   $0x1,-0x8(%rbp)\n    113a:  jmp    1135 &amp;lt;main+0xc&amp;gt;' },
+    { c: 'awk \'/LOC/ {print $5}\' /proc/interrupts', o: '171013209' },
+    { c: 'taskset -c 3 ./loop &amp; taskset -c 3 ./loop &amp;', o: '[1] 1588646\n[2] 1588647' },
+    { c: 'sleep 5; grep ctxt /proc/$!/status', o: 'voluntary_ctxt_switches:     0\nnonvoluntary_ctxt_switches:  751' },
+    { c: 'awk \'/LOC/ {print $5}\' /proc/interrupts', o: '171015147' },
+    { c: 'kill %1 %2', o: '' },
+  ]" />
+
+</div>
+
+::note::
+
+<Note :notes="['', 'loop.c 只有 for (;;) n++; 一個無窮迴圈。迴圈只有 addq 與 jmp 兩個指令，沒有 syscall 指令，所以這個 process 自己不會進入 kernel。', 'LOC 是 local timer interrupt 的次數，第 5 欄是 CPU 3。', '兩個 loop 都綁在 CPU 3，只能輪流使用它。', 'Voluntary 0：從沒有自己讓出 CPU。Nonvoluntary 751：被 kernel 換下 751 次。', 'CPU 3 這段時間收到 $171015147 - 171013209 = 1938$ 次 timer interrupt，kernel 在這些 interrupt 中換 process。', '結束兩個 loop。']" />
 
 ---
 layout: reference
