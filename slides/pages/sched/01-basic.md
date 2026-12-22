@@ -218,7 +218,7 @@ clicks: 6
 
 ::note::
 
-<Note :notes="['', 'loop.c 只有 for (;;) n++; 一個無窮迴圈。迴圈只有 addq 與 jmp 兩個指令，沒有 syscall 指令，所以這個 process 自己不會進入 kernel。', 'LOC 是 local timer interrupt 的次數，第 5 欄是 CPU 3。', '兩個 loop 都綁在 CPU 3，只能輪流使用它。', 'Voluntary 0：從沒有自己讓出 CPU。Nonvoluntary 751：被 kernel 換下 751 次。', 'CPU 3 這段時間收到 $171015147 - 171013209 = 1938$ 次 timer interrupt，kernel 在這些 interrupt 中換 process。', '結束兩個 loop。']" />
+<Note :notes="['', 'loop.c 只有 for (;;) n++; 一個無窮迴圈。迴圈只有 addq 與 jmp 兩個指令，沒有 syscall 指令，所以這個 process 自己不會進入 kernel。', 'LOC 是 local timer interrupt 的次數，第 5 欄是 CPU 3。Linux 以固定週期送出：CONFIG_HZ=250，每 $1000 / 250 = 4$ ms 一次，每次由 scheduler 判斷要不要換 process。', '兩個 loop 都綁在 CPU 3，只能輪流使用它。', 'Voluntary 0：從沒有自己讓出 CPU。Nonvoluntary 751：被 kernel 換下 751 次。', 'CPU 3 這段時間收到 $171015147 - 171013209 = 1938$ 次 timer interrupt，kernel 在這些 interrupt 中換 process。', '結束兩個 loop。']" />
 
 ---
 layout: reference

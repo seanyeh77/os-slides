@@ -127,7 +127,7 @@ NOTE 欄：
 
 - 第 0 次點擊：空白
 - 第 1 次點擊：loop.c 只有 for (;;) n++; 一個無窮迴圈。迴圈只有 addq 與 jmp 兩個指令，沒有 syscall 指令，所以這個 process 自己不會進入 kernel。
-- 第 2 次點擊：LOC 是 local timer interrupt 的次數，第 5 欄是 CPU 3。
+- 第 2 次點擊：LOC 是 local timer interrupt 的次數，第 5 欄是 CPU 3。Linux 以固定週期送出：CONFIG_HZ=250，每 $1000 / 250 = 4$ ms 一次，每次由 scheduler 判斷要不要換 process。
 - 第 3 次點擊：兩個 loop 都綁在 CPU 3，只能輪流使用它。
 - 第 4 次點擊：Voluntary 0：從沒有自己讓出 CPU。Nonvoluntary 751：被 kernel 換下 751 次。
 - 第 5 次點擊：CPU 3 這段時間收到 $171015147 - 171013209 = 1938$ 次 timer interrupt，kernel 在這些 interrupt 中換 process。
@@ -150,6 +150,7 @@ int main(void) {
 - 投影片的 objdump 輸出把 tab 換成兩個空格；`tail -2` 只留下迴圈本身的兩個指令。完整的 `grep -A5` 輸出還有 main 開頭的 push、mov 與 movq（把 n 設為 0）。
 - loop.c 的原始碼不在終端機裡顯示，以免輸出超出畫面；NOTE 欄寫出迴圈本身。
 - 兩次 awk 之間還包含輸入指令的時間，所以 1938 次 interrupt 不只 5 秒。CONFIG_HZ=250 時每秒約 250 次。
+- 第 13 張是課本的模型：dispatch 前把 timer 設成一個 time quantum。Linux 則是固定週期的 tick，每次 tick 更新目前 process 用掉的時間，再由 scheduler 決定要不要設 need_resched、在返回前換 process；所以不是每次 interrupt 都會換 process。CPU 閒置時（NO_HZ）週期 tick 會停，只有 CPU 上有兩個以上的 process 在搶時才一直發出。
 - 第 0 欄之後是 CPU 0 到 CPU 11；在別的機器上 CPU 3 不一定存在，taskset 與 awk 的欄位要一起改。
 
 ## 第 15 張：Scheduling Criteria
