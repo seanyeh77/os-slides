@@ -50,7 +50,7 @@ const state = (row, s) => (row < s - 1 ? 'done' : row === s - 1 ? 'now' : 'later
 
 <style>
 .pg { display: grid; grid-template-columns: 860px 1fr; gap: 64px; align-items: center; }
-.pg svg { width: 860px; height: auto; display: block; }
+.pg > svg { width: 860px; height: auto; display: block; }
 .pg-line { fill: none; stroke: var(--ink-muted); stroke-width: 2; transition: stroke .35s, stroke-width .35s; }
 .pg-tip { fill: var(--ink-muted); transition: fill .35s; }
 .pg text.pg-name { font-family: var(--tb-mono); font-size: 28px; fill: var(--ink-muted); transition: fill .35s; }

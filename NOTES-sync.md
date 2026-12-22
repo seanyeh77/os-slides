@@ -329,12 +329,12 @@ NOTE 欄：
 
 圖說：
 
-- 第 0 次點擊：T1 要等 x 為 0 才行動，T2 負責把 x 減 1。CV 不記錄 x，只負責 sleep 與叫醒。
+- 第 0 次點擊：T1 要等 x 為 0 才行動，T2 負責把 x 減 1。CV 不記錄 x，只記錄有哪些 thread 在 cond 上等待（cond 的 queue），負責 sleep 與叫醒。
 - 第 1 次點擊：T1 lock mutex，檢查 x：是 1，要等待。先檢查是因為沒有人等待時 signal 會消失。
-- 第 2 次點擊：T1 呼叫 wait：釋放 mutex 並 sleep，兩件事不可分割。
+- 第 2 次點擊：T1 呼叫 wait：釋放 mutex，並進入 cond 的 queue sleep，兩件事不可分割。
 - 第 3 次點擊：Mutex 已釋放，T2 才能 lock，把 x 減為 0。
-- 第 4 次點擊：T2 呼叫 signal 叫醒 T1，但 mutex 仍在 T2 手上，T1 還不能繼續。
-- 第 5 次點擊：T2 unlock，T1 重新取得 mutex，wait 才 return。
+- 第 4 次點擊：T2 呼叫 signal：從 cond 的 queue 取出 T1 並叫醒；T1 改等 mutex，mutex 仍在 T2 手上，T1 還不能繼續。
+- 第 5 次點擊：T2 unlock，T1 取回 mutex，wait 才 return。wait 共三步：釋放 mutex 並 sleep、被叫醒、重新取得 mutex。
 - 第 6 次點擊：用 while 再檢查：醒來時 x 可能又被改過，或沒有 signal 就醒來。x 為 0，執行 action 後 unlock。
 
 講稿：

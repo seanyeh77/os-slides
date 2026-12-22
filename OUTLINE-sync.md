@@ -41,7 +41,7 @@
 | 31 | Synchronization Tools | static: 章節頁，只列出這一章的小節，作為導覽 |  |  | 0 |  | section |  |  |  |
 | 32 | Pthread Mutex | animated | 標示 | 程式碼逐段標示 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |  |  |  |
 | 33 | Condition Variable | animated | 出現 | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |  |  |  |
-| 34 | CV 的操作都在 Mutex 鎖住時進行 | animated | 移動、數值、標示 | 左邊是 T1、T2 與 mutex 的狀態，右邊是程式，每按一下兩邊標出同一個動作 | 6 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | x 初始 1，T1 等 x 為 0，T2 把 x 減 1 | 示意：SyncCode 的例子，不是實際執行 | mutex free → T1 取得 mutex，x 是 1 → T1 wait：mutex free，T1 asleep → T2 取得 mutex，x 0 → T2 signal：T1 awake → T2 unlock，T1 重新取得 mutex → T1 行動並 unlock |
+| 34 | CV 的操作都在 Mutex 鎖住時進行 | animated | 移動、數值、標示 | 左邊是 T1、T2、mutex 與 cond 的 queue，右邊是程式，每按一下兩邊標出同一個動作 | 6 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | x 初始 1，T1 等 x 為 0，T2 把 x 減 1 | 示意：SyncCode 的例子，不是實際執行 | mutex free → T1 取得 mutex，x 是 1 → T1 wait：mutex free，T1 進入 cond 的 queue asleep → T2 取得 mutex，x 0 → T2 signal：T1 離開 cond 的 queue，awake → T2 unlock，T1 重新取得 mutex，wait return → T1 行動並 unlock |
 | 35 | Hardware Support | animated | 標示、出現 | 左側索引逐項前進，一次講一個項目 | 2 | 保留多步：步驟有先後或因果，順序本身就是重點 | focus |  |  |  |
 | 36 | TestAndSet：P0 先拿到 lock | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | P0 與 P1，lock 初始 FALSE | 示意：SyncCode 的例子，不是實際執行 | lock FALSE → P0 取回 FALSE，lock TRUE，進入 CS → P1 取回 TRUE，重試 → P0 離開：lock FALSE → P1 取回 FALSE，lock TRUE，進入 CS |
 | 37 | Swap：P0 先拿到 lock | animated | 移動、數值、標示 | 左邊是每個 process 的狀態與共用變數，右邊是程式，每按一下兩邊標出同一個動作 | 4 | 保留多步：機制的過程，一步一個動作 | figure，SyncCode | P0 與 P1，lock 初始 FALSE，key 都是 TRUE | 示意：SyncCode 的例子，不是實際執行 | lock FALSE → P0 交換：key FALSE，lock TRUE，進入 CS → P1 交換：key 仍 TRUE → P0 離開：lock FALSE → P1 交換：key FALSE，lock TRUE，進入 CS |

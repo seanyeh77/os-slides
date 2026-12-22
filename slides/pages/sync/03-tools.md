@@ -55,14 +55,14 @@ clicks: 6
 # CV 的操作都在 Mutex 鎖住時進行
 
 <SyncCode
-  :vars="[{ name: 'x', at: ['1', '1', '1', '0', '0', '0', '0'] }, { name: 'mutex', at: ['free', 'T1', 'free', 'T2', 'T2', 'T1', 'free'] }]"
+  :vars="[{ name: 'x', at: ['1', '1', '1', '0', '0', '0', '0'] }, { name: 'mutex', at: ['free', 'T1', 'free', 'T2', 'T2', 'T1', 'free'] }, { name: 'cond', at: ['empty', 'empty', 'T1', 'T1', 'empty', 'empty', 'empty'] }]"
   :areas="['Without mutex', 'Holding mutex', 'Waiting on cond']"
   :procs="[
-    { name: 'T1', place: [0, 1, 2, 2, 2, 1, 0], info: ['', 'x is 1', 'asleep', 'asleep', 'awake', 'awake', 'x is 0'], late: [5] },
+    { name: 'T1', place: [0, 1, 2, 2, 0, 1, 0], info: ['', 'x is 1', 'asleep', 'asleep', 'awake', 'awake', 'x is 0'], late: [5] },
     { name: 'T2', place: [0, 0, 0, 1, 1, 0, 0], info: ['', '', '', 'x--', 'signal', '', ''] },
   ]"
   :acts="['', 'T1', 'T1', 'T2', 'T2', 'T1', 'T1']"
-  :captions="['T1 要等 x 為 0 才行動，T2 負責把 x 減 1。CV 不記錄 x，只負責 sleep 與叫醒。', 'T1 lock mutex，檢查 x：是 1，要等待。先檢查是因為沒有人等待時 signal 會消失。', 'T1 呼叫 wait：釋放 mutex 並 sleep，兩件事不可分割。', 'Mutex 已釋放，T2 才能 lock，把 x 減為 0。', 'T2 呼叫 signal 叫醒 T1，但 mutex 仍在 T2 手上，T1 還不能繼續。', 'T2 unlock，T1 重新取得 mutex，wait 才 return。', '用 while 再檢查：醒來時 x 可能又被改過，或沒有 signal 就醒來。x 為 0，執行 action 後 unlock。']"
+  :captions="['T1 要等 x 為 0 才行動，T2 負責把 x 減 1。CV 不記錄 x，只記錄有哪些 thread 在 cond 上等待（cond 的 queue），負責 sleep 與叫醒。', 'T1 lock mutex，檢查 x：是 1，要等待。先檢查是因為沒有人等待時 signal 會消失。', 'T1 呼叫 wait：釋放 mutex，並進入 cond 的 queue sleep，兩件事不可分割。', 'Mutex 已釋放，T2 才能 lock，把 x 減為 0。', 'T2 呼叫 signal：從 cond 的 queue 取出 T1 並叫醒；T1 改等 mutex，mutex 仍在 T2 手上，T1 還不能繼續。', 'T2 unlock，T1 取回 mutex，wait 才 return。wait 共三步：釋放 mutex 並 sleep、被叫醒、重新取得 mutex。', '用 while 再檢查：醒來時 x 可能又被改過，或沒有 signal 就醒來。x 為 0，執行 action 後 unlock。']"
 >
 
 ```c {1-2|4-5|6|10-11|12|13,6|5,7-8}
