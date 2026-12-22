@@ -153,7 +153,7 @@ clicks: 5
 ---
 layout: quiz
 chapter: Ch 2 · Multithreading Models
-question: Q1．一個 thread 呼叫 blocking system call，整個 process 都停下，是哪一種 model？
+question: Q2．一個 thread 呼叫 blocking system call，整個 process 都停下，是哪一種 model？
 clicks: 1
 answer: 0
 options:

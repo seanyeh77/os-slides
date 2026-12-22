@@ -9,6 +9,7 @@ chapter: Ch 1 · Thread Introduction
 - **1.1** Thread 的組成
 - **1.2** Multithreading 的好處
 - **1.3** Multicore Programming
+- **1.4** Amdahl's Law
 
 ---
 layout: compare
@@ -127,3 +128,54 @@ rows:
 ---
 
 # Concurrency 與 Parallelism
+
+---
+layout: figure
+chapter: Ch 1 · Thread Introduction
+clicks: 3
+---
+
+# Amdahl's Law
+
+<AmdahlBars
+  :captions="[
+    '每一列是一個核心，長度是執行時間。S 是只能循序執行的比例，這個程式 S = 0.25，其餘 0.75 可以平行。',
+    '2 個核心：平行部分分成 2 份同時執行，循序部分只能由一個核心執行，另一個核心閒置。',
+    '4 個核心：核心數加倍，speedup 只從 1.6 增加到 2.29，因為循序的 0.25 沒有縮短。',
+    'N 是核心數。平行部分分配不均或需要同步時會更慢，所以公式算出的是上限 (≤)。',
+  ]"
+/>
+
+---
+layout: figure
+chapter: Ch 1 · Thread Introduction
+clicks: 3
+---
+
+# Speedup 的上限是 1/S
+
+<AmdahlCurve
+  :captions="[
+    'S 是只能循序執行的比例。S = 0 時全部都能平行，speedup 等於核心數 N。橫軸每一格核心數加倍。',
+    'S = 0.25：一開始上升，之後幾乎不再增加，1024 個核心也只有 3.99 倍。',
+    '核心數無限多時，平行部分的時間趨近 0，只剩循序部分 S，上限是 1/S = 4 倍。',
+    'S = 0.4：上限降到 2.5 倍。循序比例決定上限，與核心數無關。',
+  ]"
+/>
+
+---
+layout: quiz
+chapter: Ch 1 · Thread Introduction
+question: Q1．程式的 60% 可以平行，用 4 個核心執行，speedup 最多幾倍？
+clicks: 1
+answer: 1
+options:
+  - 1.43 倍
+  - 1.82 倍
+  - 2.5 倍
+  - 4 倍
+---
+
+循序比例 $S = 1 - 0.6 = 0.4$，所以 $\text{speedup} \le \dfrac{1}{0.4 + 0.6/4} = \dfrac{1}{0.55} \approx 1.82$。
+
+1.43 是把 0.6 當成 $S$，2.5 是核心數無限多時的上限 $1/0.4$，4 是全部都能平行的情況。

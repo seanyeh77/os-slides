@@ -135,7 +135,7 @@ Many-to-many model 需要 kernel 與 thread library 溝通，維持分配給應�
 ---
 layout: quiz
 chapter: Ch 4 · Threading Issues
-question: Q2．哪一種 cancellation 可能在 thread 更新共用資料到一半時把它終止？
+question: Q3．哪一種 cancellation 可能在 thread 更新共用資料到一半時把它終止？
 clicks: 1
 answer: 0
 options:

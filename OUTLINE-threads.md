@@ -18,29 +18,32 @@
 | 8 | Thread 切換不必切換 Address Space | static: 只有一句結論與它的原因，沒有可以拆開的步驟 |  | 0 |  | statement |
 | 9 | Multicore Programming 的挑戰 | animated | 五個挑戰逐一說明 | 5 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
 | 10 | Concurrency 與 Parallelism | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 11 | Multithreading Models | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
-| 12 | User-level 與 Kernel-level Thread | animated | 逐列揭示兩邊的值 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 13 | Kernel Thread | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 14 | Many-to-one Model | animated | 先畫三個 user thread 與一個 kernel thread，再畫對應 | 1 | 保留兩步：先看兩邊各有幾個 thread，再看對應方式 | figure |
-| 15 | One-to-one Model | animated | 先畫三個 user thread 與三個 kernel thread，再畫對應 | 1 | 保留兩步：先看兩邊各有幾個 thread，再看對應方式 | figure |
-| 16 | Many-to-many Model | animated | 先畫三個 user thread 與兩個 kernel thread，再畫對應 | 1 | 保留兩步：先看兩邊各有幾個 thread，再看對應方式 | figure |
-| 17 | 三種 Model 的比較 | animated | 三種 model 逐個面向比較 | 5 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
-| 18 | Q1．一個 thread 呼叫 blocking system call，整個 process 都停下，是哪一種 model？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
-| 19 | Thread Libraries | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
-| 20 | Pthreads | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 21 | pthread_create 的四個參數 | animated | 依參數順序逐一說明 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
-| 22 | 建立 5 個 Thread | animated | 程式碼逐段標示 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |
-| 23 | Join 與 Detach | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 24 | Join 所有 Thread 就是一個 Barrier | static: 只有一句結論，沒有可以拆開的步驟 |  | 0 |  | statement |
-| 25 | Linux 不區分 Process 與 Thread | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 26 | Java 與 Windows 的 Thread | animated | Java 與 Windows 逐一說明 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
-| 27 | Threading Issues | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
-| 28 | 一個 Thread 呼叫 fork() | animated | 重點逐點出現 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |
-| 29 | Thread Cancellation | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
-| 30 | Signal 要送給哪個 Thread | animated | 一個實際執行的 process 有四個 thread，方框列出各自遮蔽的 signal；每個 signal 兩次點擊：先送到 thread 或 process pending，再由 kernel 依 mask 交給某個 thread 並執行對應的動作 | 8 | 保留多步：先看送到哪裡，再看 kernel 依 mask 的選擇，四個 signal 各對應課本的一種選項 | figure |
-| 31 | Thread Pool | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 32 | Thread-Specific Data | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 33 | Scheduler Activation | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
-| 34 | Q2．哪一種 cancellation 可能在 thread 更新共用資料到一半時把它終止？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
-| 35 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
-| 36 | Multithreaded Programming | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
+| 11 | Amdahl's Law | animated | 同一個程式在 1、2、4 個核心上的執行時間長條：平行部分從 1 核心的長條切開，移到各核心的列，循序部分長度不變，右側同時算出 T 與 speedup，最後出現一般式 | 3 | 保留多步：先 2 個核心，再 4 個核心，看出加倍不等於兩倍快，才歸納出公式 | figure |
+| 12 | Speedup 的上限是 1/S | animated | Speedup 對核心數的曲線：先 S = 0 的直線，再畫 S = 0.25 的曲線與它的上限線，最後對照 S = 0.4 | 3 | 保留多步：先看曲線變平，再說明上限的來源，最後換 S 對照 | figure |
+| 13 | Q1．程式的 60% 可以平行，用 4 個核心執行，speedup 最多幾倍？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
+| 14 | Multithreading Models | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
+| 15 | User-level 與 Kernel-level Thread | animated | 逐列揭示兩邊的值 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
+| 16 | Kernel Thread | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
+| 17 | Many-to-one Model | animated | 先畫三個 user thread 與一個 kernel thread，再畫對應 | 1 | 保留兩步：先看兩邊各有幾個 thread，再看對應方式 | figure |
+| 18 | One-to-one Model | animated | 先畫三個 user thread 與三個 kernel thread，再畫對應 | 1 | 保留兩步：先看兩邊各有幾個 thread，再看對應方式 | figure |
+| 19 | Many-to-many Model | animated | 先畫三個 user thread 與兩個 kernel thread，再畫對應 | 1 | 保留兩步：先看兩邊各有幾個 thread，再看對應方式 | figure |
+| 20 | 三種 Model 的比較 | animated | 三種 model 逐個面向比較 | 5 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
+| 21 | Q2．一個 thread 呼叫 blocking system call，整個 process 都停下，是哪一種 model？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
+| 22 | Thread Libraries | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
+| 23 | Pthreads | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
+| 24 | pthread_create 的四個參數 | animated | 依參數順序逐一說明 | 4 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
+| 25 | 建立 5 個 Thread | animated | 程式碼逐段標示 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |
+| 26 | Join 與 Detach | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
+| 27 | Join 所有 Thread 就是一個 Barrier | static: 只有一句結論，沒有可以拆開的步驟 |  | 0 |  | statement |
+| 28 | Linux 不區分 Process 與 Thread | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
+| 29 | Java 與 Windows 的 Thread | animated | Java 與 Windows 逐一說明 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | reference |
+| 30 | Threading Issues | static: 章節頁，只列出這一章的小節，作為導覽 |  | 0 |  | section |
+| 31 | 一個 Thread 呼叫 fork() | animated | 重點逐點出現 | 3 | 保留多步：機制的過程，一步一個動作 | textbook |
+| 32 | Thread Cancellation | animated | 逐列揭示兩邊的值 | 2 | 保留多步：每一步是不同的概念，各自需要解說 | compare |
+| 33 | Signal 要送給哪個 Thread | animated | 一個實際執行的 process 有四個 thread，方框列出各自遮蔽的 signal；每個 signal 兩次點擊：先送到 thread 或 process pending，再由 kernel 依 mask 交給某個 thread 並執行對應的動作 | 8 | 保留多步：先看送到哪裡，再看 kernel 依 mask 的選擇，四個 signal 各對應課本的一種選項 | figure |
+| 34 | Thread Pool | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
+| 35 | Thread-Specific Data | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
+| 36 | Scheduler Activation | animated | 先講定義，點擊後出現例子，讓聽眾先試著自己想例子 | 1 | 只有一步 | definition |
+| 37 | Q3．哪一種 cancellation 可能在 thread 更新共用資料到一半時把它終止？ | animated | 先讓聽眾作答，點擊後揭曉答案與解釋 | 1 | 只有一步 | quiz |
+| 38 | 重點整理 | static: 重點整理要同時看到全部重點，方便對照回想 |  | 0 |  | bento |
+| 39 | Multithreaded Programming | static: 結尾頁，只有本份重點與下一份簡報 |  | 0 |  | end |
