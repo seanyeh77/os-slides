@@ -25,4 +25,9 @@ function slideIndex(): Plugin {
   }
 }
 
-export default defineConfig({ plugins: [slideIndex()] })
+// SINGLE_FILE=<deck>, set by scripts/finish_deck.py: the whole deck in one HTML file that opens without a server.
+export default defineConfig(async () => {
+  if (!process.env.SINGLE_FILE) return { plugins: [slideIndex()] }
+  const { viteSingleFile } = await import('vite-plugin-singlefile')
+  return { plugins: [slideIndex(), viteSingleFile({ removeViteModuleLoader: true })], build: { assetsInlineLimit: 1e8 } }
+})

@@ -84,6 +84,14 @@ jobs:
       - run: node scripts/build-all.mjs
         env:
           BASE: /os-slides/
+          VITE_DOWNLOADS: 1   # the download menu in the decks
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      # Two to four minutes per deck. A format that fails is left out with a warning; the site is published all the same.
+      - run: PY=python node scripts/downloads.mjs
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: slides/dist
